@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CollectionGalleryItem;
+use App\Models\HeroBanner;
+use App\Models\Perfume;
+use App\Models\Product;
+use App\Models\Toy;
+use Illuminate\Support\Collection;
+
+class HomeController extends Controller
+{
+    public function index()
+    {
+        $excludeIds = [];
+
+        $italyProducts = $this->pickOriginProducts('Italy', 4, $excludeIds);
+        $excludeIds = array_merge($excludeIds, $italyProducts->pluck('id')->all());
+
+        $ukProducts = $this->pickOriginProducts('UK', 4, $excludeIds);
+
+        // 2 rows total (4 Italy + 4 UK, with fallback to other origins if needed)
+        $products = $italyProducts->concat($ukProducts);
+
+        // 1 row of Perfumes (4) & 1 row of Toys (4)
+        $perfumes = Perfume::query()
+            ->orderByRaw('CASE WHEN quantity > 0 THEN 0 ELSE 1 END')
+            ->latest('id')
+            ->take(4)
+            ->get();
+
+        $toys = Toy::query()
+            ->orderByRaw('CASE WHEN quantity > 0 THEN 0 ELSE 1 END')
+            ->latest('id')
+            ->take(4)
+            ->get();
+
+        $heroBanners = HeroBanner::query()
+            ->where('is_active', true)
+            ->orderBy('slot')
+            ->get();
+
+        $galleryItems = CollectionGalleryItem::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $galleryRow1 = $galleryItems->where('row_number', 1)
+            ->map(fn ($i) => ['src' => asset('storage/' . $i->image_path), 'label' => $i->label])
+            ->values()
+            ->all();
+
+        $galleryRow2 = $galleryItems->where('row_number', 2)
+            ->map(fn ($i) => ['src' => asset('storage/' . $i->image_path), 'label' => $i->label])
+            ->values()
+            ->all();
+
+        return view('index', compact('products', 'perfumes', 'toys', 'heroBanners', 'galleryRow1', 'galleryRow2'));
+    }
+
+    /**
+     * Pick up to $limit products from $origin (prioritizing in-stock & distinct categories/images),
+     * filling any shortfall from other origins not yet selected.
+     */
+    private function pickOriginProducts(string $origin, int $limit, array $excludeIds = []): Collection
+    {
+        $candidates = Product::query()
+            ->where('origin', $origin)
+            ->when(! empty($excludeIds), fn ($q) => $q->whereNotIn('id', $excludeIds))
+            ->orderByRaw('CASE WHEN quantity > 0 THEN 0 ELSE 1 END')
+            ->orderBy('id')
+            ->get();
+
+        // Pick one per category and avoid duplicate thumbnails first for a cleaner showcase
+        $primary = collect();
+        $usedCategories = [];
+        $usedImages = [];
+
+        foreach ($candidates as $item) {
+            if ($primary->count() >= $limit) {
+                break;
+            }
+            if (! in_array($item->category, $usedCategories, true) && ! in_array($item->image_1, $usedImages, true)) {
+                $primary->push($item);
+                $usedCategories[] = $item->category;
+                $usedImages[] = $item->image_1;
+            }
+        }
+
+        if ($primary->count() < $limit) {
+            foreach ($candidates as $item) {
+                if ($primary->count() >= $limit) {
+                    break;
+                }
+                if (! $primary->contains('id', $item->id)) {
+                    $primary->push($item);
+                }
+            }
+        }
+
+        $remaining = $limit - $primary->count();
+        if ($remaining <= 0) {
+            return $primary;
+        }
+
+        $usedIds = array_merge($excludeIds, $primary->pluck('id')->all());
+
+        $fallback = Product::query()
+            ->when(! empty($usedIds), fn ($q) => $q->whereNotIn('id', $usedIds))
+            ->orderByRaw('CASE WHEN quantity > 0 THEN 0 ELSE 1 END')
+            ->orderBy('id')
+            ->take($remaining)
+            ->get();
+
+        return $primary->concat($fallback);
+    }
+}
