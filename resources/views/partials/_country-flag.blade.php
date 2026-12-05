@@ -38,13 +38,13 @@
 @endphp
 
 @if ($key === 'italy')
-    <span class="{{ $sizeClass }} rounded-[2px] overflow-hidden flex border border-gray-200 dark:border-white/20 shrink-0">
+    <span class="{{ $sizeClass }} rounded-xs overflow-hidden flex border border-gray-200 dark:border-white/20 shrink-0">
         <span class="flex-1" style="background:#009246;"></span>
         <span class="flex-1 bg-white"></span>
         <span class="flex-1" style="background:#C8102E;"></span>
     </span>
 @elseif (in_array($key, ['uk', 'united kingdom', 'great britain'], true))
-    <svg class="{{ $sizeClass }} rounded-[2px] border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 30">
+    <svg class="{{ $sizeClass }} rounded-xs border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 30">
         <rect width="60" height="30" fill="#012169" />
         <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
         <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2" />
@@ -52,7 +52,7 @@
         <path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6" />
     </svg>
 @elseif ($key === 'australia')
-    <svg class="{{ $sizeClass }} rounded-[2px] border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 30">
+    <svg class="{{ $sizeClass }} rounded-xs border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 30">
         <rect width="60" height="30" fill="#00008B" />
         <path d="M0,0 L30,15 M30,0 L0,15" stroke="#fff" stroke-width="3.2" />
         <path d="M0,0 L30,15 M30,0 L0,15" stroke="#FF0000" stroke-width="1.2" />
@@ -66,7 +66,7 @@
         <circle cx="48" cy="17" r="1" fill="#fff" />
     </svg>
 @elseif (in_array($key, ['korea', 'south korea'], true))
-    <svg class="{{ $sizeClass }} rounded-[2px] border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 40">
+    <svg class="{{ $sizeClass }} rounded-xs border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#fff" />
         <circle cx="30" cy="20" r="8" fill="#CD2E3A" />
         <path d="M22,20 A4,4 0 0,0 30,20 A4,4 0 0,1 38,20 A8,8 0 0,1 22,20 Z" fill="#0047A0" />
@@ -86,7 +86,7 @@
         </g>
     </svg>
 @elseif ($key === 'sri lanka')
-    <svg class="{{ $sizeClass }} rounded-[2px] border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 30">
+    <svg class="{{ $sizeClass }} rounded-xs border border-gray-200 dark:border-white/20 shrink-0" viewBox="0 0 60 30">
         <rect width="60" height="30" fill="#FFBE29" />
         <rect x="2" y="2" width="8" height="26" fill="#00534E" />
         <rect x="10" y="2" width="8" height="26" fill="#EB7400" />
@@ -96,7 +96,7 @@
     </svg>
 @elseif ($iso)
     <img src="https://flagcdn.com/w40/{{ $iso }}.png" alt="{{ $countryName }} flag"
-        class="{{ $sizeClass }} rounded-[2px] object-cover border border-gray-200 dark:border-white/20 shrink-0"
+        class="{{ $sizeClass }} rounded-xs object-cover border border-gray-200 dark:border-white/20 shrink-0"
         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
     <svg class="hidden {{ $sizeClass }} text-gray-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
         viewBox="0 0 24 24">

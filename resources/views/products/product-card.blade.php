@@ -31,7 +31,7 @@
 
         <!-- Fallback Placeholder -->
         <div data-fallback
-            class="hidden w-full h-full flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#19221e] p-4 text-center">
+            class="hidden w-full h-full [&:not(.hidden)]:flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#19221e] p-4 text-center">
             <svg class="w-10 h-10 mb-1.5 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" stroke-width="1.5"
                 viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round"

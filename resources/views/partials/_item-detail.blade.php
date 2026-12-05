@@ -95,7 +95,7 @@
                             onerror="this.style.display='none'; if ({{ $idx }} === 0) this.parentElement.querySelector('[data-fallback]')?.classList.remove('hidden');" />
                     @endforeach
                     <div data-fallback
-                        class="hidden w-full h-full flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#19221e] p-6 text-center">
+                        class="hidden w-full h-full [&:not(.hidden)]:flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#19221e] p-6 text-center">
                         <svg class="w-14 h-14 mb-2 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" stroke-width="1.5"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
