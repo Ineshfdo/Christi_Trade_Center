@@ -22,21 +22,6 @@
                         </p>
                     </div>
 
-                    <!-- Origin Filter -->
-                    <div class="flex flex-wrap items-center gap-2 text-xs font-medium shrink-0">
-                        <a href="{{ request()->fullUrlWithQuery(['origin' => null, 'page' => null]) }}"
-                            class="px-3.5 py-1.5 rounded-full border transition-colors {{ !request('origin') ? 'text-white border-transparent' : 'bg-white dark:bg-[#121916] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25 hover:text-gray-900 dark:hover:text-white' }}"
-                            @if (!request('origin')) style="background:#2C7A2C;" @endif>
-                            All
-                        </a>
-                        @foreach ($origins ?? [] as $origin)
-                            <a href="{{ request()->fullUrlWithQuery(['origin' => $origin, 'page' => null]) }}"
-                                class="px-3.5 py-1.5 rounded-full border transition-colors {{ request('origin') === $origin ? 'text-white border-transparent' : 'bg-white dark:bg-[#121916] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25 hover:text-gray-900 dark:hover:text-white' }}"
-                                @if (request('origin') === $origin) style="background:#2C7A2C;" @endif>
-                                {{ $origin }}
-                            </a>
-                        @endforeach
-                    </div>
                 </div>
 
                 <!-- Mobile Category Pills (< lg) -->

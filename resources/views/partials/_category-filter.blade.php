@@ -20,7 +20,7 @@
         class="hidden lg:block lg:col-span-3 xl:col-span-2 bg-white dark:bg-[#121916] rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-black/30 p-4 sticky top-24">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-white/10">
             <h2 class="text-xs font-bold uppercase tracking-widest text-gray-800 dark:text-gray-100">Categories</h2>
-            @if (request()->hasAny(['s', 'origin', 'category']))
+            @if (request()->hasAny(['s', 'category']))
                 <a href="/products"
                     class="text-[11px] font-semibold text-[#C8102E] dark:text-rose-400 hover:underline transition-colors">
                     Reset

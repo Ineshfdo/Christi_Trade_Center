@@ -320,16 +320,6 @@
                             class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-gray-700 mb-1">Brand</label>
-                        <input type="text" name="brand"
-                            class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-gray-700 mb-1">Origin</label>
-                        <input type="text" name="origin" placeholder="e.g. Italy, UK, Korea"
-                            class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
-                    </div>
-                    <div>
                         <label class="block font-semibold text-gray-700 mb-1">Size / Weight</label>
                         <input type="text" name="size_weight" placeholder="e.g. 250g, 100ml"
                             class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
@@ -434,16 +424,6 @@
                     <div class="sm:col-span-2">
                         <label class="block font-semibold text-gray-700 mb-1">Name *</label>
                         <input type="text" name="name" x-model="editing.name" required
-                            class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-gray-700 mb-1">Brand</label>
-                        <input type="text" name="brand" x-model="editing.brand"
-                            class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-gray-700 mb-1">Origin</label>
-                        <input type="text" name="origin" x-model="editing.origin"
                             class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
                     </div>
                     <div>

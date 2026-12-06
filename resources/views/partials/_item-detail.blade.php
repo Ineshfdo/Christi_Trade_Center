@@ -81,7 +81,7 @@
             <!-- Left: Product Image Gallery -->
             <div class="lg:col-span-5 flex flex-col">
                 <div
-                    class="group relative aspect-square max-h-[450px] w-full rounded-2xl bg-gray-100 dark:bg-[#19221e] ring-1 ring-black/5 dark:ring-white/10 overflow-hidden mb-3">
+                    class="group relative aspect-square max-h-[450px] w-full rounded-2xl bg-white ring-1 ring-black/5 dark:ring-white/10 overflow-hidden mb-3">
                     @foreach ($images as $idx => $url)
                         <img src="{{ $url }}" alt="{{ $item->name }}"
                             x-show="activeIndex === {{ $idx }}"
@@ -91,7 +91,7 @@
                             x-transition:leave="transition ease-in duration-300"
                             x-transition:leave-start="opacity-100 scale-100"
                             x-transition:leave-end="opacity-0 scale-95"
-                            class="absolute inset-0 w-full h-full object-cover dark:brightness-[0.96] group-hover:scale-105 transition-transform duration-500"
+                            class="absolute inset-0 w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-500"
                             onerror="this.style.display='none'; if ({{ $idx }} === 0) this.parentElement.querySelector('[data-fallback]')?.classList.remove('hidden');" />
                     @endforeach
                     <div data-fallback
@@ -123,9 +123,9 @@
                     <div class="grid grid-cols-4 gap-2.5">
                         @foreach ($images as $idx => $url)
                             <button type="button" @click="activeIndex = {{ $idx }}"
-                                class="aspect-square rounded-xl overflow-hidden border-2 transition-all bg-gray-50 dark:bg-[#19221e]"
+                                class="aspect-square rounded-xl overflow-hidden border-2 transition-all bg-white"
                                 :class="activeIndex === {{ $idx }} ? 'border-[#2C7A2C] dark:border-emerald-400 ring-2 ring-green-200 dark:ring-emerald-500/30 scale-[0.98]' : 'border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25 opacity-80 hover:opacity-100'">
-                                <img src="{{ $url }}" alt="{{ $item->name }}" class="w-full h-full object-cover" />
+                                <img src="{{ $url }}" alt="{{ $item->name }}" class="w-full h-full object-contain p-1" />
                             </button>
                         @endforeach
                     </div>
@@ -182,14 +182,10 @@
                     </div>
 
                     <!-- Specifications Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6">
                         <div class="bg-gray-50/80 dark:bg-[#19221e] rounded-xl px-3.5 py-2.5 border border-gray-100 dark:border-white/[0.08]">
                             <span class="block text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Brand</span>
                             <span class="block text-xs font-semibold text-gray-800 dark:text-gray-100 truncate mt-0.5">{{ $item->brand ?: '—' }}</span>
-                        </div>
-                        <div class="bg-gray-50/80 dark:bg-[#19221e] rounded-xl px-3.5 py-2.5 border border-gray-100 dark:border-white/[0.08]">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Origin</span>
-                            <span class="block text-xs font-semibold text-gray-800 dark:text-gray-100 truncate mt-0.5">{{ $item->origin ?: '—' }}</span>
                         </div>
                         <div class="bg-gray-50/80 dark:bg-[#19221e] rounded-xl px-3.5 py-2.5 border border-gray-100 dark:border-white/[0.08]">
                             <span class="block text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">{{ $sizeLabel ?? 'Pack Size' }}</span>

@@ -79,15 +79,24 @@
                 this.active = (this.active - 1 + this.total) % this.total;
             }
         }" x-init="start()" @mouseenter="stop()" @mouseleave="start()">
-            <div class="group relative w-full h-[220px] sm:h-[480px] lg:h-[680px] overflow-hidden bg-gray-900">
+            <div class="group relative w-full overflow-hidden bg-gray-900" style="aspect-ratio: 1920 / 680;">
                 @foreach ($heroBanners as $banner)
-                    <div x-show="active === {{ $loop->index }}"
-                        x-transition:enter="transition ease-out duration-500"
-                        x-transition:enter-start="opacity-0 scale-[1.02]" x-transition:enter-end="opacity-100 scale-100"
-                        x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100"
-                        x-transition:leave-end="opacity-0" @if (!$loop->first) x-cloak @endif
-                        class="absolute inset-0 block w-full h-full">
-                        <img src="{{ asset('storage/' . $banner->image_path) }}"
+                    @if (!empty($banner->link_url))
+                        <a href="{{ url($banner->link_url) }}" x-show="active === {{ $loop->index }}"
+                            x-transition:enter="transition ease-out duration-500"
+                            x-transition:enter-start="opacity-0 scale-[1.02]" x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100"
+                            x-transition:leave-end="opacity-0" @if (!$loop->first) x-cloak @endif
+                            class="absolute inset-0 block w-full h-full">
+                    @else
+                        <div x-show="active === {{ $loop->index }}"
+                            x-transition:enter="transition ease-out duration-500"
+                            x-transition:enter-start="opacity-0 scale-[1.02]" x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100"
+                            x-transition:leave-end="opacity-0" @if (!$loop->first) x-cloak @endif
+                            class="absolute inset-0 block w-full h-full">
+                    @endif
+                        <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
                             alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}"
                             class="w-full h-full object-cover" />
                         @if (!empty($banner->title))
@@ -98,7 +107,11 @@
                                 </p>
                             </div>
                         @endif
-                    </div>
+                    @if (!empty($banner->link_url))
+                        </a>
+                    @else
+                        </div>
+                    @endif
                 @endforeach
 
                 @if ($heroBanners->count() > 1)

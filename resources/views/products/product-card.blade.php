@@ -40,15 +40,6 @@
             <span class="text-[11px] font-medium text-gray-400 dark:text-gray-500">{{ $product->brand ?? $product->category }}</span>
         </div>
 
-        <!-- Image Watermark -->
-        <div aria-hidden="true"
-            class="pointer-events-none select-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
-            <span
-                class="-rotate-[30deg] font-watermark text-xl sm:text-2xl font-semibold tracking-wide text-gray-900 opacity-[0.11] group-hover:opacity-[0.15] transition-opacity duration-300 whitespace-nowrap">
-                Christi Trade Center
-            </span>
-        </div>
-
         <!-- Stock Badge -->
         @if ($product->quantity <= 0)
             <span
@@ -72,13 +63,9 @@
         </div>
 
         <a href="{{ $cardHref }}"
-            class="block text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 group-hover:text-green-800 dark:group-hover:text-emerald-400 transition-colors leading-snug line-clamp-2 min-h-[2.4rem] mb-1">
+            class="block text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 group-hover:text-green-800 dark:group-hover:text-emerald-400 transition-colors leading-snug line-clamp-2 min-h-[2.4rem] mb-3">
             {{ $product->name }}
         </a>
-
-        <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate mb-3">
-            {{ $product->brand ?? 'Christi Trade Center' }}
-        </p>
 
         <!-- Price & Stock & Quick Add -->
         <div class="mt-auto pt-2.5 border-t border-gray-100 dark:border-white/[0.07]">
