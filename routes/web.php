@@ -72,6 +72,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::post('/admin/banners/{slot}', [AdminController::class, 'updateBanner'])->name('admin.banners.update');
     Route::post('/admin/settings/snowflakes', [AdminController::class, 'toggleSnowflakes'])->name('admin.settings.snowflakes');
+    Route::post('/admin/settings/halloween', [AdminController::class, 'toggleHalloween'])->name('admin.settings.halloween');
     Route::post('/admin/settings/about-images', [AdminController::class, 'updateAboutImages'])->name('admin.settings.about-images');
 
     // Collection Gallery (Homepage 2-row marquee)

@@ -630,6 +630,7 @@
     @endif
 
     @include('partials._snowflakes')
+    @include('partials._halloween')
 </body>
 
 </html>

@@ -65,6 +65,7 @@ class AdminController extends Controller
         $banners = HeroBanner::orderBy('slot')->get()->keyBy('slot');
         $galleryItems = CollectionGalleryItem::orderBy('row_number')->orderBy('sort_order')->orderBy('id')->get();
         $snowflakesEnabled = SiteSetting::getBool('christmas_snowflakes', false);
+        $halloweenEnabled = SiteSetting::getBool('halloween_theme', false);
         $aboutImages = [
             'about_hero_image' => SiteSetting::getValue('about_hero_image', 'storage/banners/banner-1.jpg'),
             'about_gallery_1' => SiteSetting::getValue('about_gallery_1', 'images/WhatsApp Image 2025-06-07 at 11.03.51 AM.jpeg'),
@@ -92,6 +93,7 @@ class AdminController extends Controller
             'banners',
             'galleryItems',
             'snowflakesEnabled',
+            'halloweenEnabled',
             'aboutImages',
             'activeTab',
             'orderStatuses',
@@ -301,6 +303,15 @@ class AdminController extends Controller
 
         return redirect()->route('admin.dashboard', ['tab' => 'overview'])
             ->with('success', $enabled ? 'Christmas snowflakes enabled on the storefront.' : 'Christmas snowflakes disabled.');
+    }
+
+    public function toggleHalloween(Request $request)
+    {
+        $enabled = $request->boolean('enabled');
+        SiteSetting::setBool('halloween_theme', $enabled);
+
+        return redirect()->route('admin.dashboard', ['tab' => 'overview'])
+            ->with('success', $enabled ? 'Halloween theme enabled on the storefront.' : 'Halloween theme disabled.');
     }
 
     public function updateAboutImages(Request $request)

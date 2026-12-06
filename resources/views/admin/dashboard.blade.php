@@ -426,6 +426,45 @@
                         </form>
                     </div>
 
+                    <!-- Storefront Effects: Halloween Theme (October) -->
+                    <div
+                        class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5 sm:gap-4">
+                            <div
+                                class="w-11 h-11 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center text-orange-600 shrink-0 text-xl">
+                                &#127875;
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="text-base sm:text-lg font-bold text-gray-900">Halloween Theme</h2>
+                                    <span
+                                        class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-orange-50 text-orange-700 border border-orange-200">
+                                        October
+                                    </span>
+                                    <span
+                                        class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider {{ $halloweenEnabled ?? false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200' }}">
+                                        {{ $halloweenEnabled ?? false ? 'Enabled' : 'Disabled' }}
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                    Activate a spooky Halloween theme with autumn embers, bats, spiderweb corners, and festive orange &amp; midnight accents across the user storefront.
+                                </p>
+                            </div>
+                        </div>
+
+                        <form action="{{ route('admin.settings.halloween') }}" method="POST"
+                            class="w-full sm:w-auto shrink-0">
+                            @csrf
+                            <input type="hidden" name="enabled"
+                                value="{{ $halloweenEnabled ?? false ? '0' : '1' }}">
+                            <button type="submit"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm hover:brightness-95 transition-all"
+                                style="background:{{ $halloweenEnabled ?? false ? '#C8102E' : '#EA580C' }};">
+                                <span>{{ $halloweenEnabled ?? false ? 'Disable Halloween' : 'Enable Halloween' }}</span>
+                            </button>
+                        </form>
+                    </div>
+
                     <!-- Homepage Hero Banners (4 Rotating Slides) -->
                     <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-4 sm:p-6">
                         <div
