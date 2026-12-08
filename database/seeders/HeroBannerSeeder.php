@@ -13,22 +13,22 @@ class HeroBannerSeeder extends Seeder
             [
                 'slot' => 1,
                 'title' => null,
-                'link_url' => '/gift-boxes',
-                'image_path' => 'banners/hero-2-hamper.jpg',
+                'link_url' => '/products?category=Lavazza',
+                'image_path' => 'banners/hero-3-lavazza.jpg',
                 'is_active' => true,
             ],
             [
                 'slot' => 2,
                 'title' => null,
-                'link_url' => '/products',
-                'image_path' => 'banners/hero-4-fine-foods.jpg',
+                'link_url' => '/gift-boxes',
+                'image_path' => 'banners/hero-2-hamper.jpg',
                 'is_active' => true,
             ],
             [
                 'slot' => 3,
                 'title' => null,
-                'link_url' => '/products?category=Lavazza',
-                'image_path' => 'banners/hero-3-lavazza.jpg',
+                'link_url' => '/products',
+                'image_path' => 'banners/hero-4-fine-foods.jpg',
                 'is_active' => true,
             ],
             [

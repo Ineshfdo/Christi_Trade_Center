@@ -54,50 +54,56 @@
 
     <div class="home-doodle-bg transition-colors duration-200">
 
-    @if (($heroBanners ?? collect())->isNotEmpty())
-        <!-- 4-Image Rotating Hero Banner Slider -->
-        <section class="w-full" x-data="{
-            active: 0,
-            total: {{ $heroBanners->count() }},
-            timer: null,
-            start() {
-                this.stop();
-                if (this.total > 1) {
-                    this.timer = setInterval(() => this.next(), 4000);
+        @if (($heroBanners ?? collect())->isNotEmpty())
+            <!-- 4-Image Rotating Hero Banner Slider -->
+            <section class="w-full" x-data="{
+                active: 0,
+                total: {{ $heroBanners->count() }},
+                timer: null,
+                start() {
+                    this.stop();
+                    if (this.total > 1) {
+                        this.timer = setInterval(() => this.next(), 6000);
+                    }
+                },
+                stop() {
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                        this.timer = null;
+                    }
+                },
+                next() {
+                    this.active = (this.active + 1) % this.total;
+                },
+                prev() {
+                    this.active = (this.active - 1 + this.total) % this.total;
                 }
-            },
-            stop() {
-                if (this.timer) {
-                    clearInterval(this.timer);
-                    this.timer = null;
-                }
-            },
-            next() {
-                this.active = (this.active + 1) % this.total;
-            },
-            prev() {
-                this.active = (this.active - 1 + this.total) % this.total;
-            }
-        }" x-init="start()" @mouseenter="stop()" @mouseleave="start()">
-            <div class="group relative w-full overflow-hidden bg-gray-900" style="aspect-ratio: 1920 / 680;">
-                @foreach ($heroBanners as $banner)
-                    @if (!empty($banner->link_url))
-                        <a href="{{ url($banner->link_url) }}" x-show="active === {{ $loop->index }}"
-                            x-transition:enter="transition ease-out duration-500"
-                            x-transition:enter-start="opacity-0 scale-[1.02]" x-transition:enter-end="opacity-100 scale-100"
-                            x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100"
-                            x-transition:leave-end="opacity-0" @if (!$loop->first) x-cloak @endif
-                            class="absolute inset-0 block w-full h-full">
-                    @else
-                        <div x-show="active === {{ $loop->index }}"
-                            x-transition:enter="transition ease-out duration-500"
-                            x-transition:enter-start="opacity-0 scale-[1.02]" x-transition:enter-end="opacity-100 scale-100"
-                            x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100"
-                            x-transition:leave-end="opacity-0" @if (!$loop->first) x-cloak @endif
-                            class="absolute inset-0 block w-full h-full">
-                    @endif
+            }" x-init="start()" @mouseenter="stop()"
+                @mouseleave="start()">
+                <div class="group relative w-full overflow-hidden bg-gray-900" style="aspect-ratio: 1920 / 680;">
+                    @foreach ($heroBanners as $banner)
+                        @if (!empty($banner->link_url))
+                            <a href="{{ url($banner->link_url) }}" x-show="active === {{ $loop->index }}"
+                                x-transition:enter="transition-opacity ease-out duration-500"
+                                x-transition:enter-start="opacity-0"
+                                x-transition:enter-end="opacity-100"
+                                x-transition:leave="transition-opacity ease-in duration-300"
+                                x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+                                @if (!$loop->first) x-cloak @endif
+                                class="absolute inset-0 block w-full h-full">
+                            @else
+                                <div x-show="active === {{ $loop->index }}"
+                                    x-transition:enter="transition-opacity ease-out duration-500"
+                                    x-transition:enter-start="opacity-0"
+                                    x-transition:enter-end="opacity-100"
+                                    x-transition:leave="transition-opacity ease-in duration-300"
+                                    x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+                                    @if (!$loop->first) x-cloak @endif
+                                    class="absolute inset-0 block w-full h-full">
+                        @endif
                         <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
                             alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}"
+                            loading="eager" decoding="sync" @if ($loop->first) fetchpriority="high" @endif
                             class="w-full h-full object-cover" />
                         @if (!empty($banner->title))
                             <div
@@ -107,44 +113,43 @@
                                 </p>
                             </div>
                         @endif
-                    @if (!empty($banner->link_url))
-                        </a>
-                    @else
-                        </div>
-                    @endif
+                        @if (!empty($banner->link_url))
+                            </a>
+                        @else
+                </div>
+        @endif
+        @endforeach
+
+        @if ($heroBanners->count() > 1)
+            <!-- Left Arrow -->
+            <button type="button" @click="prev()" aria-label="Previous banner"
+                class="opacity-0 group-hover:opacity-100 absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 dark:bg-black/65 hover:bg-white dark:hover:bg-black/90 text-gray-800 dark:text-white shadow backdrop-blur-sm flex items-center justify-center transition-all duration-200 z-10">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                </svg>
+            </button>
+
+            <!-- Right Arrow -->
+            <button type="button" @click="next()" aria-label="Next banner"
+                class="opacity-0 group-hover:opacity-100 absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 dark:bg-black/65 hover:bg-white dark:hover:bg-black/90 text-gray-800 dark:text-white shadow backdrop-blur-sm flex items-center justify-center transition-all duration-200 z-10">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                </svg>
+            </button>
+
+            <!-- Dots -->
+            <div
+                class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-3 right-4 flex items-center gap-1.5 z-10">
+                @foreach ($heroBanners as $banner)
+                    <button type="button" @click="active = {{ $loop->index }}"
+                        aria-label="Go to slide {{ $loop->iteration }}"
+                        :class="active === {{ $loop->index }} ? 'w-6 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'"
+                        class="h-2 rounded-full transition-all duration-300"></button>
                 @endforeach
-
-                @if ($heroBanners->count() > 1)
-                    <!-- Left Arrow -->
-                    <button type="button" @click="prev()" aria-label="Previous banner"
-                        class="opacity-0 group-hover:opacity-100 absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 dark:bg-black/65 hover:bg-white dark:hover:bg-black/90 text-gray-800 dark:text-white shadow backdrop-blur-sm flex items-center justify-center transition-all duration-200 z-10">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
-                        </svg>
-                    </button>
-
-                    <!-- Right Arrow -->
-                    <button type="button" @click="next()" aria-label="Next banner"
-                        class="opacity-0 group-hover:opacity-100 absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 dark:bg-black/65 hover:bg-white dark:hover:bg-black/90 text-gray-800 dark:text-white shadow backdrop-blur-sm flex items-center justify-center transition-all duration-200 z-10">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-                        </svg>
-                    </button>
-
-                    <!-- Dots -->
-                    <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-3 right-4 flex items-center gap-1.5 z-10">
-                        @foreach ($heroBanners as $banner)
-                            <button type="button" @click="active = {{ $loop->index }}"
-                                aria-label="Go to slide {{ $loop->iteration }}"
-                                :class="active === {{ $loop->index }} ? 'w-6 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'"
-                                class="h-2 rounded-full transition-all duration-300"></button>
-                        @endforeach
-                    </div>
-                @endif
             </div>
-        </section>
+        @endif
+    </div>
+    </section>
     @endif
 
     <!-- Animated Photo Collection Showcase -->
@@ -211,11 +216,13 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
         <!-- Featured Products (2 Rows: 4 Italy + 4 UK) -->
         <div>
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
+            <div
+                class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 mb-1">
                         <span class="w-5 h-0.5 rounded-full bg-[#2C7A2C] dark:bg-emerald-400"></span>
-                        <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2C7A2C] dark:text-emerald-400">
+                        <span
+                            class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2C7A2C] dark:text-emerald-400">
                             Curated Selection
                         </span>
                     </div>
@@ -249,11 +256,13 @@
         <!-- Perfumes Row (1 Row = 4 Perfumes) -->
         @if (($perfumes ?? collect())->isNotEmpty())
             <div>
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
+                <div
+                    class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
                     <div>
                         <div class="inline-flex items-center gap-2 mb-1">
                             <span class="w-5 h-0.5 rounded-full bg-[#C8102E] dark:bg-rose-400"></span>
-                            <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C8102E] dark:text-rose-400">
+                            <span
+                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C8102E] dark:text-rose-400">
                                 Signature Scents
                             </span>
                         </div>
@@ -270,7 +279,10 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
                     @foreach ($perfumes as $perfume)
-                        @include('products.product-card', ['product' => $perfume, 'showRoute' => 'perfumes.show'])
+                        @include('products.product-card', [
+                            'product' => $perfume,
+                            'showRoute' => 'perfumes.show',
+                        ])
                     @endforeach
                 </div>
             </div>
@@ -279,11 +291,13 @@
         <!-- Toys Row (1 Row = 4 Toys) -->
         @if (($toys ?? collect())->isNotEmpty())
             <div>
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
+                <div
+                    class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
                     <div>
                         <div class="inline-flex items-center gap-2 mb-1">
                             <span class="w-5 h-0.5 rounded-full bg-[#2C7A2C] dark:bg-emerald-400"></span>
-                            <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2C7A2C] dark:text-emerald-400">
+                            <span
+                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2C7A2C] dark:text-emerald-400">
                                 Play &amp; Learn
                             </span>
                         </div>
