@@ -8,12 +8,6 @@
 
             <!-- Confirmation Header -->
             <div class="text-center pb-6 mb-6 border-b border-gray-100 dark:border-white/10">
-                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-green-50 dark:bg-emerald-500/15 text-[#2C7A2C] dark:text-emerald-400 flex items-center justify-center">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                </div>
                 <h1 class="font-brand text-2xl sm:text-3xl text-gray-900 dark:text-white tracking-wide">
                     Order Received!
                 </h1>
@@ -33,11 +27,40 @@
                         <p><span class="text-gray-400 dark:text-gray-500">Email:</span> <strong class="text-gray-800 dark:text-gray-200">{{ $order->customer_email }}</strong></p>
                     @endif
                     <p><span class="text-gray-400 dark:text-gray-500">Address:</span> <strong class="text-gray-800 dark:text-gray-200">{{ $order->shipping_address }}@if ($order->city), {{ $order->city }}@endif</strong></p>
+                    @if ((float) ($order->delivery_fee ?? 0) > 0)
+                        <p><span class="text-gray-400 dark:text-gray-500">Delivery Fee:</span>
+                            <strong class="text-gray-800 dark:text-gray-200">Rs. {{ number_format((float) $order->delivery_fee, 2) }}</strong>
+                            @if ($order->delivery_distance_km !== null)
+                                <span class="text-gray-400 dark:text-gray-500">({{ number_format((float) $order->delivery_distance_km, 2) }} km)</span>
+                            @endif
+                        </p>
+                    @endif
+                    @if ($order->google_maps_url)
+                        <p><span class="text-gray-400 dark:text-gray-500">Map Pin:</span>
+                            <a href="{{ $order->google_maps_url }}" target="_blank" rel="noopener noreferrer"
+                                class="font-semibold text-[#2C7A2C] dark:text-emerald-400 hover:underline">
+                                View on Google Maps &nearr;
+                            </a>
+                        </p>
+                    @endif
                     <p><span class="text-gray-400 dark:text-gray-500">Status:</span>
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold border border-amber-200 dark:border-amber-500/30 capitalize">
+                        <span class="inline-block px-2 py-0.5 rounded-full font-semibold border capitalize {{ $order->status === 'cancelled' ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30' : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30' }}">
                             {{ $order->status }}
                         </span>
                     </p>
+                    @if ($order->status === 'cancelled')
+                        <div class="mt-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 p-3 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+                            <p class="font-semibold">
+                                Order Cancelled
+                                @if ($order->cancelled_at)
+                                    <span class="font-normal opacity-80">({{ $order->cancelled_at->format('d M Y, h:i A') }})</span>
+                                @endif
+                            </p>
+                            @if ($order->cancellation_reason)
+                                <p><strong>Reason:</strong> {{ $order->cancellation_reason }}</p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Uploaded Receipt -->
@@ -96,6 +119,24 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+                    @if ($order->status === 'shipped' && auth()->id() === $order->user_id)
+                        <form action="{{ route('orders.received', $order) }}" method="POST"
+                            onsubmit="return confirm('Confirm that you have received Order {{ $order->order_number }}?');"
+                            class="w-full sm:w-auto">
+                            @csrf
+                            <button type="submit"
+                                class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-white text-xs font-semibold shadow-sm hover:brightness-95 transition-all"
+                                style="background:#2C7A2C;">
+                                &#10003; Package Received
+                            </button>
+                        </form>
+                    @endif
+
+                    <a href="{{ route('orders.index') }}"
+                        class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#19221e] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-[#2C7A2C] dark:hover:border-emerald-400 hover:text-[#2C7A2C] dark:hover:text-emerald-400 transition-all">
+                        My Orders
+                    </a>
+
                     <a href="https://wa.me/94742583875?text={{ urlencode('Hello Christi Trade Center, here is my bank transfer receipt for Order #' . $order->order_number . ' (Rs. ' . number_format($order->total_amount, 2) . ').') }}"
                         target="_blank" rel="noopener noreferrer"
                         class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#19221e] text-xs font-medium text-gray-600 dark:text-gray-300 hover:border-[#2C7A2C] dark:hover:border-emerald-400 hover:text-[#2C7A2C] dark:hover:text-emerald-400 transition-all">

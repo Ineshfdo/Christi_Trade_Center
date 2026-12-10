@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CosmeticController;
 use App\Http\Controllers\CustomSectionController;
@@ -59,11 +60,21 @@ Route::delete('/cart/remove/{key}', [CartController::class, 'remove'])->name('ca
 Route::delete('/cart/gift-box/{uid}', [CartController::class, 'removeGiftBox'])->name('cart.remove-gift-box');
 Route::delete('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 
+// Google OAuth (normal customers only)
+Route::middleware(['guest'])->group(function () {
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+});
+
 // Checkout & Orders (requires authenticated user)
 Route::middleware(['auth'])->group(function () {
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/checkout', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('/checkout/geocode', [OrderController::class, 'geocode'])->name('orders.geocode');
+    Route::post('/checkout/delivery-fee', [OrderController::class, 'calculateDeliveryFee'])->name('orders.delivery-fee');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/received', [OrderController::class, 'confirmReceived'])->name('orders.received');
     Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
 });
 
@@ -102,6 +113,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // Order Status & Management
     Route::patch('/admin/orders/{order}/status', [AdminController::class, 'updateOrderStatus'])->name('admin.orders.status');
     Route::delete('/admin/orders/{order}', [AdminController::class, 'destroyOrder'])->name('admin.orders.destroy');
+    Route::delete('/admin/completed-orders/{acceptedOrder}', [AdminController::class, 'destroyCompletedOrder'])->name('admin.completed-orders.destroy');
 
     // Expiring Products Email Alert
     Route::post('/admin/expiring-products/email', [AdminController::class, 'sendExpiryAlertEmail'])->name('admin.expiring.email');

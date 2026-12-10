@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcceptedOrder;
 use App\Models\CollectionGalleryItem;
 use App\Models\Cosmetic;
 use App\Models\CustomProduct;
@@ -55,9 +56,15 @@ class AdminController extends Controller
             ->where('quantity', '<=', 0)
             ->count();
 
-        $orders = Order::latest('id')->get();
+        $orders = Order::whereNotIn('status', ['delivered', 'cancelled'])->latest('id')->get();
         $totalOrders = $orders->count();
         $pendingOrders = $orders->where('status', 'pending')->count();
+
+        $completedOrders = AcceptedOrder::latest('completed_at')->latest('id')->get();
+        $totalCompletedOrders = $completedOrders->count();
+
+        $cancelledOrders = Order::where('status', 'cancelled')->latest('cancelled_at')->latest('id')->get();
+        $totalCancelledOrders = $cancelledOrders->count();
 
         $customers = User::where('role', User::ROLE_USER)->latest('id')->get();
         $totalUsers = $customers->count();
@@ -72,7 +79,7 @@ class AdminController extends Controller
             'about_gallery_2' => SiteSetting::getValue('about_gallery_2', 'images/IMG_0297.jpg'),
             'about_gallery_3' => SiteSetting::getValue('about_gallery_3', 'images/IMG_0296.jpeg'),
         ];
-        $activeTab = $request->query('tab', 'overview');
+        $activeTab = $request->query('tab', 'foods');
         $orderStatuses = self::ORDER_STATUSES;
         $expiringProducts = $expiryService->getExpiringProducts();
         $expiringCount = $expiringProducts->count();
@@ -88,6 +95,10 @@ class AdminController extends Controller
             'orders',
             'totalOrders',
             'pendingOrders',
+            'completedOrders',
+            'totalCompletedOrders',
+            'cancelledOrders',
+            'totalCancelledOrders',
             'customers',
             'totalUsers',
             'banners',
@@ -199,12 +210,40 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(self::ORDER_STATUSES)],
+            'cancellation_reason' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $order->update(['status' => $validated['status']]);
+        $isCancelled = $validated['status'] === 'cancelled';
+        $reason = $isCancelled ? trim((string) ($validated['cancellation_reason'] ?? '')) : null;
 
-        return redirect()->route('admin.dashboard', ['tab' => 'orders'])
-            ->with('success', "Order {$order->order_number} status updated to {$validated['status']}.");
+        $order->update([
+            'status' => $validated['status'],
+            'cancellation_reason' => $isCancelled ? ($reason !== '' ? $reason : null) : null,
+            'cancelled_at' => $isCancelled ? ($order->cancelled_at ?? now()) : null,
+        ]);
+
+        if ($validated['status'] === 'delivered') {
+            AcceptedOrder::recordFromOrder($order->fresh(), 'admin');
+
+            return redirect()->route('admin.dashboard', ['tab' => 'completed_orders'])
+                ->with('success', "Order {$order->order_number} marked as delivered and moved to Completed Orders.");
+        }
+
+        $message = $isCancelled
+            ? "Order {$order->order_number} cancelled and moved to Cancelled Orders."
+            : "Order {$order->order_number} status updated to {$validated['status']}.";
+
+        return redirect()->route('admin.dashboard', ['tab' => $isCancelled ? 'cancelled_orders' : 'orders'])
+            ->with('success', $message);
+    }
+
+    public function destroyCompletedOrder(AcceptedOrder $acceptedOrder)
+    {
+        $orderNumber = $acceptedOrder->order_number;
+        $acceptedOrder->delete();
+
+        return redirect()->route('admin.dashboard', ['tab' => 'completed_orders'])
+            ->with('success', "Completed order {$orderNumber} removed.");
     }
 
     public function destroyOrder(Order $order)
@@ -341,17 +380,27 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'label' => ['required', 'string', 'max:100'],
-            'row_number' => ['required', 'in:1,2'],
+            'row_number' => ['nullable', 'in:1,2'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'image' => ['required', 'image', 'max:4096'],
         ]);
+
+        if (! empty($validated['row_number'])) {
+            $rowNumber = (int) $validated['row_number'];
+        } else {
+            $row1Count = CollectionGalleryItem::where('row_number', 1)->count();
+            $row2Count = CollectionGalleryItem::where('row_number', 2)->count();
+            $rowNumber = $row1Count <= $row2Count ? 1 : 2;
+        }
+
+        $nextOrder = (int) CollectionGalleryItem::where('row_number', $rowNumber)->max('sort_order') + 1;
 
         $path = $request->file('image')->store('products', 'public');
 
         $item = CollectionGalleryItem::create([
             'label' => $validated['label'],
-            'row_number' => (int) $validated['row_number'],
-            'sort_order' => (int) ($validated['sort_order'] ?? 99),
+            'row_number' => $rowNumber,
+            'sort_order' => (int) ($validated['sort_order'] ?? $nextOrder),
             'image_path' => $path,
             'is_active' => true,
         ]);
@@ -364,7 +413,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'label' => ['required', 'string', 'max:100'],
-            'row_number' => ['required', 'in:1,2'],
+            'row_number' => ['nullable', 'in:1,2'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'max:4096'],
         ]);
@@ -376,7 +425,7 @@ class AdminController extends Controller
 
         $galleryItem->update([
             'label' => $validated['label'],
-            'row_number' => (int) $validated['row_number'],
+            'row_number' => (int) ($validated['row_number'] ?? $galleryItem->row_number),
             'sort_order' => (int) ($validated['sort_order'] ?? $galleryItem->sort_order),
             'image_path' => $imagePath,
             'is_active' => $request->boolean('is_active'),

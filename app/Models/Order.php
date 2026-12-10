@@ -18,16 +18,30 @@ class Order extends Model
         'customer_email',
         'shipping_address',
         'city',
+        'delivery_fee',
+        'delivery_distance_km',
+        'delivery_lat',
+        'delivery_lng',
+        'google_maps_url',
         'total_amount',
         'payment_method',
         'receipt_image',
         'status',
+        'cancellation_reason',
+        'cancelled_at',
+        'customer_confirmed_at',
         'notes',
         'items',
     ];
 
     protected $casts = [
+        'delivery_fee' => 'decimal:2',
+        'delivery_distance_km' => 'decimal:2',
+        'delivery_lat' => 'float',
+        'delivery_lng' => 'float',
         'total_amount' => 'decimal:2',
+        'cancelled_at' => 'datetime',
+        'customer_confirmed_at' => 'datetime',
         'items' => 'array',
     ];
 

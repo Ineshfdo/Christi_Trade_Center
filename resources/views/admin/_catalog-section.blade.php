@@ -1,8 +1,25 @@
+@php
+    $catalogIndex = $items->map(fn ($i) => [
+        'id' => $i->id,
+        'name' => (string) ($i->name ?? ''),
+        'product_code' => (string) ($i->product_code ?? ''),
+        'category' => (string) ($i->category ?? ''),
+        'brand' => (string) ($i->brand ?? ''),
+        'origin' => (string) ($i->origin ?? ''),
+    ])->values();
+@endphp
+
 <div x-data="{
     search: '',
+    page: 1,
+    perPage: 20,
+    allItems: @js($catalogIndex),
     addOpen: false,
     editOpen: false,
     editing: {},
+    init() {
+        this.$watch('search', () => { this.page = 1; });
+    },
     openEdit(item) {
         this.editing = { ...item };
         this.editOpen = true;
@@ -15,6 +32,24 @@
             (item.category || '').toLowerCase().includes(q) ||
             (item.brand || '').toLowerCase().includes(q) ||
             (item.origin || '').toLowerCase().includes(q);
+    },
+    filteredIds() {
+        return this.allItems.filter(i => this.matches(i)).map(i => i.id);
+    },
+    totalFiltered() {
+        return this.filteredIds().length;
+    },
+    totalPages() {
+        return Math.max(1, Math.ceil(this.totalFiltered() / this.perPage));
+    },
+    isVisible(id) {
+        const ids = this.filteredIds();
+        const start = (this.page - 1) * this.perPage;
+        return ids.slice(start, start + this.perPage).includes(id);
+    },
+    goToPage(p) {
+        const max = this.totalPages();
+        this.page = Math.min(Math.max(1, p), max);
     }
 }" class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
 
@@ -88,11 +123,11 @@
                 $isExpired = $daysToExpire !== null && $daysToExpire < 0;
                 $isExpiringSoon = $daysToExpire !== null && $daysToExpire >= 0 && $daysToExpire <= 30;
             @endphp
-            <div x-show="matches({{ Js::from($payload) }})"
+            <div x-show="isVisible({{ $item->id }})"
                 class="p-4 space-y-3 {{ $isExpired ? 'bg-red-50/70' : ($isExpiringSoon ? 'bg-amber-50/70' : '') }}">
                 <div class="flex items-start gap-3">
                     <img src="{{ asset('storage/' . $item->image_1) }}" alt="{{ $item->name }}"
-                        class="w-14 h-14 rounded-xl object-contain p-1 bg-white border border-gray-200 shrink-0" />
+                        class="product-img-white w-14 h-14 rounded-xl object-contain p-1 bg-white border border-gray-200 shrink-0" />
                     <div class="min-w-0 flex-1">
                         <a href="{{ $itemUrl }}" target="_blank"
                             class="font-semibold text-sm text-gray-900 hover:text-[#2C7A2C] line-clamp-2">
@@ -217,11 +252,11 @@
                         $isExpired = $daysToExpire !== null && $daysToExpire < 0;
                         $isExpiringSoon = $daysToExpire !== null && $daysToExpire >= 0 && $daysToExpire <= 30;
                     @endphp
-                    <tr x-show="matches({{ Js::from($payload) }})" class="transition-colors {{ $isExpired ? 'bg-red-50/70 hover:bg-red-50' : ($isExpiringSoon ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-gray-50/60') }}">
+                    <tr x-show="isVisible({{ $item->id }})" class="transition-colors {{ $isExpired ? 'bg-red-50/70 hover:bg-red-50' : ($isExpiringSoon ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-gray-50/60') }}">
                         <td class="py-3.5 px-4">
                             <div class="flex items-center gap-3">
                                 <img src="{{ asset('storage/' . $item->image_1) }}" alt="{{ $item->name }}"
-                                    class="w-12 h-12 rounded-xl object-contain p-1 bg-white border border-gray-200 shrink-0" />
+                                    class="product-img-white w-12 h-12 rounded-xl object-contain p-1 bg-white border border-gray-200 shrink-0" />
                                 <div class="min-w-0">
                                     <a href="{{ $itemUrl }}" target="_blank"
                                         class="font-semibold text-gray-900 hover:text-[#2C7A2C] truncate block max-w-[200px]">
@@ -286,6 +321,40 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Pagination Bar (20 per page) -->
+    <div x-show="totalFiltered() > perPage" x-cloak
+        class="px-4 py-3.5 sm:px-5 border-t border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <p class="text-gray-500">
+            Showing
+            <span class="font-semibold text-gray-800" x-text="totalFiltered() === 0 ? 0 : ((page - 1) * perPage + 1)"></span>
+            &ndash;
+            <span class="font-semibold text-gray-800" x-text="Math.min(page * perPage, totalFiltered())"></span>
+            of
+            <span class="font-semibold text-gray-800" x-text="totalFiltered()"></span>
+        </p>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" @click="goToPage(page - 1)" :disabled="page <= 1"
+                class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:border-[#2C7A2C] hover:text-[#2C7A2C] disabled:opacity-40 disabled:pointer-events-none transition-colors">
+                &larr; Prev
+            </button>
+
+            <template x-for="p in totalPages()" :key="p">
+                <button type="button" @click="goToPage(p)"
+                    :class="page === p
+                        ? 'bg-[#2C7A2C] text-white border-[#2C7A2C]'
+                        : 'bg-white text-gray-700 border-gray-200 hover:border-[#2C7A2C] hover:text-[#2C7A2C]'"
+                    class="min-w-[32px] px-2.5 py-1.5 rounded-lg border font-semibold transition-colors"
+                    x-text="p"></button>
+            </template>
+
+            <button type="button" @click="goToPage(page + 1)" :disabled="page >= totalPages()"
+                class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 hover:border-[#2C7A2C] hover:text-[#2C7A2C] disabled:opacity-40 disabled:pointer-events-none transition-colors">
+                Next &rarr;
+            </button>
+        </div>
     </div>
 
     <!-- Add Item Modal -->
@@ -480,7 +549,7 @@
                                 </label>
                             </div>
                             <div
-                                class="h-20 rounded-lg bg-white border border-gray-200 flex items-center justify-center overflow-hidden">
+                                class="product-img-white h-20 rounded-lg bg-white border border-gray-200 flex items-center justify-center overflow-hidden">
                                 <img x-show="editing['image_' + slot]" :src="editing['image_' + slot]"
                                     class="h-full w-full object-contain p-1" />
                                 <span x-show="!editing['image_' + slot]" class="text-[11px] text-gray-400">No

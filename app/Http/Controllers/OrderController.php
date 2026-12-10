@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Mail\OrderSummaryMail;
+use App\Models\AcceptedOrder;
 use App\Models\Cosmetic;
 use App\Models\CustomProduct;
 use App\Models\Order;
 use App\Models\Perfume;
 use App\Models\Product;
 use App\Models\Toy;
+use App\Services\DeliveryFeeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -18,6 +20,15 @@ use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
+    public function index()
+    {
+        $orders = Order::where('user_id', auth()->id())
+            ->latest('id')
+            ->paginate(10);
+
+        return view('orders.index', compact('orders'));
+    }
+
     public function create()
     {
         $cart = session('cart', []);
@@ -31,10 +42,69 @@ class OrderController extends Controller
         $subtotal = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity'])
             + collect($giftBoxes)->sum('total_price');
 
-        return view('orders.create', compact('cart', 'giftBoxes', 'totalCount', 'subtotal'));
+        $shopLat = (float) config('delivery.shop_lat', 7.37112);
+        $shopLng = (float) config('delivery.shop_lng', 79.83184);
+        $shopAddress = (string) config('delivery.shop_address', 'Bandkada Junction, Katuneriya, Wennappuwa');
+
+        return view('orders.create', compact('cart', 'giftBoxes', 'totalCount', 'subtotal', 'shopLat', 'shopLng', 'shopAddress'));
     }
 
-    public function store(Request $request)
+    public function geocode(Request $request, DeliveryFeeService $deliveryService)
+    {
+        $validated = $request->validate([
+            'address' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $geo = $deliveryService->geocodeAddress($validated['address']);
+        if (! $geo) {
+            return response()->json([
+                'found' => false,
+                'message' => 'Could not pinpoint that address. Try adding your town/district, pasting a Google Maps link, or using your current GPS location.',
+            ], 422);
+        }
+
+        $calc = $deliveryService->calculateFromCoordinates($geo['lat'], $geo['lng']);
+
+        return response()->json([
+            'found' => true,
+            'lat' => $geo['lat'],
+            'lng' => $geo['lng'],
+            'display_name' => $geo['display_name'],
+            'distance_km' => $calc['distance_km'],
+            'delivery_fee' => $calc['delivery_fee'],
+            'google_maps_url' => $calc['google_maps_url'],
+            'source' => $calc['source'],
+        ]);
+    }
+
+    public function calculateDeliveryFee(Request $request, DeliveryFeeService $deliveryService)
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+            'include_address' => ['nullable', 'boolean'],
+        ]);
+
+        $lat = (float) $validated['lat'];
+        $lng = (float) $validated['lng'];
+        $calc = $deliveryService->calculateFromCoordinates($lat, $lng);
+
+        $formattedAddress = $request->boolean('include_address')
+            ? $deliveryService->reverseGeocode($lat, $lng)
+            : null;
+
+        return response()->json([
+            'lat' => $lat,
+            'lng' => $lng,
+            'distance_km' => $calc['distance_km'],
+            'delivery_fee' => $calc['delivery_fee'],
+            'google_maps_url' => $calc['google_maps_url'],
+            'formatted_address' => $formattedAddress,
+            'source' => $calc['source'],
+        ]);
+    }
+
+    public function store(Request $request, DeliveryFeeService $deliveryService)
     {
         $cart = session('cart', []);
         $giftBoxes = session('gift_boxes', []);
@@ -49,14 +119,42 @@ class OrderController extends Controller
             'customer_email' => ['nullable', 'email', 'max:255'],
             'shipping_address' => ['required', 'string', 'max:1000'],
             'city' => ['nullable', 'string', 'max:100'],
+            'delivery_lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'delivery_lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'google_maps_url' => ['nullable', 'string', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'receipt_image' => ['required', 'image', 'max:4096'],
         ]);
 
+        // Resolve delivery coordinates & calculate delivery fee server-side
+        $deliveryLat = isset($validated['delivery_lat']) && $validated['delivery_lat'] !== '' ? (float) $validated['delivery_lat'] : null;
+        $deliveryLng = isset($validated['delivery_lng']) && $validated['delivery_lng'] !== '' ? (float) $validated['delivery_lng'] : null;
+        $deliveryDistanceKm = null;
+        $googleMapsUrl = $validated['google_maps_url'] ?? null;
+
+        if ($deliveryLat === null || $deliveryLng === null) {
+            $query = trim($validated['shipping_address'] . (! empty($validated['city']) ? ', ' . $validated['city'] : ''));
+            $geo = $deliveryService->geocodeAddress($query);
+            if ($geo) {
+                $deliveryLat = $geo['lat'];
+                $deliveryLng = $geo['lng'];
+                $googleMapsUrl = $geo['google_maps_url'];
+            }
+        }
+
+        if ($deliveryLat !== null && $deliveryLng !== null) {
+            $calc = $deliveryService->calculateFromCoordinates($deliveryLat, $deliveryLng);
+            $deliveryDistanceKm = $calc['distance_km'];
+            $deliveryFee = $calc['delivery_fee'];
+            $googleMapsUrl = $googleMapsUrl ?: $calc['google_maps_url'];
+        } else {
+            $deliveryFee = (float) config('delivery.fallback_fee', 350);
+        }
+
         $receiptPath = $request->file('receipt_image')->store('receipts', 'local');
 
         try {
-            $order = DB::transaction(function () use ($validated, $cart, $giftBoxes, $receiptPath) {
+            $order = DB::transaction(function () use ($validated, $cart, $giftBoxes, $receiptPath, $deliveryFee, $deliveryDistanceKm, $deliveryLat, $deliveryLng, $googleMapsUrl) {
                 $orderItems = [];
                 $subtotal = 0.0;
 
@@ -156,7 +254,12 @@ class OrderController extends Controller
                     'customer_email' => $validated['customer_email'] ?? null,
                     'shipping_address' => $validated['shipping_address'],
                     'city' => $validated['city'] ?? null,
-                    'total_amount' => $subtotal,
+                    'delivery_fee' => $deliveryFee,
+                    'delivery_distance_km' => $deliveryDistanceKm,
+                    'delivery_lat' => $deliveryLat,
+                    'delivery_lng' => $deliveryLng,
+                    'google_maps_url' => $googleMapsUrl,
+                    'total_amount' => $subtotal + $deliveryFee,
                     'payment_method' => 'bank_transfer',
                     'receipt_image' => $receiptPath,
                     'status' => 'pending',
@@ -187,6 +290,28 @@ class OrderController extends Controller
         $this->authorizeOrderAccess($order);
 
         return view('orders.show', compact('order'));
+    }
+
+    public function confirmReceived(Order $order)
+    {
+        abort_unless(auth()->id() && $order->user_id === auth()->id(), 403);
+
+        if ($order->status === 'cancelled') {
+            return back()->with('error', 'Cancelled orders cannot be marked as received.');
+        }
+
+        if (! in_array($order->status, ['shipped', 'delivered'], true)) {
+            return back()->with('error', 'You can confirm delivery once your order has been shipped.');
+        }
+
+        $order->update([
+            'status' => 'delivered',
+            'customer_confirmed_at' => $order->customer_confirmed_at ?? now(),
+        ]);
+
+        AcceptedOrder::recordFromOrder($order->fresh(), 'customer');
+
+        return back()->with('success', "Thank you! Order {$order->order_number} has been marked as received.");
     }
 
     public function receipt(Order $order)

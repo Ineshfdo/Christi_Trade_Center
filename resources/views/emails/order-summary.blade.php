@@ -60,7 +60,12 @@
                                 @endif
                                 <tr>
                                     <td style="color:#6b7280;"><strong>Address</strong></td>
-                                    <td style="color:#111827;">{{ $order->shipping_address }}{{ $order->city ? ', ' . $order->city : '' }}</td>
+                                    <td style="color:#111827;">
+                                        {{ $order->shipping_address }}{{ $order->city ? ', ' . $order->city : '' }}
+                                        @if ($order->google_maps_url)
+                                            <br><a href="{{ $order->google_maps_url }}" style="color:#2C7A2C;font-weight:bold;text-decoration:none;">View on Google Maps &rarr;</a>
+                                        @endif
+                                    </td>
                                 </tr>
                                 @if ($order->notes)
                                     <tr>
@@ -107,6 +112,16 @@
                                     @endforeach
                                 </tbody>
                                 <tfoot>
+                                    @if ((float) ($order->delivery_fee ?? 0) > 0)
+                                        <tr style="border-bottom:1px solid #f3f4f6;">
+                                            <td colspan="2" style="padding:10px 4px;font-size:13px;color:#6b7280;">
+                                                Delivery Fee @if ($order->delivery_distance_km !== null) ({{ number_format((float) $order->delivery_distance_km, 2) }} km) @endif
+                                            </td>
+                                            <td style="padding:10px 4px;text-align:right;font-size:13px;font-weight:bold;color:#111827;">
+                                                Rs. {{ number_format((float) $order->delivery_fee, 2) }}
+                                            </td>
+                                        </tr>
+                                    @endif
                                     <tr>
                                         <td colspan="2" style="padding:14px 4px 4px;font-size:15px;font-weight:bold;color:#111827;">
                                             Total Amount

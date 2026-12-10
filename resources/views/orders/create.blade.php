@@ -1,5 +1,22 @@
 <x-layout>
-    <section class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <section class="max-w-7xl mx-auto px-4 py-6 sm:py-8"
+        x-data="checkoutDelivery({
+            subtotal: {{ (float) $subtotal }},
+            shopLat: {{ (float) $shopLat }},
+            shopLng: {{ (float) $shopLng }},
+            shopAddress: @js($shopAddress),
+            geocodeUrl: '{{ route('orders.geocode') }}',
+            feeUrl: '{{ route('orders.delivery-fee') }}',
+            csrfToken: '{{ csrf_token() }}',
+            initialLat: {{ old('delivery_lat') ? (float) old('delivery_lat') : 'null' }},
+            initialLng: {{ old('delivery_lng') ? (float) old('delivery_lng') : 'null' }},
+            initialMapsUrl: @js(old('google_maps_url', ''))
+        })">
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-gray-200 dark:border-white/10 pb-4 mb-6">
             <div>
@@ -37,7 +54,8 @@
                             </div>
                         </div>
                         <span
-                            class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-green-50 dark:bg-emerald-500/15 text-[#2C7A2C] dark:text-emerald-400 border border-transparent dark:border-emerald-500/25">
+                            class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-green-50 dark:bg-emerald-500/15 text-[#2C7A2C] dark:text-emerald-400 border border-transparent dark:border-emerald-500/25"
+                            x-text="formatLkr(grandTotal())">
                             Rs. {{ number_format($subtotal, 2) }}
                         </span>
                     </div>
@@ -130,6 +148,7 @@
                                 City / Town <span class="text-gray-400 dark:text-gray-500 font-normal">(optional)</span>
                             </label>
                             <input type="text" id="city" name="city" value="{{ old('city') }}"
+                                @change="scheduleGeocode()"
                                 placeholder="e.g. Wennappuwa"
                                 class="w-full text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f1613] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600/30 dark:focus:ring-emerald-400/30 focus:border-[#2C7A2C] dark:focus:border-emerald-400" />
                             @error('city')
@@ -142,11 +161,67 @@
                         <label for="shipping_address" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                             Delivery Address <span class="text-red-500">*</span>
                         </label>
-                        <textarea id="shipping_address" name="shipping_address" rows="2" required placeholder="House No, Street, Area..."
+                        <textarea id="shipping_address" name="shipping_address" rows="2" required
+                            @input.debounce.900ms="scheduleGeocode()"
+                            placeholder="House No, Street, Town or paste a Google Maps link..."
                             class="w-full text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f1613] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600/30 dark:focus:ring-emerald-400/30 focus:border-[#2C7A2C] dark:focus:border-emerald-400">{{ old('shipping_address') }}</textarea>
                         @error('shipping_address')
                             <p class="text-[11px] text-red-600 dark:text-rose-400 mt-1">{{ $message }}</p>
                         @enderror
+                    </div>
+
+                    <!-- Delivery Location Pin & Fee Calculator -->
+                    <div class="rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-[#19221e] p-3.5 sm:p-4 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold text-gray-800 dark:text-gray-100">
+                                    Pin Delivery Location
+                                </p>
+                                <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                                    From <span class="font-semibold text-gray-700 dark:text-gray-200">{{ $shopAddress }}</span>
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" @click="lookupAddress()"
+                                    :disabled="loading"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121916] border border-gray-200 dark:border-white/15 text-[11px] font-semibold text-gray-700 dark:text-gray-200 hover:border-[#2C7A2C] dark:hover:border-emerald-400 hover:text-[#2C7A2C] dark:hover:text-emerald-400 transition-colors disabled:opacity-50">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                    </svg>
+                                    <span>Find Address</span>
+                                </button>
+                                <button type="button" @click="useCurrentLocation()"
+                                    :disabled="loading"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2C7A2C] text-white text-[11px] font-semibold hover:brightness-95 transition-all disabled:opacity-50">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                    </svg>
+                                    <span>Use My Current Location</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Map -->
+                        <div id="delivery-map" class="w-full h-52 rounded-xl overflow-hidden border border-gray-200 dark:border-white/10 z-0"></div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <p class="text-gray-500 dark:text-gray-400" x-show="!statusMessage">
+                                Click on the map or drag the pin to your exact location for an accurate delivery fee.
+                            </p>
+                            <p x-show="statusMessage" x-text="statusMessage"
+                                :class="statusError ? 'text-amber-600 dark:text-amber-400' : 'text-[#2C7A2C] dark:text-emerald-400 font-medium'"></p>
+
+                            <a x-show="googleMapsUrl" :href="googleMapsUrl" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 font-semibold text-[#2C7A2C] dark:text-emerald-400 hover:underline shrink-0">
+                                <span>Open in Google Maps</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+
+                        <input type="hidden" name="delivery_lat" :value="deliveryLat ?? ''">
+                        <input type="hidden" name="delivery_lng" :value="deliveryLng ?? ''">
+                        <input type="hidden" name="google_maps_url" :value="googleMapsUrl ?? ''">
                     </div>
 
                     <div>
@@ -275,15 +350,254 @@
 
                 <div class="space-y-2 pt-3 border-t border-gray-200 dark:border-white/10 text-xs text-gray-600 dark:text-gray-400">
                     <div class="flex justify-between">
+                        <span>Items Subtotal</span>
+                        <span class="font-semibold text-gray-800 dark:text-gray-200">Rs. {{ number_format($subtotal, 2) }}</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-2">
+                        <span>
+                            Delivery Fee
+                            <template x-if="distanceKm !== null">
+                                <span class="text-[11px] text-gray-400 dark:text-gray-500" x-text="'(' + distanceKm + ' km)'"></span>
+                            </template>
+                        </span>
+                        <span class="font-semibold text-gray-800 dark:text-gray-200"
+                            x-text="deliveryFee !== null ? formatLkr(deliveryFee) : 'Pin / Enter address'">
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
                         <span>Payment Method</span>
                         <span class="font-semibold text-gray-800 dark:text-gray-200">Bank Transfer</span>
                     </div>
-                    <div class="flex justify-between text-base font-bold text-gray-900 dark:text-white pt-1">
+                    <div class="flex justify-between text-base font-bold text-gray-900 dark:text-white pt-1.5 border-t border-gray-100 dark:border-white/10">
                         <span>Total Amount</span>
-                        <span class="text-[#2C7A2C] dark:text-emerald-400">Rs. {{ number_format($subtotal, 2) }}</span>
+                        <span class="text-[#2C7A2C] dark:text-emerald-400" x-text="formatLkr(grandTotal())">
+                            Rs. {{ number_format($subtotal, 2) }}
+                        </span>
                     </div>
                 </div>
             </aside>
         </div>
     </section>
+
+    <script>
+        function checkoutDelivery(config) {
+            return {
+                subtotal: Number(config.subtotal || 0),
+                shopLat: Number(config.shopLat),
+                shopLng: Number(config.shopLng),
+                shopAddress: config.shopAddress,
+                geocodeUrl: config.geocodeUrl,
+                feeUrl: config.feeUrl,
+                csrfToken: config.csrfToken,
+                deliveryLat: config.initialLat,
+                deliveryLng: config.initialLng,
+                googleMapsUrl: config.initialMapsUrl || '',
+                deliveryFee: null,
+                distanceKm: null,
+                loading: false,
+                statusMessage: '',
+                statusError: false,
+                map: null,
+                shopMarker: null,
+                customerMarker: null,
+                routeLine: null,
+
+                init() {
+                    this.$nextTick(() => this.initMap());
+                },
+
+                initMap() {
+                    if (typeof L === 'undefined' || !document.getElementById('delivery-map')) return;
+
+                    this.map = L.map('delivery-map').setView([this.shopLat, this.shopLng], 12);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap',
+                        maxZoom: 19,
+                    }).addTo(this.map);
+
+                    this.shopMarker = L.circleMarker([this.shopLat, this.shopLng], {
+                        radius: 8,
+                        color: '#ffffff',
+                        weight: 2,
+                        fillColor: '#2C7A2C',
+                        fillOpacity: 1,
+                    }).addTo(this.map).bindPopup(`<strong>Christi Trade Center</strong><br>${this.shopAddress}`);
+
+                    this.map.on('click', (e) => {
+                        this.setCustomerPin(e.latlng.lat, e.latlng.lng, true);
+                    });
+
+                    if (this.deliveryLat !== null && this.deliveryLng !== null) {
+                        this.setCustomerPin(this.deliveryLat, this.deliveryLng, false);
+                    }
+                },
+
+                grandTotal() {
+                    return this.subtotal + (this.deliveryFee !== null ? Number(this.deliveryFee) : 0);
+                },
+
+                formatLkr(amount) {
+                    return 'Rs. ' + Number(amount || 0).toLocaleString('en-LK', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                    });
+                },
+
+                scheduleGeocode() {
+                    const addr = document.getElementById('shipping_address')?.value?.trim() || '';
+                    if (addr.length >= 6) {
+                        this.lookupAddress(true);
+                    }
+                },
+
+                async lookupAddress(silent = false) {
+                    const addr = document.getElementById('shipping_address')?.value?.trim() || '';
+                    const city = document.getElementById('city')?.value?.trim() || '';
+                    const fullQuery = [addr, city].filter(Boolean).join(', ');
+
+                    if (!fullQuery) {
+                        if (!silent) {
+                            this.statusError = true;
+                            this.statusMessage = 'Please enter a delivery address or paste a Google Maps link first.';
+                        }
+                        return;
+                    }
+
+                    this.loading = true;
+                    this.statusError = false;
+                    this.statusMessage = 'Locating address & calculating delivery fee...';
+
+                    try {
+                        const res = await fetch(this.geocodeUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': this.csrfToken,
+                            },
+                            body: JSON.stringify({ address: fullQuery }),
+                        });
+
+                        const data = await res.json();
+                        if (!res.ok || !data.found) {
+                            this.statusError = true;
+                            this.statusMessage = data.message || 'Address not found. Please click your location on the map.';
+                            return;
+                        }
+
+                        this.applyLocationResult(data);
+                        this.updateMapPin(data.lat, data.lng);
+                    } catch (e) {
+                        this.statusError = true;
+                        this.statusMessage = 'Could not connect to location service. Please pin your location on the map.';
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                useCurrentLocation() {
+                    if (!navigator.geolocation) {
+                        this.statusError = true;
+                        this.statusMessage = 'GPS geolocation is not supported by your browser. Please click on the map.';
+                        return;
+                    }
+
+                    this.loading = true;
+                    this.statusError = false;
+                    this.statusMessage = 'Getting your current GPS location...';
+
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            this.setCustomerPin(pos.coords.latitude, pos.coords.longitude, true);
+                        },
+                        () => {
+                            this.loading = false;
+                            this.statusError = true;
+                            this.statusMessage = 'Location permission denied. Please enter your address or click on the map.';
+                        },
+                        { enableHighAccuracy: true, timeout: 10000 }
+                    );
+                },
+
+                async setCustomerPin(lat, lng, fillAddressIfEmpty = false) {
+                    this.deliveryLat = Number(lat.toFixed(6));
+                    this.deliveryLng = Number(lng.toFixed(6));
+                    this.updateMapPin(this.deliveryLat, this.deliveryLng);
+
+                    this.loading = true;
+                    this.statusError = false;
+                    this.statusMessage = 'Calculating distance & delivery fee...';
+
+                    try {
+                        const addrEl = document.getElementById('shipping_address');
+                        const needAddress = fillAddressIfEmpty && addrEl && !addrEl.value.trim();
+
+                        const res = await fetch(this.feeUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': this.csrfToken,
+                            },
+                            body: JSON.stringify({
+                                lat: this.deliveryLat,
+                                lng: this.deliveryLng,
+                                include_address: needAddress,
+                            }),
+                        });
+
+                        const data = await res.json();
+                        if (res.ok) {
+                            this.applyLocationResult(data);
+                            if (needAddress && data.formatted_address && addrEl) {
+                                addrEl.value = data.formatted_address;
+                            }
+                        }
+                    } catch (e) {
+                        this.statusError = true;
+                        this.statusMessage = 'Could not calculate delivery fee right now.';
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                applyLocationResult(data) {
+                    this.deliveryLat = data.lat;
+                    this.deliveryLng = data.lng;
+                    this.distanceKm = data.distance_km;
+                    this.deliveryFee = data.delivery_fee;
+                    this.googleMapsUrl = data.google_maps_url || '';
+                    this.statusError = false;
+                    this.statusMessage = `Distance: ${data.distance_km} km · Delivery Fee: ${this.formatLkr(data.delivery_fee)}`;
+                },
+
+                updateMapPin(lat, lng) {
+                    if (!this.map) return;
+
+                    if (this.customerMarker) {
+                        this.customerMarker.setLatLng([lat, lng]);
+                    } else {
+                        this.customerMarker = L.marker([lat, lng], { draggable: true }).addTo(this.map);
+                        this.customerMarker.on('dragend', (e) => {
+                            const pos = e.target.getLatLng();
+                            this.setCustomerPin(pos.lat, pos.lng, false);
+                        });
+                    }
+
+                    if (this.routeLine) {
+                        this.routeLine.setLatLngs([[this.shopLat, this.shopLng], [lat, lng]]);
+                    } else {
+                        this.routeLine = L.polyline([[this.shopLat, this.shopLng], [lat, lng]], {
+                            color: '#2C7A2C',
+                            weight: 2.5,
+                            dashArray: '6 6',
+                        }).addTo(this.map);
+                    }
+
+                    const bounds = L.latLngBounds([[this.shopLat, this.shopLng], [lat, lng]]);
+                    this.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+                },
+            };
+        }
+    </script>
 </x-layout>

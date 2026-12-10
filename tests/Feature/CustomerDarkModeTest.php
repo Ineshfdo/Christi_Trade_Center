@@ -238,11 +238,12 @@ test('all customer pages include theme initializer, toggle, and dark mode styles
         ->assertSee('dark:bg-[#0a0f0d]', false);
 });
 
-test('admin dashboard isolates itself from customer dark mode to prevent theme conflicts', function () {
+test('admin dashboard supports dark mode toggle and dark surfaces', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
     $response = $this->actingAs($admin)->get('/admin');
     $response->assertOk()
-        ->assertSee("document.documentElement.classList.remove('dark')", false)
-        ->assertDontSee('ctcToggleTheme', false);
+        ->assertSee('ctc_theme', false)
+        ->assertSee('ctcToggleTheme', false)
+        ->assertSee('.dark #admin-dashboard', false);
 });

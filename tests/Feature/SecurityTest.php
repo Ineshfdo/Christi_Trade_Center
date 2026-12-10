@@ -124,8 +124,9 @@ test('checkout stores receipt on private disk, uses DB prices, and decrements cu
     Storage::disk('local')->assertExists($order->receipt_image);
     Storage::disk('public')->assertMissing($order->receipt_image);
 
-    // Authoritative DB price used (2 * 2500 = 5000)
-    expect((float) $order->total_amount)->toBe(5000.0);
+    // Authoritative DB price used (2 * 2500 = 5000) + server-calculated delivery fee
+    expect((float) $order->delivery_fee)->toBeGreaterThanOrEqual(200.0);
+    expect((float) $order->total_amount)->toBe(5000.0 + (float) $order->delivery_fee);
 
     // CustomProduct stock decremented, Product stock untouched
     expect($customProduct->fresh()->quantity)->toBe(3);
@@ -196,5 +197,5 @@ test('responses include baseline security headers', function () {
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
 });
