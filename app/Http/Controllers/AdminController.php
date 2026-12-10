@@ -73,6 +73,7 @@ class AdminController extends Controller
         $galleryItems = CollectionGalleryItem::orderBy('row_number')->orderBy('sort_order')->orderBy('id')->get();
         $snowflakesEnabled = SiteSetting::getBool('christmas_snowflakes', false);
         $halloweenEnabled = SiteSetting::getBool('halloween_theme', false);
+        $newYearEnabled = SiteSetting::getBool('new_year_theme', false);
         $aboutImages = [
             'about_hero_image' => SiteSetting::getValue('about_hero_image', 'storage/banners/banner-1.jpg'),
             'about_gallery_1' => SiteSetting::getValue('about_gallery_1', 'images/WhatsApp Image 2025-06-07 at 11.03.51 AM.jpeg'),
@@ -105,6 +106,7 @@ class AdminController extends Controller
             'galleryItems',
             'snowflakesEnabled',
             'halloweenEnabled',
+            'newYearEnabled',
             'aboutImages',
             'activeTab',
             'orderStatuses',
@@ -351,6 +353,15 @@ class AdminController extends Controller
 
         return redirect()->route('admin.dashboard', ['tab' => 'overview'])
             ->with('success', $enabled ? 'Halloween theme enabled on the storefront.' : 'Halloween theme disabled.');
+    }
+
+    public function toggleNewYear(Request $request)
+    {
+        $enabled = $request->boolean('enabled');
+        SiteSetting::setBool('new_year_theme', $enabled);
+
+        return redirect()->route('admin.dashboard', ['tab' => 'overview'])
+            ->with('success', $enabled ? 'Happy New Year theme enabled across the website.' : 'Happy New Year theme disabled.');
     }
 
     public function updateAboutImages(Request $request)

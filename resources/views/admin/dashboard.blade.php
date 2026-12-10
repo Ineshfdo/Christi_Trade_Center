@@ -124,10 +124,13 @@
         .dark #admin-dashboard .bg-amber-100 {
             background-color: rgba(245, 158, 11, 0.14) !important;
         }
+        .dark #admin-dashboard .border-amber-100,
         .dark #admin-dashboard .border-amber-200,
         .dark #admin-dashboard .border-amber-300 {
             border-color: rgba(245, 158, 11, 0.32) !important;
         }
+        .dark #admin-dashboard .text-amber-600,
+        .dark #admin-dashboard .text-amber-700,
         .dark #admin-dashboard .text-amber-800 {
             color: #fcd34d !important;
         }
@@ -815,7 +818,7 @@
                         </a>
                     </div>
 
-                    <!-- Seasonal Storefront Themes (2-Column Unified Card) -->
+                    <!-- Seasonal Storefront Themes (3-Column Unified Card) -->
                     <div x-show="overviewSection === 'themes'"
                         class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-4 sm:p-6">
                         <div
@@ -824,11 +827,11 @@
                                 <h2 class="text-base sm:text-lg font-bold text-gray-900">Seasonal Storefront Themes
                                 </h2>
                                 <p class="text-xs sm:text-sm text-gray-500">Toggle festive visual effects across the
-                                    customer storefront.</p>
+                                    website.</p>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                             <!-- Christmas Snowflakes -->
                             <div
                                 class="rounded-2xl border border-gray-200 bg-gray-50/50 p-4 flex items-center justify-between gap-4">
@@ -900,6 +903,44 @@
                                         class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500/40 {{ $halloweenEnabled ?? false ? 'bg-orange-500' : 'bg-gray-300' }}">
                                         <span
                                             class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform {{ $halloweenEnabled ?? false ? 'translate-x-6' : 'translate-x-1' }}"></span>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Happy New Year Theme -->
+                            <div
+                                class="rounded-2xl border border-gray-200 bg-gray-50/50 p-4 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div
+                                        class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shrink-0 text-lg">
+                                        &#127878;
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            <h3 class="text-sm font-bold text-gray-900 truncate">Happy New Year Theme
+                                            </h3>
+                                            <span
+                                                class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $newYearEnabled ?? false ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-gray-100 text-gray-500 border border-gray-200' }}">
+                                                {{ $newYearEnabled ?? false ? 'On' : 'Off' }}
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-gray-500 mt-0.5 truncate">
+                                            Fireworks, confetti &amp; New Year badge
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <form action="{{ route('admin.settings.new-year') }}" method="POST"
+                                    class="shrink-0">
+                                    @csrf
+                                    <input type="hidden" name="enabled"
+                                        value="{{ $newYearEnabled ?? false ? '0' : '1' }}">
+                                    <button type="submit" role="switch"
+                                        aria-checked="{{ $newYearEnabled ?? false ? 'true' : 'false' }}"
+                                        title="{{ $newYearEnabled ?? false ? 'Disable Happy New Year' : 'Enable Happy New Year' }}"
+                                        class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500/40 {{ $newYearEnabled ?? false ? 'bg-amber-500' : 'bg-gray-300' }}">
+                                        <span
+                                            class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform {{ $newYearEnabled ?? false ? 'translate-x-6' : 'translate-x-1' }}"></span>
                                     </button>
                                 </form>
                             </div>

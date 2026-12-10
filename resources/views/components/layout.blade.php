@@ -193,7 +193,7 @@
 
     <!-- ══════════════  TOP IMPORTANT INFO BAR  ══════════════ -->
     <div
-        class="bg-[#C8102E] {{ $allowTheme ? 'dark:bg-[#990d24]' : '' }} text-white text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 transition-colors duration-200">
+        class="ctc-top-bar bg-[#C8102E] {{ $allowTheme ? 'dark:bg-[#990d24]' : '' }} text-white text-[11px] sm:text-xs font-medium tracking-wide py-1.5 px-4 transition-colors duration-200">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
             <a href="https://maps.app.goo.gl/FnzSaTyx3C8aMAfH7" target="_blank" rel="noopener noreferrer"
                 class="sm:hidden inline-flex items-center gap-1 no-underline">
@@ -736,6 +736,7 @@
 
     @include('partials._snowflakes')
     @include('partials._halloween')
+    @include('partials._new-year')
 </body>
 
 </html>
