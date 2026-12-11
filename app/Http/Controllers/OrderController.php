@@ -70,6 +70,7 @@ class OrderController extends Controller
             'lat' => $geo['lat'],
             'lng' => $geo['lng'],
             'display_name' => $geo['display_name'],
+            'city' => $geo['city'] ?? null,
             'distance_km' => $calc['distance_km'],
             'delivery_fee' => $calc['delivery_fee'],
             'google_maps_url' => $calc['google_maps_url'],
@@ -89,8 +90,8 @@ class OrderController extends Controller
         $lng = (float) $validated['lng'];
         $calc = $deliveryService->calculateFromCoordinates($lat, $lng);
 
-        $formattedAddress = $request->boolean('include_address')
-            ? $deliveryService->reverseGeocode($lat, $lng)
+        $reverse = $request->boolean('include_address')
+            ? $deliveryService->reverseGeocodeDetails($lat, $lng)
             : null;
 
         return response()->json([
@@ -99,7 +100,8 @@ class OrderController extends Controller
             'distance_km' => $calc['distance_km'],
             'delivery_fee' => $calc['delivery_fee'],
             'google_maps_url' => $calc['google_maps_url'],
-            'formatted_address' => $formattedAddress,
+            'formatted_address' => $reverse['display_name'] ?? null,
+            'city' => $reverse['city'] ?? null,
             'source' => $calc['source'],
         ]);
     }

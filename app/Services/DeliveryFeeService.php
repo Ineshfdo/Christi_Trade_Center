@@ -9,7 +9,7 @@ class DeliveryFeeService
     /**
      * Geocode a Sri Lankan address, raw coordinates, or Google Maps URL into lat/lng.
      *
-     * @return array{lat: float, lng: float, display_name: string, google_maps_url: string}|null
+     * @return array{lat: float, lng: float, display_name: string, city: ?string, google_maps_url: string}|null
      */
     public function geocodeAddress(string $query): ?array
     {
@@ -20,47 +20,34 @@ class DeliveryFeeService
 
         // 1. Check if the input is a Google Maps link or raw coordinates
         if ($coords = $this->extractCoordinatesFromTextOrUrl($query)) {
-            $displayName = $this->reverseGeocode($coords['lat'], $coords['lng'])
-                ?? sprintf('%.5f, %.5f', $coords['lat'], $coords['lng']);
+            $reverse = $this->reverseGeocodeDetails($coords['lat'], $coords['lng']);
 
             return [
                 'lat' => $coords['lat'],
                 'lng' => $coords['lng'],
-                'display_name' => $displayName,
+                'display_name' => $reverse['display_name'] ?? sprintf('%.5f, %.5f', $coords['lat'], $coords['lng']),
+                'city' => $reverse['city'] ?? null,
                 'google_maps_url' => $this->googleMapsUrl($coords['lat'], $coords['lng']),
             ];
         }
 
-        // 2. Query OpenStreetMap Nominatim restricted to Sri Lanka
-        try {
-            $response = $this->httpClient(5)
-                ->withHeaders([
-                    'User-Agent' => 'ChristiTradeCenter/1.0 (https://christitradecenter.lk)',
-                    'Accept-Language' => 'en',
-                ])
-                ->get('https://nominatim.openstreetmap.org/search', [
-                    'q' => $query,
-                    'countrycodes' => 'lk',
-                    'format' => 'jsonv2',
-                    'limit' => 1,
-                ]);
+        // 2. Query OpenStreetMap Nominatim restricted to Sri Lanka (with broader fallback if house/lane prefix fails)
+        if ($match = $this->searchNominatim($query)) {
+            return $match;
+        }
 
-            if ($response->successful()) {
-                $results = $response->json();
-                if (is_array($results) && ! empty($results[0]['lat']) && ! empty($results[0]['lon'])) {
-                    $lat = (float) $results[0]['lat'];
-                    $lng = (float) $results[0]['lon'];
-
-                    return [
-                        'lat' => $lat,
-                        'lng' => $lng,
-                        'display_name' => (string) ($results[0]['display_name'] ?? $query),
-                        'google_maps_url' => $this->googleMapsUrl($lat, $lng),
-                    ];
+        if (str_contains($query, ',')) {
+            $parts = array_values(array_filter(array_map('trim', explode(',', $query)), fn ($p) => $p !== ''));
+            while (count($parts) > 1) {
+                array_shift($parts);
+                $fallbackQuery = implode(', ', $parts);
+                if (count($parts) === 1 && $this->isBroadRegionName($fallbackQuery)) {
+                    break;
+                }
+                if ($match = $this->searchNominatim($fallbackQuery)) {
+                    return $match;
                 }
             }
-        } catch (\Throwable $e) {
-            report($e);
         }
 
         return null;
@@ -70,6 +57,16 @@ class DeliveryFeeService
      * Reverse-geocode coordinates into a readable address via Nominatim.
      */
     public function reverseGeocode(float $lat, float $lng): ?string
+    {
+        return $this->reverseGeocodeDetails($lat, $lng)['display_name'] ?? null;
+    }
+
+    /**
+     * Reverse-geocode coordinates into both display_name and town/city name.
+     *
+     * @return array{display_name: string, city: ?string}|null
+     */
+    public function reverseGeocodeDetails(float $lat, float $lng): ?array
     {
         try {
             $response = $this->httpClient(4)
@@ -81,12 +78,16 @@ class DeliveryFeeService
                     'lat' => $lat,
                     'lon' => $lng,
                     'format' => 'jsonv2',
+                    'addressdetails' => 1,
                 ]);
 
             if ($response->successful()) {
                 $data = $response->json();
                 if (! empty($data['display_name'])) {
-                    return (string) $data['display_name'];
+                    return [
+                        'display_name' => (string) $data['display_name'],
+                        'city' => $this->extractCityFromAddress($data['address'] ?? null),
+                    ];
                 }
             }
         } catch (\Throwable $e) {
@@ -200,17 +201,34 @@ class DeliveryFeeService
                 if ($effectiveUri !== '') {
                     $text .= ' ' . $effectiveUri;
                 }
+                if (! $this->matchCoordinates($text)) {
+                    $body = $response->body();
+                    if (is_string($body) && $body !== '') {
+                        $text .= ' ' . substr($body, 0, 50000);
+                    }
+                }
             } catch (\Throwable $e) {
                 report($e);
             }
         }
 
-        // Match @lat,lng or ?q=lat,lng or !3dlat!4dlng or raw lat, lng
+        return $this->matchCoordinates($text);
+    }
+
+    /**
+     * @return array{lat: float, lng: float}|null
+     */
+    private function matchCoordinates(string $rawText): ?array
+    {
+        $text = urldecode($rawText);
+
+        // Prioritize exact pin coordinates (!3d/!4d and query params) over map viewport center (@lat,lng)
         $patterns = [
-            '/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/',
-            '/[?&](?:q|ll)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/',
             '/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/',
+            '/[?&](?:q|ll|query|center|destination)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/',
+            '/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/',
             '/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/',
+            '/(?<![\d.])(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})(?![\d.])/',
         ];
 
         foreach ($patterns as $pattern) {
@@ -224,6 +242,81 @@ class DeliveryFeeService
         }
 
         return null;
+    }
+
+    /**
+     * @return array{lat: float, lng: float, display_name: string, city: ?string, google_maps_url: string}|null
+     */
+    private function searchNominatim(string $query): ?array
+    {
+        try {
+            $response = $this->httpClient(5)
+                ->withHeaders([
+                    'User-Agent' => 'ChristiTradeCenter/1.0 (https://christitradecenter.lk)',
+                    'Accept-Language' => 'en',
+                ])
+                ->get('https://nominatim.openstreetmap.org/search', [
+                    'q' => $query,
+                    'countrycodes' => 'lk',
+                    'format' => 'jsonv2',
+                    'addressdetails' => 1,
+                    'limit' => 1,
+                ]);
+
+            if ($response->successful()) {
+                $results = $response->json();
+                if (is_array($results) && ! empty($results[0]['lat']) && ! empty($results[0]['lon'])) {
+                    $lat = (float) $results[0]['lat'];
+                    $lng = (float) $results[0]['lon'];
+
+                    return [
+                        'lat' => $lat,
+                        'lng' => $lng,
+                        'display_name' => (string) ($results[0]['display_name'] ?? $query),
+                        'city' => $this->extractCityFromAddress($results[0]['address'] ?? null),
+                        'google_maps_url' => $this->googleMapsUrl($lat, $lng),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return null;
+    }
+
+    private function extractCityFromAddress(mixed $address): ?string
+    {
+        if (! is_array($address)) {
+            return null;
+        }
+
+        foreach (['town', 'city', 'village', 'suburb', 'municipality', 'city_district', 'state_district'] as $key) {
+            if (! empty($address[$key]) && is_string($address[$key])) {
+                return trim($address[$key]);
+            }
+        }
+
+        return null;
+    }
+
+    private function isBroadRegionName(string $value): bool
+    {
+        $normalized = strtolower(trim($value));
+
+        return in_array($normalized, [
+            'sri lanka',
+            'lk',
+            'western province',
+            'north western province',
+            'central province',
+            'southern province',
+            'eastern province',
+            'northern province',
+            'north central province',
+            'uva province',
+            'sabaragamuwa province',
+        ], true);
     }
 
     private function httpClient(int $timeoutSeconds)
