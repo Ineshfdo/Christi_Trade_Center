@@ -265,7 +265,7 @@
                 <!-- Two Large Evening & Roadside Views -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                     <div class="group relative rounded-2xl overflow-hidden border border-gray-200/80 dark:border-white/10 shadow-md bg-gray-100 dark:bg-[#19221e] h-[240px] sm:h-[300px] lg:h-[320px]">
-                        <img src="{{ asset(\App\Models\SiteSetting::getValue('about_gallery_2', 'images/IMG_0297.jpg')) }}"
+                        <img src="{{ asset(\App\Models\SiteSetting::getValue('about_gallery_2', 'images/image.png')) }}"
                             alt="Christi Trade Center Evening Storefront"
                             loading="lazy"
                             class="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-700" />
@@ -280,7 +280,7 @@
                     </div>
 
                     <div class="group relative rounded-2xl overflow-hidden border border-gray-200/80 dark:border-white/10 shadow-md bg-gray-100 dark:bg-[#19221e] h-[240px] sm:h-[300px] lg:h-[320px]">
-                        <img src="{{ asset(\App\Models\SiteSetting::getValue('about_gallery_3', 'images/IMG_0296.jpeg')) }}"
+                        <img src="{{ asset(\App\Models\SiteSetting::getValue('about_gallery_3', 'images/IMG_1757.jpg')) }}"
                             alt="Christi Trade Center Roadside View"
                             loading="lazy"
                             class="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-700" />

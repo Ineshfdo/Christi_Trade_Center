@@ -77,8 +77,8 @@ class AdminController extends Controller
         $aboutImages = [
             'about_hero_image' => SiteSetting::getValue('about_hero_image', 'storage/banners/banner-1.jpg'),
             'about_gallery_1' => SiteSetting::getValue('about_gallery_1', 'images/WhatsApp Image 2025-06-07 at 11.03.51 AM.jpeg'),
-            'about_gallery_2' => SiteSetting::getValue('about_gallery_2', 'images/IMG_0297.jpg'),
-            'about_gallery_3' => SiteSetting::getValue('about_gallery_3', 'images/IMG_0296.jpeg'),
+            'about_gallery_2' => SiteSetting::getValue('about_gallery_2', 'images/image.png'),
+            'about_gallery_3' => SiteSetting::getValue('about_gallery_3', 'images/IMG_1757.jpg'),
         ];
         $activeTab = $request->query('tab', 'foods');
         $orderStatuses = self::ORDER_STATUSES;
