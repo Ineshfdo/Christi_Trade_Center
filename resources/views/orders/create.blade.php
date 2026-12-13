@@ -349,7 +349,7 @@
                     @foreach ($cart as $item)
                         <div class="py-3 flex items-center gap-3">
                             <div
-                                class="w-12 h-12 rounded-xl bg-white dark:bg-[#f2f4f3] border border-gray-100 dark:border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                                class="w-12 h-12 rounded-xl bg-white dark:bg-white border border-gray-100 dark:border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
                                 <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}"
                                     class="w-full h-full object-contain p-1" />
                             </div>
