@@ -144,7 +144,7 @@
                                         <div class="flex items-center gap-2.5 min-w-0">
                                             <img src="{{ asset('storage/' . $bItem['image']) }}"
                                                 alt="{{ $bItem['name'] }}"
-                                                class="w-8 h-8 rounded-lg object-cover bg-gray-100 dark:bg-[#f2f4f3] shrink-0" />
+                                                class="w-8 h-8 rounded-lg object-contain p-0.5 bg-white dark:bg-[#f2f4f3] shrink-0" />
                                             <span
                                                 class="truncate font-medium text-gray-800 dark:text-gray-200">{{ $bItem['name'] }}</span>
                                             <span class="text-gray-400 dark:text-gray-500 shrink-0">&times;
@@ -177,9 +177,9 @@
 
                             <!-- Thumbnail -->
                             <a href="{{ $itemHref }}"
-                                class="w-20 h-20 rounded-xl bg-gray-100 dark:bg-[#f2f4f3] overflow-hidden shrink-0 border border-gray-100 dark:border-white/10">
+                                class="w-20 h-20 rounded-xl bg-white dark:bg-[#f2f4f3] overflow-hidden shrink-0 border border-gray-100 dark:border-white/10 flex items-center justify-center">
                                 <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}"
-                                    class="w-full h-full object-cover" />
+                                    class="w-full h-full object-contain p-1.5" />
                             </a>
 
                             <!-- Info -->
