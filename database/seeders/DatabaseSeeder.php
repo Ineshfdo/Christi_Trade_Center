@@ -1358,6 +1358,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             PerfumeSeeder::class,
+            SinglePerfumeSeeder::class,
             ToySeeder::class,
             CosmeticSeeder::class,
             HeroBannerSeeder::class,
