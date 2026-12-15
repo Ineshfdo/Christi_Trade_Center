@@ -119,8 +119,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // Expiring Products Email Alert
     Route::post('/admin/expiring-products/email', [AdminController::class, 'sendExpiryAlertEmail'])->name('admin.expiring.email');
 
-    // Customer Management (Name, Email, Profile Photo)
+    // User Management (Name, Email, Profile Photo, Role)
     Route::put('/admin/customers/{user}', [AdminController::class, 'updateCustomer'])->name('admin.customers.update');
+    Route::patch('/admin/users/{user}/role', [AdminController::class, 'toggleUserRole'])->name('admin.users.toggle-role');
     Route::delete('/admin/customers/{user}', [AdminController::class, 'destroyCustomer'])->name('admin.customers.destroy');
 });
 

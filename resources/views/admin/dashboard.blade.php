@@ -447,7 +447,7 @@
                 </div>
                 <div class="relative z-10 flex items-start justify-between gap-2">
                     <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-400 pt-1">
-                        Customers
+                        Users
                     </span>
                     <div
                         class="kpi-icon-amber w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center shrink-0">
@@ -707,7 +707,7 @@
                 'orders' => ['label' => 'Orders', 'count' => $totalOrders],
                 'completed_orders' => ['label' => 'Completed Orders', 'count' => $totalCompletedOrders],
                 'cancelled_orders' => ['label' => 'Cancelled Orders', 'count' => $totalCancelledOrders],
-                'customers' => ['label' => 'Customers', 'count' => $totalUsers],
+                'customers' => ['label' => 'Users', 'count' => $totalUsers],
             ];
 
             $storefrontNav = [
@@ -2014,18 +2014,19 @@
                     <div
                         class="px-4 py-4 sm:px-6 sm:py-6 border-b border-gray-100 flex items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-base sm:text-xl font-bold text-gray-900">Customers ({{ $totalUsers }})
+                            <h2 class="text-base sm:text-xl font-bold text-gray-900">Users ({{ $totalUsers }})
                             </h2>
-                            <p class="text-xs sm:text-base text-gray-500 mt-1">Edit customer names, emails, profile
-                                photos, or
-                                remove accounts.</p>
+                            <p class="text-xs sm:text-base text-gray-500 mt-1">Manage all users, toggle roles between
+                                Customer and Admin, or edit customer details.</p>
                         </div>
                     </div>
 
-                    <!-- Mobile Customer Cards -->
+                    <!-- Mobile User Cards -->
                     <div class="md:hidden divide-y divide-gray-100">
                         @forelse ($customers as $customer)
                             @php
+                                $isSelf = auth()->id() === $customer->id;
+                                $isAdminUser = $customer->isAdmin();
                                 $cPayload = [
                                     'id' => $customer->id,
                                     'name' => $customer->name,
@@ -2040,33 +2041,70 @@
                                     <img src="{{ $customer->profile_photo_url }}" alt="{{ $customer->name }}"
                                         class="w-11 h-11 rounded-full object-cover border border-gray-200 bg-gray-100 shrink-0" />
                                     <div class="min-w-0 flex-1">
-                                        <div class="font-semibold text-sm text-gray-900 truncate">
-                                            {{ $customer->name }}</div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-semibold text-sm text-gray-900 truncate">
+                                                {{ $customer->name }}</span>
+                                            @if ($isSelf)
+                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">You</span>
+                                            @endif
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $isAdminUser ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-700' }}">
+                                                {{ $isAdminUser ? 'Admin' : 'Customer' }}
+                                            </span>
+                                        </div>
                                         <div class="text-xs text-gray-500 truncate">{{ $customer->email }}</div>
                                         <div class="text-[11px] text-gray-400 mt-0.5">Joined
                                             {{ $customer->created_at?->format('M d, Y') }}</div>
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" @click="openCustomerEdit({{ Js::from($cPayload) }})"
-                                        class="w-full py-2 px-3 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:border-[#2C7A2C] hover:text-[#2C7A2C] transition-colors">
-                                        Edit
-                                    </button>
-                                    <form action="{{ route('admin.customers.destroy', $customer) }}" method="POST"
-                                        onsubmit="return confirm('Delete customer {{ addslashes($customer->name) }}?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                            class="w-full py-2 px-3 rounded-xl border border-red-200 bg-red-50 text-[#C8102E] text-xs font-semibold hover:bg-red-100 transition-colors">
-                                            Delete
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <span class="text-xs font-medium text-gray-600">Role: {{ $isAdminUser ? 'Admin' : 'Customer' }}</span>
+                                    @if ($isSelf)
+                                        <button type="button" disabled title="You cannot change your own role"
+                                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-60 cursor-not-allowed">
+                                            <span class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
+                                                <span class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
+                                            </span>
+                                            Locked (You)
                                         </button>
-                                    </form>
+                                    @else
+                                        <form action="{{ route('admin.users.toggle-role', $customer) }}" method="POST"
+                                            onsubmit="return confirm('Change {{ addslashes($customer->name) }} role to {{ $isAdminUser ? 'Customer' : 'Admin' }}?');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                title="Switch role to {{ $isAdminUser ? 'Customer' : 'Admin' }}"
+                                                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors {{ $isAdminUser ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400' }}">
+                                                <span class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $isAdminUser ? 'bg-emerald-600' : 'bg-gray-300' }}">
+                                                    <span class="w-3 h-3 rounded-full bg-white transition-transform {{ $isAdminUser ? 'translate-x-3' : 'translate-x-0' }}"></span>
+                                                </span>
+                                                {{ $isAdminUser ? 'Admin' : 'Customer' }}
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
+
+                                @if (!$isAdminUser)
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" @click="openCustomerEdit({{ Js::from($cPayload) }})"
+                                            class="w-full py-2 px-3 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:border-[#2C7A2C] hover:text-[#2C7A2C] transition-colors">
+                                            Edit
+                                        </button>
+                                        <form action="{{ route('admin.customers.destroy', $customer) }}" method="POST"
+                                            onsubmit="return confirm('Delete user {{ addslashes($customer->name) }}?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="w-full py-2 px-3 rounded-xl border border-red-200 bg-red-50 text-[#C8102E] text-xs font-semibold hover:bg-red-100 transition-colors">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                @endif
                             </div>
                         @empty
                             <div class="py-12 px-6 text-center text-sm text-gray-500">
-                                No customers registered yet.
+                                No users registered yet.
                             </div>
                         @endforelse
                     </div>
@@ -2076,8 +2114,9 @@
                             <thead>
                                 <tr
                                     class="bg-gray-50/80 text-xs uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                                    <th class="py-3 px-4 font-semibold">Customer</th>
+                                    <th class="py-3 px-4 font-semibold">User</th>
                                     <th class="py-3 px-4 font-semibold">Email</th>
+                                    <th class="py-3 px-4 font-semibold">Role</th>
                                     <th class="py-3 px-4 font-semibold">Joined</th>
                                     <th class="py-3 px-4 font-semibold text-right">Actions</th>
                                 </tr>
@@ -2085,6 +2124,8 @@
                             <tbody class="divide-y divide-gray-100">
                                 @forelse ($customers as $customer)
                                     @php
+                                        $isSelf = auth()->id() === $customer->id;
+                                        $isAdminUser = $customer->isAdmin();
                                         $cPayload = [
                                             'id' => $customer->id,
                                             'name' => $customer->name,
@@ -2100,36 +2141,69 @@
                                                 <img src="{{ $customer->profile_photo_url }}"
                                                     alt="{{ $customer->name }}"
                                                     class="w-11 h-11 rounded-full object-cover border border-gray-200 bg-gray-100 shrink-0" />
-                                                <span
-                                                    class="font-semibold text-gray-900">{{ $customer->name }}</span>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="font-semibold text-gray-900">{{ $customer->name }}</span>
+                                                    @if ($isSelf)
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">You</span>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </td>
                                         <td class="py-3.5 px-4 text-gray-600">{{ $customer->email }}</td>
+                                        <td class="py-3.5 px-4 whitespace-nowrap">
+                                            @if ($isSelf)
+                                                <button type="button" disabled title="You cannot change your own role while logged in as admin"
+                                                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-60 cursor-not-allowed">
+                                                    <span class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
+                                                        <span class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
+                                                    </span>
+                                                    Admin (You)
+                                                </button>
+                                            @else
+                                                <form action="{{ route('admin.users.toggle-role', $customer) }}" method="POST"
+                                                    onsubmit="return confirm('Change {{ addslashes($customer->name) }} role to {{ $isAdminUser ? 'Customer' : 'Admin' }}?');">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                        title="Click to switch role to {{ $isAdminUser ? 'Customer' : 'Admin' }}"
+                                                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors {{ $isAdminUser ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400' }}">
+                                                        <span class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $isAdminUser ? 'bg-emerald-600' : 'bg-gray-300' }}">
+                                                            <span class="w-3 h-3 rounded-full bg-white transition-transform {{ $isAdminUser ? 'translate-x-3' : 'translate-x-0' }}"></span>
+                                                        </span>
+                                                        {{ $isAdminUser ? 'Admin' : 'Customer' }}
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </td>
                                         <td class="py-3.5 px-4 text-gray-500 whitespace-nowrap">
                                             {{ $customer->created_at?->format('M d, Y') }}</td>
                                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                            <div class="inline-flex items-center gap-1.5">
-                                                <button type="button"
-                                                    @click="openCustomerEdit({{ Js::from($cPayload) }})"
-                                                    class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:border-[#2C7A2C] hover:text-[#2C7A2C] transition-colors">
-                                                    Edit
-                                                </button>
-                                                <form action="{{ route('admin.customers.destroy', $customer) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Delete customer {{ addslashes($customer->name) }}?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                        class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-[#C8102E] text-xs font-semibold hover:bg-red-100 transition-colors">
-                                                        Delete
+                                            @if (!$isAdminUser)
+                                                <div class="inline-flex items-center gap-1.5">
+                                                    <button type="button"
+                                                        @click="openCustomerEdit({{ Js::from($cPayload) }})"
+                                                        class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:border-[#2C7A2C] hover:text-[#2C7A2C] transition-colors">
+                                                        Edit
                                                     </button>
-                                                </form>
-                                            </div>
+                                                    <form action="{{ route('admin.customers.destroy', $customer) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('Delete user {{ addslashes($customer->name) }}?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-[#C8102E] text-xs font-semibold hover:bg-red-100 transition-colors">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @else
+                                                <span class="text-xs text-gray-400 italic">Protected</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="py-12 px-6 text-center text-gray-500">No customers
+                                        <td colspan="5" class="py-12 px-6 text-center text-gray-500">No users
                                             registered yet.</td>
                                     </tr>
                                 @endforelse

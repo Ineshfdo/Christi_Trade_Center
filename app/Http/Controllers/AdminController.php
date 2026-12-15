@@ -66,7 +66,9 @@ class AdminController extends Controller
         $cancelledOrders = Order::where('status', 'cancelled')->latest('cancelled_at')->latest('id')->get();
         $totalCancelledOrders = $cancelledOrders->count();
 
-        $customers = User::where('role', User::ROLE_USER)->latest('id')->get();
+        $customers = User::orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
+            ->latest('id')
+            ->get();
         $totalUsers = $customers->count();
 
         $banners = HeroBanner::orderBy('slot')->get()->keyBy('slot');
@@ -290,6 +292,23 @@ class AdminController extends Controller
 
         return redirect()->route('admin.dashboard', ['tab' => 'customers'])
             ->with('success', "Customer {$user->name} updated successfully.");
+    }
+
+    public function toggleUserRole(Request $request, User $user)
+    {
+        if ($user->id === $request->user()?->id) {
+            return redirect()->route('admin.dashboard', ['tab' => 'customers'])
+                ->with('error', 'You cannot change your own role while logged in as admin.');
+        }
+
+        $newRole = $user->isAdmin() ? User::ROLE_USER : User::ROLE_ADMIN;
+        $user->role = $newRole;
+        $user->save();
+
+        $roleLabel = $newRole === User::ROLE_ADMIN ? 'Admin' : 'Customer';
+
+        return redirect()->route('admin.dashboard', ['tab' => 'customers'])
+            ->with('success', "{$user->name} role changed to {$roleLabel}.");
     }
 
     public function destroyCustomer(User $user)
