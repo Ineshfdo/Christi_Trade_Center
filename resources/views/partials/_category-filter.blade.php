@@ -16,7 +16,14 @@
     </div>
 @else
     <!-- Left Column: Desktop Category Filter -->
-    <aside
+    @php
+        $categoryList = collect($categories ?? [])->values();
+        $categoryLimit = 20;
+        $hasMoreCategories = $categoryList->count() > $categoryLimit;
+        $activeIndex = $categoryList->search(fn ($c) => request('category') === $c->category);
+        $startExpanded = $activeIndex !== false && $activeIndex >= $categoryLimit;
+    @endphp
+    <aside x-data="{ expanded: {{ $startExpanded ? 'true' : 'false' }} }"
         class="hidden lg:block lg:col-span-3 xl:col-span-2 bg-white dark:bg-[#121916] rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-black/30 p-4 sticky top-24">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-white/10">
             <h2 class="text-xs font-bold uppercase tracking-widest text-gray-800 dark:text-gray-100">Categories</h2>
@@ -36,13 +43,13 @@
                     <span>All Categories</span>
                     <span
                         class="text-[11px] {{ !request('category') ? 'text-white/90 font-semibold' : 'text-gray-400 dark:text-gray-500 font-medium' }}">
-                        {{ ($categories ?? collect())->sum('total') }}
+                        {{ $categoryList->sum('total') }}
                     </span>
                 </a>
             </li>
-            @foreach ($categories ?? [] as $cat)
+            @foreach ($categoryList as $cat)
                 @php $isActiveCat = request('category') === $cat->category; @endphp
-                <li>
+                <li @if ($loop->index >= $categoryLimit) x-show="expanded" x-cloak @endif>
                     <a href="{{ request()->fullUrlWithQuery(['category' => $cat->category, 'page' => null]) }}"
                         class="flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-150 {{ $isActiveCat ? 'text-white font-semibold shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.06] hover:text-gray-900 dark:hover:text-white' }}"
                         @if ($isActiveCat) style="background:#2C7A2C;" @endif>
@@ -55,5 +62,16 @@
                 </li>
             @endforeach
         </ul>
+
+        @if ($hasMoreCategories)
+            <button type="button" @click="expanded = !expanded"
+                class="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#2C7A2C] dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 border border-emerald-200/70 dark:border-emerald-500/20 transition-colors">
+                <span x-text="expanded ? 'Show Less' : 'Show More ({{ $categoryList->count() - $categoryLimit }})'"></span>
+                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="expanded ? 'rotate-180' : ''" fill="none"
+                    stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </button>
+        @endif
     </aside>
 @endif
