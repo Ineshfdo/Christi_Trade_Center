@@ -40,7 +40,14 @@
             <span class="text-[11px] font-medium text-gray-400 dark:text-gray-500">{{ $product->brand ?? $product->category }}</span>
         </div>
 
-        <!-- Stock Badge -->
+        <!-- Discount & Stock Badges -->
+        @if (!empty($product->discount_label))
+            <span
+                class="absolute top-2.5 left-2.5 z-20 text-[10px] font-bold px-2 py-0.5 rounded-full text-white bg-rose-600 shadow-sm tracking-wide">
+                {{ $product->discount_label }}
+            </span>
+        @endif
+
         @if ($product->quantity <= 0)
             <span
                 class="absolute top-2.5 right-2.5 z-20 text-[10px] font-semibold px-2 py-0.5 rounded-full text-white bg-red-600 shadow-sm">
@@ -71,6 +78,11 @@
         <div class="mt-auto pt-2.5 border-t border-gray-100 dark:border-white/[0.07]">
             <div class="flex items-center justify-between gap-2">
                 <div>
+                    @if (!empty($product->original_price) && (float) $product->original_price > (float) $product->selling_price)
+                        <span class="block text-[11px] font-medium text-gray-400 dark:text-gray-500 line-through leading-tight">
+                            Rs. {{ number_format($product->original_price, 2) }}
+                        </span>
+                    @endif
                     <span class="block text-sm sm:text-base font-bold tracking-tight text-[#2C7A2C] dark:text-emerald-400">
                         Rs. {{ number_format($product->selling_price, 2) }}
                     </span>

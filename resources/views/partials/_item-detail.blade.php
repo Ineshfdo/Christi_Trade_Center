@@ -149,9 +149,21 @@
 
                     <!-- Price, Live Total & Stock -->
                     <div class="flex flex-wrap items-center gap-3.5 pb-4 mb-5 border-b border-gray-100 dark:border-white/10">
-                        <span class="text-2xl sm:text-3xl font-bold tracking-tight text-[#2C7A2C] dark:text-emerald-400">
-                            Rs. {{ number_format($item->selling_price, 2) }}
-                        </span>
+                        <div class="flex flex-wrap items-baseline gap-2.5">
+                            <span class="text-2xl sm:text-3xl font-bold tracking-tight text-[#2C7A2C] dark:text-emerald-400">
+                                Rs. {{ number_format($item->selling_price, 2) }}
+                            </span>
+                            @if (!empty($item->original_price) && (float) $item->original_price > (float) $item->selling_price)
+                                <span class="text-base sm:text-lg font-medium text-gray-400 dark:text-gray-500 line-through">
+                                    Rs. {{ number_format($item->original_price, 2) }}
+                                </span>
+                            @endif
+                            @if (!empty($item->discount_label))
+                                <span class="inline-flex items-center text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-xs">
+                                    {{ $item->discount_label }}
+                                </span>
+                            @endif
+                        </div>
 
                         @if ($item->quantity > 0)
                             <span

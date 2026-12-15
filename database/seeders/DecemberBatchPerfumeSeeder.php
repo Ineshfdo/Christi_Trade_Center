@@ -353,6 +353,9 @@ class DecemberBatchPerfumeSeeder extends Seeder
         ];
 
         foreach ($perfumes as $perfume) {
+            $perfume['original_price'] = round(($perfume['selling_price'] * 1.20) / 50) * 50;
+            $perfume['discount_label'] = '20% OFF';
+
             Perfume::updateOrCreate(
                 ['product_code' => $perfume['product_code']],
                 $perfume

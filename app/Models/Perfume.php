@@ -20,6 +20,8 @@ class Perfume extends Model
         'description',
         'cost_price',
         'selling_price',
+        'original_price',
+        'discount_label',
         'quantity',
         'manufacture_date',
         'expire_date',
@@ -34,6 +36,7 @@ class Perfume extends Model
         return [
             'cost_price' => 'decimal:2',
             'selling_price' => 'decimal:2',
+            'original_price' => 'decimal:2',
             'quantity' => 'integer',
             'manufacture_date' => 'date',
             'expire_date' => 'date',
