@@ -253,7 +253,7 @@
             </div>
         </div>
 
-        <!-- Perfumes Row (1 Row = 4 Perfumes) -->
+        <!-- Perfumes Rows (2 Rows = 4 Women + 4 Men Perfumes) -->
         @if (($perfumes ?? collect())->isNotEmpty())
             <div>
                 <div
