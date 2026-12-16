@@ -67,6 +67,7 @@ class Toy extends Model
         return static::query()
             ->selectRaw('category, COUNT(*) as total')
             ->groupBy('category')
+            ->orderByRaw("CASE WHEN category = 'Dolls & Plush' THEN 0 ELSE 1 END")
             ->orderBy('category')
             ->get();
     }

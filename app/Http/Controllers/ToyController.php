@@ -11,7 +11,8 @@ class ToyController extends Controller
     {
         $toys = Toy::query()
             ->filter($request->only(['s', 'origin', 'category']))
-            ->latest()
+            ->orderByRaw("CASE WHEN category = 'Dolls & Plush' THEN 0 ELSE 1 END")
+            ->latest('id')
             ->paginate(12)
             ->withQueryString();
 

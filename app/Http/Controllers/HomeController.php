@@ -42,6 +42,7 @@ class HomeController extends Controller
 
         $toys = Toy::query()
             ->orderByRaw('CASE WHEN quantity > 0 THEN 0 ELSE 1 END')
+            ->orderByRaw("CASE WHEN category = 'Dolls & Plush' THEN 0 ELSE 1 END")
             ->latest('id')
             ->take(4)
             ->get();
