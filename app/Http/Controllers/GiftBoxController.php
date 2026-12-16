@@ -65,6 +65,7 @@ class GiftBoxController extends Controller
 
         $toys = Toy::query()
             ->where('quantity', '>', 0)
+            ->orderByRaw("CASE WHEN category = 'Dolls & Plush' THEN 0 ELSE 1 END")
             ->orderBy('name')
             ->get()
             ->map(fn (Toy $t) => [
@@ -140,7 +141,7 @@ class GiftBoxController extends Controller
                     ->filter(fn ($i) => ! empty($i['subcategory']))
                     ->groupBy('subcategory')
                     ->map(fn ($subItems, $subName) => ['name' => $subName, 'total' => $subItems->count()])
-                    ->sortBy('name')
+                    ->sortBy(fn ($sub) => ($name === 'Toys' && $sub['name'] === 'Dolls & Plush' ? '0_' : '1_') . $sub['name'])
                     ->values();
 
                 return [
