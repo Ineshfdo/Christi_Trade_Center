@@ -295,9 +295,9 @@
                     class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
                     <div>
                         <div class="inline-flex items-center gap-2 mb-1">
-                            <span class="w-5 h-0.5 rounded-full bg-[#2C7A2C] dark:bg-emerald-400"></span>
+                            <span class="w-5 h-0.5 rounded-full bg-sky-600 dark:bg-sky-400"></span>
                             <span
-                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2C7A2C] dark:text-emerald-400">
+                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-600 dark:text-sky-400">
                                 Play &amp; Learn
                             </span>
                         </div>
@@ -306,7 +306,7 @@
                         </h2>
                     </div>
                     <a href="{{ route('toys.index') }}"
-                        class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 dark:border-white/15 bg-white dark:bg-[#121916] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-[#2C7A2C] dark:hover:border-emerald-400 hover:text-[#2C7A2C] dark:hover:text-emerald-400 transition-colors shrink-0">
+                        class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 dark:border-white/15 bg-white dark:bg-[#121916] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-sky-600 dark:hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors shrink-0">
                         <span>View All Toys</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
