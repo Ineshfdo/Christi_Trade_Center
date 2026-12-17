@@ -80,7 +80,7 @@
                 }
             }" x-init="start()" @mouseenter="stop()"
                 @mouseleave="start()">
-                <div class="group relative w-full overflow-hidden bg-gray-900" style="aspect-ratio: 1920 / 680;">
+                <div class="group relative w-full overflow-hidden bg-gray-900" style="aspect-ratio: 1920 / 500; max-height: 460px;">
                     @foreach ($heroBanners as $banner)
                         @if (!empty($banner->link_url))
                             <a href="{{ url($banner->link_url) }}" x-show="active === {{ $loop->index }}"
