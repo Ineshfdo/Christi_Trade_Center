@@ -23,7 +23,7 @@ class HomeController extends Controller
         // 2 rows total (4 Italy + 4 UK, with fallback to other origins if needed)
         $products = $italyProducts->concat($ukProducts);
 
-        // 2 rows of Perfumes: 4 Women Fragrances + 4 Men Fragrances (Original Perfumes only), & 1 row of Toys (4)
+        // 2 rows of Perfumes: 4 Women Fragrances + 4 Men Fragrances (Original Perfumes only), & 2 rows of Toys (8 Dolls & Plush)
         $womenPerfumes = Perfume::query()
             ->where('collection', 'Original Perfumes')
             ->where('category', 'Women Fragrances')
@@ -46,7 +46,7 @@ class HomeController extends Controller
             ->orderByRaw('CASE WHEN quantity > 0 THEN 0 ELSE 1 END')
             ->orderByRaw("CASE WHEN category = 'Dolls & Plush' THEN 0 ELSE 1 END")
             ->latest('id')
-            ->take(4)
+            ->take(8)
             ->get();
 
         $heroBanners = HeroBanner::query()
