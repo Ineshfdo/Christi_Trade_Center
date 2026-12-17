@@ -329,12 +329,12 @@
                         <div class="py-3 flex items-start gap-3">
                             <div class="w-12 h-12 rounded-xl overflow-hidden bg-green-50 dark:bg-emerald-950/60 border border-green-200 dark:border-emerald-500/30 shrink-0">
                                 <img src="{{ asset($box['packaging'] === 'box' ? 'images/gift-box.svg' : 'images/gift-bag.jpg') }}"
-                                    alt="{{ $box['packaging'] === 'box' ? 'Gift Box' : 'Gift Bag' }}"
+                                    alt="{{ $box['packaging'] === 'box' ? 'Gift Box' : ($box['packaging'] === 'normal_bag' ? 'Normal Bag' : 'Gift Bag') }}"
                                     class="w-full h-full object-cover" />
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs font-semibold text-gray-900 dark:text-white capitalize">
-                                    Custom {{ $box['packaging'] === 'box' ? 'Gift Box' : 'Gift Bag' }} ({{ $box['size'] }})
+                                    {{ $box['packaging'] === 'box' ? 'Custom Gift Box' : ($box['packaging'] === 'normal_bag' ? 'Normal Bag' : 'Custom Gift Bag') }} ({{ $box['size'] }})
                                 </p>
                                 <p class="text-[11px] text-gray-500 dark:text-gray-400">
                                     {{ $box['decorated'] ? 'Decorated' : 'No Decoration' }} &middot; {{ $box['items_count'] }} items

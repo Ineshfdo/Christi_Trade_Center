@@ -24,6 +24,10 @@
             loading: false,
 
             get packagingPrice() {
+                if (this.packaging === 'normal_bag') {
+                    return 0;
+                }
+
                 return this.sizePrices[this.boxSize] || 0;
             },
 
@@ -327,7 +331,7 @@
                         <h2 class="text-sm sm:text-base font-bold text-gray-900 dark:text-white">Choose Packaging &amp; Decoration</h2>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
                         <!-- Gift Box Option -->
                         <button type="button" @click="packaging = 'box'"
                             :class="packaging === 'box' ? 'border-[#2C7A2C] dark:border-emerald-500 bg-green-50/60 dark:bg-emerald-500/15 ring-2 ring-[#2C7A2C]/20 dark:ring-emerald-500/25' : 'border-gray-200 dark:border-white/10 bg-white dark:bg-[#19221e] hover:border-gray-300 dark:hover:border-white/25'"
@@ -359,6 +363,26 @@
                             <div>
                                 <span class="block text-sm font-bold text-gray-900 dark:text-white">Gift Bag</span>
                                 <span class="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">Boutique carry bag for quick gifting</span>
+                            </div>
+                        </button>
+
+                        <!-- Normal Bag Option (Free) -->
+                        <button type="button" @click="packaging = 'normal_bag'"
+                            :class="packaging === 'normal_bag' ? 'border-[#2C7A2C] dark:border-emerald-500 bg-green-50/60 dark:bg-emerald-500/15 ring-2 ring-[#2C7A2C]/20 dark:ring-emerald-500/25' : 'border-gray-200 dark:border-white/10 bg-white dark:bg-[#19221e] hover:border-gray-300 dark:hover:border-white/25'"
+                            class="text-left p-4 rounded-xl border transition-all flex items-start gap-3">
+                            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                :class="packaging === 'normal_bag' ? 'bg-[#2C7A2C] text-white' : 'bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400'">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="block text-sm font-bold text-gray-900 dark:text-white">Normal Bag</span>
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-[#2C7A2C] dark:text-emerald-300">Free</span>
+                                </div>
+                                <span class="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">Standard carry bag at no extra cost</span>
                             </div>
                         </button>
                     </div>
@@ -404,21 +428,21 @@
                                     :style="boxSize === 'small' ? 'background:#2C7A2C;' : ''"
                                     class="py-2 px-1.5 rounded-xl border text-xs font-semibold transition-colors">
                                     <span class="block">Small</span>
-                                    <span class="block text-[10px] opacity-85">1–3 · Rs. 350</span>
+                                    <span class="block text-[10px] opacity-85" x-text="packaging === 'normal_bag' ? '1–3 · Free' : '1–3 · Rs. 350'"></span>
                                 </button>
                                 <button type="button" @click="boxSize = 'medium'"
                                     :class="boxSize === 'medium' ? 'text-white border-transparent' : 'bg-gray-50 dark:bg-[#19221e] text-gray-700 dark:text-gray-200 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-[#212d28]'"
                                     :style="boxSize === 'medium' ? 'background:#2C7A2C;' : ''"
                                     class="py-2 px-1.5 rounded-xl border text-xs font-semibold transition-colors">
                                     <span class="block">Medium</span>
-                                    <span class="block text-[10px] opacity-85">4–6 · Rs. 450</span>
+                                    <span class="block text-[10px] opacity-85" x-text="packaging === 'normal_bag' ? '4–6 · Free' : '4–6 · Rs. 450'"></span>
                                 </button>
                                 <button type="button" @click="boxSize = 'large'"
                                     :class="boxSize === 'large' ? 'text-white border-transparent' : 'bg-gray-50 dark:bg-[#19221e] text-gray-700 dark:text-gray-200 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-[#212d28]'"
                                     :style="boxSize === 'large' ? 'background:#2C7A2C;' : ''"
                                     class="py-2 px-1.5 rounded-xl border text-xs font-semibold transition-colors">
                                     <span class="block">Large</span>
-                                    <span class="block text-[10px] opacity-85">7+ · Rs. 500</span>
+                                    <span class="block text-[10px] opacity-85" x-text="packaging === 'normal_bag' ? '7+ · Free' : '7+ · Rs. 500'"></span>
                                 </button>
                             </div>
                         </div>
@@ -644,11 +668,11 @@
                     <div class="flex justify-between">
                         <span>Packaging</span>
                         <span class="font-semibold text-gray-900 dark:text-white capitalize"
-                            x-text="(packaging === 'box' ? 'Gift Box' : 'Gift Bag') + ' (' + boxSize + ')'"></span>
+                            x-text="(packaging === 'box' ? 'Gift Box' : (packaging === 'normal_bag' ? 'Normal Bag' : 'Gift Bag')) + ' (' + boxSize + ')'"></span>
                     </div>
                     <div class="flex justify-between">
                         <span>Box / Bag Fee</span>
-                        <span class="font-semibold text-gray-900 dark:text-white" x-text="formatPrice(packagingPrice)"></span>
+                        <span class="font-semibold text-gray-900 dark:text-white" x-text="packaging === 'normal_bag' ? 'Free (Rs. 0.00)' : formatPrice(packagingPrice)"></span>
                     </div>
                     <div class="flex justify-between">
                         <span>Decoration</span>

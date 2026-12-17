@@ -51,7 +51,7 @@
                                     <div
                                         class="w-16 h-16 rounded-2xl overflow-hidden bg-green-50 dark:bg-emerald-950/60 border border-green-200 dark:border-emerald-500/30 shrink-0">
                                         <img src="{{ asset($box['packaging'] === 'box' ? 'images/gift-box.svg' : 'images/gift-bag.jpg') }}"
-                                            alt="{{ $box['packaging'] === 'box' ? 'Gift Box' : 'Gift Bag' }}"
+                                            alt="{{ $box['packaging'] === 'box' ? 'Gift Box' : ($box['packaging'] === 'normal_bag' ? 'Normal Bag' : 'Gift Bag') }}"
                                             class="w-full h-full object-cover" />
                                     </div>
 
@@ -59,7 +59,7 @@
                                         <div class="flex flex-wrap items-center gap-2">
                                             <h3
                                                 class="text-sm sm:text-base font-bold text-gray-900 dark:text-white capitalize">
-                                                Custom {{ $box['packaging'] === 'box' ? 'Gift Box' : 'Gift Bag' }}
+                                                {{ $box['packaging'] === 'box' ? 'Custom Gift Box' : ($box['packaging'] === 'normal_bag' ? 'Normal Bag' : 'Custom Gift Bag') }}
                                             </h3>
                                             <span
                                                 class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-green-50 dark:bg-emerald-500/15 text-[#2C7A2C] dark:text-emerald-300 border border-green-200 dark:border-emerald-500/30 capitalize">
@@ -82,7 +82,7 @@
                                         @if (!empty($box['packaging_description']))
                                             <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">
                                                 <span
-                                                    class="font-semibold text-gray-700 dark:text-gray-200 capitalize">{{ $box['packaging'] }}
+                                                    class="font-semibold text-gray-700 dark:text-gray-200 capitalize">{{ $box['packaging'] === 'box' ? 'box' : 'bag' }}
                                                     Note:</span>
                                                 {{ $box['packaging_description'] }}
                                             </p>

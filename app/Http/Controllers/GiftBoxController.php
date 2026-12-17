@@ -182,7 +182,7 @@ class GiftBoxController extends Controller
     public function addToCart(Request $request)
     {
         $validated = $request->validate([
-            'packaging' => ['required', 'in:box,bag'],
+            'packaging' => ['required', 'in:box,bag,normal_bag'],
             'size' => ['required', 'in:small,medium,large'],
             'decorated' => ['required', 'boolean'],
             'packaging_description' => ['nullable', 'string', 'max:300'],
@@ -249,7 +249,9 @@ class GiftBoxController extends Controller
             ];
         }
 
-        $packagingPrice = self::SIZE_PRICES[$validated['size']];
+        $packagingPrice = $validated['packaging'] === 'normal_bag'
+            ? 0.0
+            : self::SIZE_PRICES[$validated['size']];
         $decorationPrice = $validated['decorated'] ? self::DECORATION_PRICE : 0.0;
         $totalPrice = $itemsTotal + $packagingPrice + $decorationPrice;
 
