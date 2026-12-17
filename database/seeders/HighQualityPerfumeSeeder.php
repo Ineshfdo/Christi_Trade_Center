@@ -13,7 +13,7 @@ class HighQualityPerfumeSeeder extends Seeder
         $section = CustomSection::updateOrCreate(
             ['slug' => 'high-quality-perfumes'],
             [
-                'name' => 'High Quality Perfumes',
+                'name' => 'Luxe Perfumes',
                 'description' => 'Curated collection of high quality luxury and designer-inspired fragrances.',
                 'sort_order' => 1,
                 'is_active' => true,
