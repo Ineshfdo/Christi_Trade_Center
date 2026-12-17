@@ -6,6 +6,7 @@
             @include('partials._category-filter', [
                 'categories' => $categories ?? collect(),
                 'collections' => $collections ?? collect(),
+                'activeCollection' => $activeCollection ?? null,
             ])
 
             <!-- Right Column: Our Perfumes Header + Cards -->
@@ -30,6 +31,7 @@
                 @include('partials._category-filter', [
                     'categories' => $categories ?? collect(),
                     'collections' => $collections ?? collect(),
+                    'activeCollection' => $activeCollection ?? null,
                     'variant' => 'mobile',
                 ])
 

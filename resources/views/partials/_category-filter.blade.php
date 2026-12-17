@@ -1,16 +1,16 @@
+@php
+    $currentCollection = $activeCollection ?? request('collection');
+@endphp
+
 @if (($variant ?? 'desktop') === 'mobile')
     @if (!empty($collections) && $collections->count() > 0)
         <!-- Mobile Collection Pills (< lg) -->
         <div class="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 mb-2 text-xs font-medium">
-            <a href="{{ request()->fullUrlWithQuery(['collection' => null, 'page' => null]) }}"
-                class="px-3 py-1.5 rounded-full border whitespace-nowrap transition-colors {{ !request('collection') ? 'text-white border-transparent' : 'bg-white dark:bg-[#121916] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25' }}"
-                @if (!request('collection')) style="background:#C8102E;" @endif>
-                All Perfumes
-            </a>
             @foreach ($collections as $col)
-                <a href="{{ request()->fullUrlWithQuery(['collection' => $col->collection, 'page' => null]) }}"
-                    class="px-3 py-1.5 rounded-full border whitespace-nowrap transition-colors {{ request('collection') === $col->collection ? 'text-white border-transparent' : 'bg-white dark:bg-[#121916] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25' }}"
-                    @if (request('collection') === $col->collection) style="background:#C8102E;" @endif>
+                @php $isActiveCol = $currentCollection === $col->collection; @endphp
+                <a href="{{ request()->fullUrlWithQuery(['collection' => $col->collection, 'category' => null, 'page' => null]) }}"
+                    class="px-3 py-1.5 rounded-full border whitespace-nowrap transition-colors {{ $isActiveCol ? 'text-white border-transparent' : 'bg-white dark:bg-[#121916] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25' }}"
+                    @if ($isActiveCol) style="background:#C8102E;" @endif>
                     {{ $col->collection }}
                 </a>
             @endforeach
@@ -54,21 +54,10 @@
             </div>
 
             <ul class="space-y-1 text-xs mb-5">
-                <li>
-                    <a href="{{ request()->fullUrlWithQuery(['collection' => null, 'page' => null]) }}"
-                        class="flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-150 {{ !request('collection') ? 'text-white font-semibold shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.06] hover:text-gray-900 dark:hover:text-white' }}"
-                        @if (!request('collection')) style="background:#C8102E;" @endif>
-                        <span>All Perfumes</span>
-                        <span
-                            class="text-[11px] {{ !request('collection') ? 'text-white/90 font-semibold' : 'text-gray-400 dark:text-gray-500 font-medium' }}">
-                            {{ $collections->sum('total') }}
-                        </span>
-                    </a>
-                </li>
                 @foreach ($collections as $col)
-                    @php $isActiveCol = request('collection') === $col->collection; @endphp
+                    @php $isActiveCol = $currentCollection === $col->collection; @endphp
                     <li>
-                        <a href="{{ request()->fullUrlWithQuery(['collection' => $col->collection, 'page' => null]) }}"
+                        <a href="{{ request()->fullUrlWithQuery(['collection' => $col->collection, 'category' => null, 'page' => null]) }}"
                             class="flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-150 {{ $isActiveCol ? 'text-white font-semibold shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.06] hover:text-gray-900 dark:hover:text-white' }}"
                             @if ($isActiveCol) style="background:#C8102E;" @endif>
                             <span class="truncate pr-2">{{ $col->collection }}</span>
