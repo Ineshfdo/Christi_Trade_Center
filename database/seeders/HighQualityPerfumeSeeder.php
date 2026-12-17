@@ -515,7 +515,7 @@ class HighQualityPerfumeSeeder extends Seeder
         foreach ($perfumes as $item) {
             Perfume::updateOrCreate(
                 ['product_code' => $item['product_code']],
-                array_merge($item, ['collection' => 'High Quality Perfumes (Copy)'])
+                array_merge($item, ['collection' => 'High Copy Perfume'])
             );
         }
     }
