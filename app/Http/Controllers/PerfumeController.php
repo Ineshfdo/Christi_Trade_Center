@@ -10,15 +10,16 @@ class PerfumeController extends Controller
     public function index(Request $request)
     {
         $perfumes = Perfume::query()
-            ->filter($request->only(['s', 'origin', 'category']))
+            ->filter($request->only(['s', 'origin', 'category', 'collection']))
             ->latest()
             ->paginate(12)
             ->withQueryString();
 
-        $categories = Perfume::categories();
+        $collections = Perfume::collections();
+        $categories = Perfume::categories($request->input('collection'));
         $origins = Perfume::origins();
 
-        return view('perfumes.index', compact('perfumes', 'categories', 'origins'));
+        return view('perfumes.index', compact('perfumes', 'collections', 'categories', 'origins'));
     }
 
     public function show(Perfume $perfume)

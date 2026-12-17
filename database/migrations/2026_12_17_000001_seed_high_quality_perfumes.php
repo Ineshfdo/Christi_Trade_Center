@@ -2,12 +2,15 @@
 
 use Database\Seeders\HighQualityPerfumeSeeder;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        (new HighQualityPerfumeSeeder())->run();
+        if (Schema::hasColumn('perfumes', 'collection')) {
+            (new HighQualityPerfumeSeeder())->run();
+        }
     }
 
     public function down(): void

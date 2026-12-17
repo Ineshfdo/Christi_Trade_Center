@@ -12,6 +12,7 @@ class Perfume extends Model
 
     protected $fillable = [
         'product_code',
+        'collection',
         'category',
         'name',
         'brand',
@@ -60,14 +61,28 @@ class Perfume extends Model
             $query->where('origin', $filters['origin']);
         }
 
+        if (! empty($filters['collection'])) {
+            $query->where('collection', $filters['collection']);
+        }
+
         if (! empty($filters['category'])) {
             $query->where('category', $filters['category']);
         }
     }
 
-    public static function categories()
+    public static function collections()
     {
         return static::query()
+            ->selectRaw('collection, COUNT(*) as total')
+            ->groupBy('collection')
+            ->orderByRaw("CASE WHEN collection = 'Original Perfumes' THEN 0 ELSE 1 END, collection")
+            ->get();
+    }
+
+    public static function categories(?string $collection = null)
+    {
+        return static::query()
+            ->when($collection, fn (Builder $q) => $q->where('collection', $collection))
             ->selectRaw('category, COUNT(*) as total')
             ->groupBy('category')
             ->orderBy('category')

@@ -2,24 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\CustomProduct;
-use App\Models\CustomSection;
+use App\Models\Perfume;
 use Illuminate\Database\Seeder;
 
 class HighQualityPerfumeSeeder extends Seeder
 {
     public function run(): void
     {
-        $section = CustomSection::updateOrCreate(
-            ['slug' => 'high-quality-perfumes'],
-            [
-                'name' => 'Luxe Perfumes',
-                'description' => 'Curated collection of high quality luxury and designer-inspired fragrances.',
-                'sort_order' => 1,
-                'is_active' => true,
-            ]
-        );
-
         $perfumes = [
             [
                 'product_code' => 'HQP-1001',
@@ -524,9 +513,9 @@ class HighQualityPerfumeSeeder extends Seeder
         ];
 
         foreach ($perfumes as $item) {
-            CustomProduct::updateOrCreate(
+            Perfume::updateOrCreate(
                 ['product_code' => $item['product_code']],
-                array_merge($item, ['custom_section_id' => $section->id])
+                array_merge($item, ['collection' => 'High Quality Perfumes (Copy)'])
             );
         }
     }

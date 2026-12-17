@@ -3,7 +3,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- Left Column: Desktop Category Filter -->
-            @include('partials._category-filter', ['categories' => $categories ?? collect()])
+            @include('partials._category-filter', [
+                'categories' => $categories ?? collect(),
+                'collections' => $collections ?? collect(),
+            ])
 
             <!-- Right Column: Our Perfumes Header + Cards -->
             <div class="lg:col-span-9 xl:col-span-10">
@@ -24,7 +27,11 @@
                 </div>
 
                 <!-- Mobile Category Pills (< lg) -->
-                @include('partials._category-filter', ['categories' => $categories ?? collect(), 'variant' => 'mobile'])
+                @include('partials._category-filter', [
+                    'categories' => $categories ?? collect(),
+                    'collections' => $collections ?? collect(),
+                    'variant' => 'mobile',
+                ])
 
                 <!-- Perfume Cards -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">

@@ -1,4 +1,21 @@
 @if (($variant ?? 'desktop') === 'mobile')
+    @if (!empty($collections) && $collections->count() > 0)
+        <!-- Mobile Collection Pills (< lg) -->
+        <div class="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 mb-2 text-xs font-medium">
+            <a href="{{ request()->fullUrlWithQuery(['collection' => null, 'page' => null]) }}"
+                class="px-3 py-1.5 rounded-full border whitespace-nowrap transition-colors {{ !request('collection') ? 'text-white border-transparent' : 'bg-white dark:bg-[#121916] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25' }}"
+                @if (!request('collection')) style="background:#C8102E;" @endif>
+                All Perfumes
+            </a>
+            @foreach ($collections as $col)
+                <a href="{{ request()->fullUrlWithQuery(['collection' => $col->collection, 'page' => null]) }}"
+                    class="px-3 py-1.5 rounded-full border whitespace-nowrap transition-colors {{ request('collection') === $col->collection ? 'text-white border-transparent' : 'bg-white dark:bg-[#121916] text-gray-600 dark:text-gray-300 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25' }}"
+                    @if (request('collection') === $col->collection) style="background:#C8102E;" @endif>
+                    {{ $col->collection }}
+                </a>
+            @endforeach
+        </div>
+    @endif
     <!-- Mobile Category Pills (< lg) -->
     <div class="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4 text-xs font-medium">
         <a href="{{ request()->fullUrlWithQuery(['category' => null, 'page' => null]) }}"
@@ -25,10 +42,50 @@
     @endphp
     <aside x-data="{ expanded: {{ $startExpanded ? 'true' : 'false' }} }"
         class="hidden lg:block lg:col-span-3 xl:col-span-2 bg-white dark:bg-[#121916] rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-black/30 p-4 sticky top-24">
+        @if (!empty($collections) && $collections->count() > 0)
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-white/10">
+                <h2 class="text-xs font-bold uppercase tracking-widest text-gray-800 dark:text-gray-100">Sections</h2>
+                @if (request()->hasAny(['s', 'category', 'collection']))
+                    <a href="{{ url()->current() }}"
+                        class="text-[11px] font-semibold text-[#C8102E] dark:text-rose-400 hover:underline transition-colors">
+                        Reset
+                    </a>
+                @endif
+            </div>
+
+            <ul class="space-y-1 text-xs mb-5">
+                <li>
+                    <a href="{{ request()->fullUrlWithQuery(['collection' => null, 'page' => null]) }}"
+                        class="flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-150 {{ !request('collection') ? 'text-white font-semibold shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.06] hover:text-gray-900 dark:hover:text-white' }}"
+                        @if (!request('collection')) style="background:#C8102E;" @endif>
+                        <span>All Perfumes</span>
+                        <span
+                            class="text-[11px] {{ !request('collection') ? 'text-white/90 font-semibold' : 'text-gray-400 dark:text-gray-500 font-medium' }}">
+                            {{ $collections->sum('total') }}
+                        </span>
+                    </a>
+                </li>
+                @foreach ($collections as $col)
+                    @php $isActiveCol = request('collection') === $col->collection; @endphp
+                    <li>
+                        <a href="{{ request()->fullUrlWithQuery(['collection' => $col->collection, 'page' => null]) }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-150 {{ $isActiveCol ? 'text-white font-semibold shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.06] hover:text-gray-900 dark:hover:text-white' }}"
+                            @if ($isActiveCol) style="background:#C8102E;" @endif>
+                            <span class="truncate pr-2">{{ $col->collection }}</span>
+                            <span
+                                class="text-[11px] shrink-0 {{ $isActiveCol ? 'text-white/90 font-semibold' : 'text-gray-400 dark:text-gray-500 font-medium' }}">
+                                {{ $col->total }}
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-white/10">
             <h2 class="text-xs font-bold uppercase tracking-widest text-gray-800 dark:text-gray-100">Categories</h2>
-            @if (request()->hasAny(['s', 'category']))
-                <a href="/products"
+            @if (empty($collections) && request()->hasAny(['s', 'category']))
+                <a href="{{ url()->current() }}"
                     class="text-[11px] font-semibold text-[#C8102E] dark:text-rose-400 hover:underline transition-colors">
                     Reset
                 </a>
