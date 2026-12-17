@@ -56,6 +56,7 @@ class GiftBoxController extends Controller
                 'brand' => $p->brand ?: 'Christi Trade Center',
                 'category' => 'Perfumes',
                 'subcategory' => $p->collection ?: 'Original Perfumes',
+                'sub_subcategory' => $p->category,
                 'origin' => $p->origin,
                 'size_weight' => $p->size_weight,
                 'price' => (float) $p->selling_price,
@@ -140,7 +141,20 @@ class GiftBoxController extends Controller
                 $subs = $items
                     ->filter(fn ($i) => ! empty($i['subcategory']))
                     ->groupBy('subcategory')
-                    ->map(fn ($subItems, $subName) => ['name' => $subName, 'total' => $subItems->count()])
+                    ->map(function ($subItems, $subName) {
+                        $children = $subItems
+                            ->filter(fn ($i) => ! empty($i['sub_subcategory']))
+                            ->groupBy('sub_subcategory')
+                            ->map(fn ($cItems, $cName) => ['name' => $cName, 'total' => $cItems->count()])
+                            ->sortBy('name')
+                            ->values();
+
+                        return [
+                            'name' => $subName,
+                            'total' => $subItems->count(),
+                            'children' => $children,
+                        ];
+                    })
                     ->sortBy(function ($sub) use ($name) {
                         if ($name === 'Toys' && $sub['name'] === 'Dolls & Plush') {
                             return '0_' . $sub['name'];

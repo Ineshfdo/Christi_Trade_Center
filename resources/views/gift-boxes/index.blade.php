@@ -4,6 +4,7 @@
             products: {{ $catalog->toJson() }},
             selectedCategory: 'All',
             selectedSubcategory: 'All',
+            selectedSubSubcategory: 'All',
             openDropdown: null,
             search: '',
             page: 1,
@@ -35,8 +36,9 @@
                 return this.products.filter(p => {
                     const matchCat = this.selectedCategory === 'All' || p.category === this.selectedCategory;
                     const matchSub = this.selectedSubcategory === 'All' || p.subcategory === this.selectedSubcategory;
-                    const matchQuery = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.origin || '').toLowerCase().includes(q) || (p.subcategory || '').toLowerCase().includes(q);
-                    return matchCat && matchSub && matchQuery;
+                    const matchSubSub = this.selectedSubSubcategory === 'All' || p.sub_subcategory === this.selectedSubSubcategory;
+                    const matchQuery = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.origin || '').toLowerCase().includes(q) || (p.subcategory || '').toLowerCase().includes(q) || (p.sub_subcategory || '').toLowerCase().includes(q);
+                    return matchCat && matchSub && matchSubSub && matchQuery;
                 });
             },
 
@@ -53,6 +55,7 @@
                 if (cat === 'All') {
                     this.selectedCategory = 'All';
                     this.selectedSubcategory = 'All';
+                    this.selectedSubSubcategory = 'All';
                     this.openDropdown = null;
                     this.page = 1;
                     return;
@@ -63,6 +66,7 @@
                 } else {
                     this.selectedCategory = cat;
                     this.selectedSubcategory = 'All';
+                    this.selectedSubSubcategory = 'All';
                     this.openDropdown = cat;
                     this.page = 1;
                 }
@@ -71,6 +75,15 @@
             setSubcategory(cat, sub) {
                 this.selectedCategory = cat;
                 this.selectedSubcategory = sub;
+                this.selectedSubSubcategory = 'All';
+                this.openDropdown = cat;
+                this.page = 1;
+            },
+
+            setSubSubcategory(cat, sub, subSub) {
+                this.selectedCategory = cat;
+                this.selectedSubcategory = sub;
+                this.selectedSubSubcategory = subSub;
                 this.openDropdown = cat;
                 this.page = 1;
             },
@@ -275,6 +288,25 @@
                                                 <span class="truncate">{{ $sub['name'] }}</span>
                                                 <span class="opacity-70 shrink-0">{{ $sub['total'] }}</span>
                                             </button>
+                                            @if (!empty($sub['children']) && count($sub['children']) > 0)
+                                                <ul x-show="selectedSubcategory === {{ Js::from($sub['name']) }}" x-cloak
+                                                    x-transition:enter="transition ease-out duration-150"
+                                                    x-transition:enter-start="opacity-0 -translate-y-1"
+                                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                                    class="mt-1 ml-2.5 pl-2.5 border-l border-green-200/80 dark:border-emerald-500/20 space-y-0.5 text-[10.5px]">
+                                                    @foreach ($sub['children'] as $child)
+                                                        <li>
+                                                            <button type="button"
+                                                                @click="setSubSubcategory({{ Js::from($cat['name']) }}, {{ Js::from($sub['name']) }}, {{ Js::from($child['name']) }})"
+                                                                :class="selectedSubSubcategory === {{ Js::from($child['name']) }} ? 'font-semibold text-[#2C7A2C] dark:text-emerald-400 bg-green-50/50 dark:bg-emerald-500/10' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'"
+                                                                class="w-full flex items-center justify-between gap-1.5 py-1 px-1.5 rounded-lg transition-colors text-left">
+                                                                <span class="truncate">{{ $child['name'] }}</span>
+                                                                <span class="opacity-70 shrink-0">{{ $child['total'] }}</span>
+                                                            </button>
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                            @endif
                                         </li>
                                     @endforeach
                                 </ul>
