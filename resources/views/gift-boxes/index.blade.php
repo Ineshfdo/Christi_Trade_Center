@@ -12,7 +12,7 @@
             packaging: 'box',
             boxSize: 'small',
             sizePrices: { small: 350, medium: 450, large: 500 },
-            decorated: true,
+            decorated: false,
             decorationFee: 500,
             packagingDescription: '',
             savedPackagingDescription: '',
