@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CollectionGalleryItem;
+use App\Models\Cosmetic;
 use App\Models\HeroBanner;
 use App\Models\Perfume;
 use App\Models\Product;
@@ -49,6 +50,25 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
+        $featuredCosmeticCodes = [
+            'CS-2003',
+            'CS-2006',
+            'CS-2087',
+            'CS-2104',
+            'CS-2108',
+            'CS-2109',
+            'CS-2110',
+            'CS-2112',
+        ];
+        $cosmeticMap = Cosmetic::query()
+            ->whereIn('product_code', $featuredCosmeticCodes)
+            ->get()
+            ->keyBy('product_code');
+        $cosmetics = collect($featuredCosmeticCodes)
+            ->map(fn (string $code) => $cosmeticMap->get($code))
+            ->filter()
+            ->values();
+
         $heroBanners = HeroBanner::query()
             ->where('is_active', true)
             ->orderBy('slot')
@@ -70,7 +90,7 @@ class HomeController extends Controller
             ->values()
             ->all();
 
-        return view('index', compact('products', 'perfumes', 'toys', 'heroBanners', 'galleryRow1', 'galleryRow2'));
+        return view('index', compact('products', 'perfumes', 'toys', 'cosmetics', 'heroBanners', 'galleryRow1', 'galleryRow2'));
     }
 
     /**

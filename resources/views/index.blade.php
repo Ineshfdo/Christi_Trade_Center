@@ -319,6 +319,41 @@
                 </div>
             </div>
         @endif
+
+        <!-- Cosmetics Row (2 Rows = 8 Cosmetics: 4 L'Oréal Shampoos + 4 Dove Products) -->
+        @if (($cosmetics ?? collect())->isNotEmpty())
+            <div>
+                <div
+                    class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-2 mb-1">
+                            <span class="w-5 h-0.5 rounded-full bg-rose-600 dark:bg-rose-400"></span>
+                            <span
+                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-rose-600 dark:text-rose-400">
+                                Beauty &amp; Care
+                            </span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                            Cosmetics
+                        </h2>
+                    </div>
+                    <a href="{{ route('cosmetics.index') }}"
+                        class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 dark:border-white/15 bg-white dark:bg-[#121916] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-rose-600 dark:hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors shrink-0">
+                        <span>View All Cosmetics</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
+                    @foreach ($cosmetics as $cosmetic)
+                        @include('products.product-card', [
+                            'product' => $cosmetic,
+                            'showRoute' => 'cosmetics.show',
+                        ])
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </section>
     </div>
 </x-layout>
