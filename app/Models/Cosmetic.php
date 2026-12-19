@@ -60,6 +60,10 @@ class Cosmetic extends Model
         if (! empty($filters['category'])) {
             $query->where('category', $filters['category']);
         }
+
+        if (! empty($filters['brand'])) {
+            $query->where('brand', $filters['brand']);
+        }
     }
 
     public static function categories()
@@ -69,6 +73,19 @@ class Cosmetic extends Model
             ->groupBy('category')
             ->orderBy('category')
             ->get();
+    }
+
+    public static function brandsByCategory()
+    {
+        return static::query()
+            ->whereNotNull('brand')
+            ->where('brand', '!=', '')
+            ->selectRaw('category, brand, COUNT(*) as total')
+            ->groupBy('category', 'brand')
+            ->orderBy('category')
+            ->orderBy('brand')
+            ->get()
+            ->groupBy('category');
     }
 
     public static function origins()

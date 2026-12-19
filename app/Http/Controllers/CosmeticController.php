@@ -10,15 +10,16 @@ class CosmeticController extends Controller
     public function index(Request $request)
     {
         $cosmetics = Cosmetic::query()
-            ->filter($request->only(['s', 'origin', 'category']))
+            ->filter($request->only(['s', 'origin', 'category', 'brand']))
             ->latest()
             ->paginate(12)
             ->withQueryString();
 
         $categories = Cosmetic::categories();
+        $subcategories = Cosmetic::brandsByCategory();
         $origins = Cosmetic::origins();
 
-        return view('cosmetics.index', compact('cosmetics', 'categories', 'origins'));
+        return view('cosmetics.index', compact('cosmetics', 'categories', 'subcategories', 'origins'));
     }
 
     public function show(Cosmetic $cosmetic)
