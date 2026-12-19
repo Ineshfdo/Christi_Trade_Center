@@ -96,6 +96,7 @@ class GiftBoxController extends Controller
                 'brand' => $c->brand ?: 'Christi Trade Center',
                 'category' => 'Cosmetics',
                 'subcategory' => $c->category,
+                'sub_subcategory' => $c->brand ?: null,
                 'origin' => $c->origin,
                 'size_weight' => $c->size_weight,
                 'price' => (float) $c->selling_price,
