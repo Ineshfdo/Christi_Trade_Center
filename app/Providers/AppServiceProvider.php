@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\DatabaseSwitcherService;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,5 +24,7 @@ class AppServiceProvider extends ServiceProvider
         if (request()->header('X-Forwarded-Proto') === 'https' || request()->isSecure()) {
             URL::forceScheme('https');
         }
+
+        app(DatabaseSwitcherService::class)->applyActiveConnection();
     }
 }

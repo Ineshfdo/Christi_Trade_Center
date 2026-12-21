@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\Toy;
 use App\Models\User;
+use App\Services\DatabaseSwitcherService;
 use App\Services\ExpiryAlertService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class AdminController extends Controller
         'cancelled',
     ];
 
-    public function index(Request $request, ExpiryAlertService $expiryService)
+    public function index(Request $request, ExpiryAlertService $expiryService, DatabaseSwitcherService $dbSwitcher)
     {
         $foods = Product::latest('id')->get();
         $perfumes = Perfume::latest('id')->get();
@@ -86,6 +87,8 @@ class AdminController extends Controller
         $orderStatuses = self::ORDER_STATUSES;
         $expiringProducts = $expiryService->getExpiringProducts();
         $expiringCount = $expiringProducts->count();
+        $activeDatabase = $dbSwitcher->getActiveDatabase();
+        $secondaryDbStats = $dbSwitcher->getSecondaryStats();
 
         return view('admin.dashboard', compact(
             'foods',
@@ -114,6 +117,8 @@ class AdminController extends Controller
             'orderStatuses',
             'expiringProducts',
             'expiringCount',
+            'activeDatabase',
+            'secondaryDbStats',
         ));
     }
 
@@ -381,6 +386,30 @@ class AdminController extends Controller
 
         return redirect()->route('admin.dashboard', ['tab' => 'overview'])
             ->with('success', $enabled ? 'Happy New Year theme enabled across the website.' : 'Happy New Year theme disabled.');
+    }
+
+    public function toggleDatabase(Request $request, DatabaseSwitcherService $dbSwitcher)
+    {
+        $target = $request->input('database') === DatabaseSwitcherService::DB2
+            ? DatabaseSwitcherService::DB2
+            : DatabaseSwitcherService::DB1;
+
+        $dbSwitcher->switchTo($target);
+
+        $message = $target === DatabaseSwitcherService::DB2
+            ? 'Switched to Database 2 (Clean Catalog — all products removed, users & orders preserved). Database 1 remains protected.'
+            : 'Switched back to Database 1 (Primary Protected Database).';
+
+        return redirect()->route('admin.dashboard', ['tab' => $request->input('tab', 'foods')])
+            ->with('success', $message);
+    }
+
+    public function syncSecondaryDatabase(Request $request, DatabaseSwitcherService $dbSwitcher)
+    {
+        $result = $dbSwitcher->syncSecondaryFromPrimary();
+
+        return redirect()->route('admin.dashboard', ['tab' => $request->input('tab', 'foods')])
+            ->with('success', "Database 2 re-synced from Database 1 ({$result['copied_tables']} tables copied, {$result['emptied_product_tables']} product tables cleared). Database 1 remains untouched.");
     }
 
     public function updateAboutImages(Request $request)
