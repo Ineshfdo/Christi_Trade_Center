@@ -2105,6 +2105,7 @@
                             @php
                                 $isSelf = auth()->id() === $customer->id;
                                 $isAdminUser = $customer->isAdmin();
+                                $isProtectedPrimary = $customer->isProtectedPrimaryAdmin();
                                 $cPayload = [
                                     'id' => $customer->id,
                                     'name' => $customer->name,
@@ -2137,13 +2138,13 @@
 
                                 <div class="flex items-center justify-between gap-2 pt-1">
                                     <span class="text-xs font-medium text-gray-600">Role: {{ $isAdminUser ? 'Admin' : 'Customer' }}</span>
-                                    @if ($isSelf)
-                                        <button type="button" disabled title="You cannot change your own role"
-                                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-60 cursor-not-allowed">
+                                    @if ($isSelf || $isProtectedPrimary)
+                                        <button type="button" disabled title="{{ $isProtectedPrimary ? 'Primary admin account is protected and cannot be changed to Customer' : 'You cannot change your own role' }}"
+                                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-70 cursor-not-allowed">
                                             <span class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
                                                 <span class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
                                             </span>
-                                            Locked (You)
+                                            {{ $isProtectedPrimary ? 'Locked (Primary)' : 'Locked (You)' }}
                                         </button>
                                     @else
                                         <form action="{{ route('admin.users.toggle-role', $customer) }}" method="POST"
@@ -2204,6 +2205,7 @@
                                     @php
                                         $isSelf = auth()->id() === $customer->id;
                                         $isAdminUser = $customer->isAdmin();
+                                        $isProtectedPrimary = $customer->isProtectedPrimaryAdmin();
                                         $cPayload = [
                                             'id' => $customer->id,
                                             'name' => $customer->name,
@@ -2229,13 +2231,13 @@
                                         </td>
                                         <td class="py-3.5 px-4 text-gray-600">{{ $customer->email }}</td>
                                         <td class="py-3.5 px-4 whitespace-nowrap">
-                                            @if ($isSelf)
-                                                <button type="button" disabled title="You cannot change your own role while logged in as admin"
-                                                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-60 cursor-not-allowed">
+                                            @if ($isSelf || $isProtectedPrimary)
+                                                <button type="button" disabled title="{{ $isProtectedPrimary ? 'Primary admin account is protected and cannot be changed to Customer' : 'You cannot change your own role while logged in as admin' }}"
+                                                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-70 cursor-not-allowed">
                                                     <span class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
                                                         <span class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
                                                     </span>
-                                                    Admin (You)
+                                                    {{ $isProtectedPrimary ? 'Admin (Protected)' : 'Admin (You)' }}
                                                 </button>
                                             @else
                                                 <form action="{{ route('admin.users.toggle-role', $customer) }}" method="POST"

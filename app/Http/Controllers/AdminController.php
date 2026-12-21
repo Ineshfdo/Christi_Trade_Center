@@ -270,7 +270,7 @@ class AdminController extends Controller
 
     public function updateCustomer(Request $request, User $user)
     {
-        abort_if($user->isAdmin(), 403, 'Cannot modify admin accounts here.');
+        abort_if($user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot modify admin accounts here.');
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -301,6 +301,11 @@ class AdminController extends Controller
 
     public function toggleUserRole(Request $request, User $user)
     {
+        if ($user->isProtectedPrimaryAdmin()) {
+            return redirect()->route('admin.dashboard', ['tab' => 'customers'])
+                ->with('error', 'The primary admin account (' . User::PROTECTED_PRIMARY_ADMIN_EMAIL . ') is protected and cannot be changed to Customer.');
+        }
+
         if ($user->id === $request->user()?->id) {
             return redirect()->route('admin.dashboard', ['tab' => 'customers'])
                 ->with('error', 'You cannot change your own role while logged in as admin.');
@@ -318,7 +323,7 @@ class AdminController extends Controller
 
     public function destroyCustomer(User $user)
     {
-        abort_if($user->isAdmin(), 403, 'Cannot delete admin accounts.');
+        abort_if($user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot delete admin accounts.');
 
         $name = $user->name;
         if ($user->profile_photo_path) {

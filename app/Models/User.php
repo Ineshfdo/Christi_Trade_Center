@@ -26,6 +26,8 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
+    public const PROTECTED_PRIMARY_ADMIN_EMAIL = 'ineshkavinda2.0@gmail.com';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -80,5 +82,10 @@ class User extends Authenticatable
     public function isUser(): bool
     {
         return ($this->role ?? self::ROLE_USER) === self::ROLE_USER;
+    }
+
+    public function isProtectedPrimaryAdmin(): bool
+    {
+        return strcasecmp(trim((string) $this->email), self::PROTECTED_PRIMARY_ADMIN_EMAIL) === 0;
     }
 }
