@@ -17,6 +17,9 @@
         <div class="col-span-6 sm:col-span-4">
             <x-label for="password" value="{{ __('New Password') }}" />
             <x-input id="password" type="password" class="mt-1 block w-full" wire:model="state.password" autocomplete="new-password" />
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Use at least 8 characters with uppercase, lowercase, a number, and a symbol.
+            </p>
             <x-input-error for="password" class="mt-2" />
         </div>
 

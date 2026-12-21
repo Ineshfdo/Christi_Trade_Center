@@ -19,6 +19,9 @@
             <div class="mt-4">
                 <x-label for="password" value="{{ __('Password') }}" />
                 <x-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
+                <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+                    Use at least 8 characters with uppercase, lowercase, a number, and a symbol.
+                </p>
             </div>
 
             <div class="mt-4">
