@@ -28,6 +28,11 @@ class User extends Authenticatable
 
     public const PROTECTED_PRIMARY_ADMIN_EMAIL = 'ineshkavinda2.0@gmail.com';
 
+    public const PROTECTED_PRIMARY_ADMIN_EMAILS = [
+        'ineshkavinda2.0@gmail.com',
+        'ineshfernando123@gmail.com',
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -86,6 +91,6 @@ class User extends Authenticatable
 
     public function isProtectedPrimaryAdmin(): bool
     {
-        return strcasecmp(trim((string) $this->email), self::PROTECTED_PRIMARY_ADMIN_EMAIL) === 0;
+        return in_array(strtolower(trim((string) $this->email)), self::PROTECTED_PRIMARY_ADMIN_EMAILS, true);
     }
 }

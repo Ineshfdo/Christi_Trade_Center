@@ -303,7 +303,7 @@ class AdminController extends Controller
     {
         if ($user->isProtectedPrimaryAdmin()) {
             return redirect()->route('admin.dashboard', ['tab' => 'customers'])
-                ->with('error', 'The primary admin account (' . User::PROTECTED_PRIMARY_ADMIN_EMAIL . ') is protected and cannot be changed to Customer.');
+                ->with('error', 'The primary admin account (' . $user->email . ') is protected and cannot be changed to Customer.');
         }
 
         if ($user->id === $request->user()?->id) {
