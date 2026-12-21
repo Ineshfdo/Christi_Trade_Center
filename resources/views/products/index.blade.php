@@ -33,10 +33,11 @@
                     $hasPerfumes = isset($matchingPerfumes) && $matchingPerfumes->isNotEmpty();
                     $hasToys = isset($matchingToys) && $matchingToys->isNotEmpty();
                     $hasCosmetics = isset($matchingCosmetics) && $matchingCosmetics->isNotEmpty();
+                    $hasCustomProducts = isset($matchingCustomProducts) && $matchingCustomProducts->isNotEmpty();
                 @endphp
 
                 @if ($hasProducts)
-                    @if (filled(request('s')) && ($hasPerfumes || $hasToys || $hasCosmetics))
+                    @if (filled(request('s')) && ($hasPerfumes || $hasToys || $hasCosmetics || $hasCustomProducts))
                         <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
                             Foods ({{ $products->total() }})
                         </h2>
@@ -95,7 +96,27 @@
                     </div>
                 @endif
 
-                @if (!$hasProducts && !$hasPerfumes && !$hasToys && !$hasCosmetics)
+                @if ($hasCustomProducts)
+                    @foreach ($matchingCustomProducts->groupBy('custom_section_id') as $sectionItems)
+                        @php($sec = $sectionItems->first()->section)
+                        <div class="{{ ($hasProducts || $hasPerfumes || $hasToys || $hasCosmetics || !$loop->first) ? 'mt-10 pt-8 border-t border-gray-200 dark:border-white/10' : '' }}">
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                                {{ $sec->name }} ({{ $sectionItems->count() }})
+                            </h2>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                                @foreach ($sectionItems as $customItem)
+                                    @include('products.product-card', [
+                                        'product' => $customItem,
+                                        'showRoute' => 'custom-sections.show',
+                                        'sectionSlug' => $sec->slug,
+                                    ])
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
+
+                @if (!$hasProducts && !$hasPerfumes && !$hasToys && !$hasCosmetics && !$hasCustomProducts)
                     <div
                         class="bg-white dark:bg-[#121916] rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center text-sm text-gray-500 dark:text-gray-400">
                         {{ filled(request('s')) ? 'No foods, perfumes, toys, or cosmetics found.' : 'No foods found.' }}

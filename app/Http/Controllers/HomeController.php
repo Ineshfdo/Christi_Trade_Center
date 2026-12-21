@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CollectionGalleryItem;
 use App\Models\Cosmetic;
+use App\Models\CustomSection;
 use App\Models\HeroBanner;
 use App\Models\Perfume;
 use App\Models\Product;
@@ -90,7 +91,20 @@ class HomeController extends Controller
             ->values()
             ->all();
 
-        return view('index', compact('products', 'perfumes', 'toys', 'cosmetics', 'heroBanners', 'galleryRow1', 'galleryRow2'));
+        $customSections = CustomSection::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->with(['products' => fn ($q) => $q
+                ->orderByRaw('CASE WHEN quantity > 0 THEN 0 ELSE 1 END')
+                ->orderBy('id')
+                ->take(8),
+            ])
+            ->get()
+            ->filter(fn (CustomSection $section) => $section->products->isNotEmpty())
+            ->values();
+
+        return view('index', compact('products', 'perfumes', 'toys', 'cosmetics', 'customSections', 'heroBanners', 'galleryRow1', 'galleryRow2'));
     }
 
     /**

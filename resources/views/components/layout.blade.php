@@ -219,7 +219,7 @@
     <header id="brx-header" x-data="{ mobileMenuOpen: false }"
         class="bg-white dark:bg-[#111815] shadow-sm dark:shadow-black/30 border-b border-transparent dark:border-white/[0.06] sticky top-0 z-50 transition-colors duration-200">
         <div
-            class="relative max-w-7xl mx-auto px-4 {{ $minimalHeader && $allowTheme ? 'py-5 sm:py-6' : 'py-2.5 sm:py-3' }} flex items-center {{ $minimalHeader ? 'justify-center' : 'justify-between' }} gap-4">
+            class="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 {{ $minimalHeader && $allowTheme ? 'py-5 sm:py-6' : 'py-3 sm:py-3.5' }} flex items-center {{ $minimalHeader ? 'justify-center' : 'justify-between' }} gap-4 lg:gap-6">
 
             <!-- Left: Logo -->
             <a href="/" class="flex items-center gap-3 shrink-0">
@@ -251,27 +251,27 @@
                         : collect();
                 @endphp
                 <!-- Center: Nav Links -->
-                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-gray-700 dark:text-gray-300"
+                <nav class="hidden lg:flex items-center justify-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-medium text-gray-700 dark:text-gray-300"
                     aria-label="Main navigation">
                     <a href="/"
-                        class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('/') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Home</a>
+                        class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('/') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Home</a>
                     <a href="/products"
-                        class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('products*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Foods</a>
+                        class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('products*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Foods</a>
                     <a href="{{ route('perfumes.index') }}"
-                        class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('perfumes*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Perfumes</a>
+                        class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('perfumes*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Perfumes</a>
                     <a href="{{ route('toys.index') }}"
-                        class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('toys*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Toys</a>
+                        class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('toys*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Toys</a>
                     <a href="{{ route('cosmetics.index') }}"
-                        class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('cosmetics*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Cosmetics</a>
+                        class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('cosmetics*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Cosmetics</a>
                     @foreach ($navCustomSections as $navSec)
                         <a href="{{ route('custom-sections.index', $navSec->slug) }}"
-                            class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('category/' . $navSec->slug . '*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">{{ $navSec->name }}</a>
+                            class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('category/' . $navSec->slug . '*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">{{ $navSec->name }}</a>
                     @endforeach
                     <a href="{{ route('gift-boxes.index') }}"
-                        class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('gift-boxes*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Gift
+                        class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('gift-boxes*') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">Gift
                         Boxes</a>
                     <a href="{{ route('about') }}"
-                        class="pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('about') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">About
+                        class="whitespace-nowrap pb-0.5 transition-all duration-200 hover:-translate-y-0.5 hover:text-[#C8102E] dark:hover:text-rose-400 after:content-[''] after:block after:h-0.5 after:bg-[#C8102E] dark:after:bg-rose-400 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-center {{ request()->is('about') ? 'font-semibold text-[#C8102E] dark:text-rose-400' : '' }}">About
                         Us</a>
                 </nav>
 

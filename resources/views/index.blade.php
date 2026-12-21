@@ -354,6 +354,42 @@
                 </div>
             </div>
         @endif
+
+        <!-- Custom Storefront Categories (e.g. Household Cleaning) -->
+        @foreach ($customSections ?? collect() as $customSection)
+            <div>
+                <div
+                    class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gray-200/80 dark:border-white/10 pb-4 mb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-2 mb-1">
+                            <span class="w-5 h-0.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+                            <span
+                                class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
+                                Home &amp; Essentials
+                            </span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+                            {{ $customSection->name }}
+                        </h2>
+                    </div>
+                    <a href="{{ route('custom-sections.index', $customSection->slug) }}"
+                        class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 dark:border-white/15 bg-white dark:bg-[#121916] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-emerald-600 dark:hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors shrink-0">
+                        <span>View All {{ $customSection->name }}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
+                    @foreach ($customSection->products as $customItem)
+                        @include('products.product-card', [
+                            'product' => $customItem,
+                            'showRoute' => 'custom-sections.show',
+                            'sectionSlug' => $customSection->slug,
+                        ])
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
     </section>
     </div>
 </x-layout>

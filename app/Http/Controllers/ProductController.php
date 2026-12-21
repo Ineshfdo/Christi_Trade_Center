@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cosmetic;
+use App\Models\CustomProduct;
 use App\Models\Perfume;
 use App\Models\Product;
 use App\Models\Toy;
@@ -35,6 +36,15 @@ class ProductController extends Controller
             ? Cosmetic::query()->filter($filters)->latest()->get()
             : collect();
 
+        $matchingCustomProducts = $hasSearch
+            ? CustomProduct::query()
+                ->with('section')
+                ->whereHas('section', fn ($q) => $q->where('is_active', true))
+                ->filter($filters)
+                ->latest()
+                ->get()
+            : collect();
+
         $categories = Product::categories();
         $origins = Product::origins();
 
@@ -43,6 +53,7 @@ class ProductController extends Controller
             'matchingPerfumes',
             'matchingToys',
             'matchingCosmetics',
+            'matchingCustomProducts',
             'categories',
             'origins'
         ));
