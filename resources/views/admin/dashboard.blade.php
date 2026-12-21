@@ -364,36 +364,40 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <!-- Re-sync DB 2 button -->
-                <form method="POST" action="{{ route('admin.settings.database.sync') }}"
-                    onsubmit="return confirm('Re-sync Database 2 from Primary Database 1? All users, orders, and settings will be copied, and all products in Database 2 will be removed. Database 1 will NOT be modified.');">
-                    @csrf
-                    <input type="hidden" name="tab" value="{{ $activeTab }}">
-                    <button type="submit"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-all shadow-sm"
-                        title="Copy users, orders & settings from Database 1 into Database 2 with 0 products">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-                        </svg>
-                        <span>Sync DB 2</span>
-                    </button>
-                </form>
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Sleek Segmented Database Toggle -->
+                <div class="inline-flex items-center p-1 rounded-xl bg-gray-100 dark:bg-black/40 border border-gray-200/80 dark:border-white/10 shadow-inner">
+                    <form method="POST" action="{{ route('admin.settings.database') }}">
+                        @csrf
+                        <input type="hidden" name="database" value="db1">
+                        <input type="hidden" name="tab" value="{{ $activeTab }}">
+                        <button type="submit"
+                            @if(!$isDb2) disabled @endif
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all {{ !$isDb2 ? 'bg-[#2C7A2C] text-white shadow-sm shadow-emerald-900/30 cursor-default' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/5 cursor-pointer' }}">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                            </svg>
+                            <span>DB 1 · Primary</span>
+                        </button>
+                    </form>
 
-                <!-- Toggle DB 1 <-> DB 2 -->
-                <form method="POST" action="{{ route('admin.settings.database') }}"
-                    onsubmit="return confirm('{{ $isDb2 ? 'Switch back to Primary Database 1 (Protected)?' : 'Switch to Database 2 (Exact copy of Database 1 with all products removed)? Database 1 remains protected.' }}');">
-                    @csrf
-                    <input type="hidden" name="database" value="{{ $nextDb }}">
-                    <input type="hidden" name="tab" value="{{ $activeTab }}">
-                    <button type="submit"
-                        class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-sm {{ $isDb2 ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-gray-900 dark:bg-white/10 hover:bg-gray-800 dark:hover:bg-white/20 text-white border border-white/10' }}">
-                        <span>{{ $isDb2 ? 'Switch to DB 1 (Primary)' : 'Switch to DB 2 (No Products)' }}</span>
-                        <span class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors {{ $isDb2 ? 'bg-amber-400' : 'bg-emerald-500/80' }}">
-                            <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform {{ $isDb2 ? 'translate-x-4.5' : 'translate-x-1' }}"></span>
-                        </span>
-                    </button>
-                </form>
+                    <form method="POST" action="{{ route('admin.settings.database') }}"
+                        @if(!$isDb2) onsubmit="return confirm('Switch to Database 2 (Exact copy of Database 1 with all products removed)? Database 1 remains protected.');" @endif>
+                        @csrf
+                        <input type="hidden" name="database" value="db2">
+                        <input type="hidden" name="tab" value="{{ $activeTab }}">
+                        <button type="submit"
+                            @if($isDb2) disabled @endif
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all {{ $isDb2 ? 'bg-amber-500 text-gray-950 shadow-sm shadow-amber-900/30 cursor-default' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/5 cursor-pointer' }}">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5v6c0 1.657 3.582 3 8 3s8-1.343 8-3V5"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 11v6c0 1.657 3.582 3 8 3s8-1.343 8-3v-6"></path>
+                            </svg>
+                            <span>DB 2 · Clean</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
 
