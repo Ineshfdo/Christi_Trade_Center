@@ -26,10 +26,9 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
-    public const PROTECTED_PRIMARY_ADMIN_EMAIL = 'ineshkavinda2.0@gmail.com';
+    public const PROTECTED_PRIMARY_ADMIN_EMAIL = 'ineshfernando123@gmail.com';
 
     public const PROTECTED_PRIMARY_ADMIN_EMAILS = [
-        'ineshkavinda2.0@gmail.com',
         'ineshfernando123@gmail.com',
     ];
 
