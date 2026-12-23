@@ -22,106 +22,32 @@
                         </p>
                     </div>
 
+                    @include('partials._category-search', ['label' => 'Foods'])
                 </div>
 
                 <!-- Mobile Category Pills (< lg) -->
                 @include('partials._category-filter', ['categories' => $categories ?? collect(), 'variant' => 'mobile'])
 
                 <!-- Product Cards Directly Below "Our Products" -->
-                @php
-                    $hasProducts = isset($products) && $products->isNotEmpty();
-                    $hasPerfumes = isset($matchingPerfumes) && $matchingPerfumes->isNotEmpty();
-                    $hasToys = isset($matchingToys) && $matchingToys->isNotEmpty();
-                    $hasCosmetics = isset($matchingCosmetics) && $matchingCosmetics->isNotEmpty();
-                    $hasCustomProducts = isset($matchingCustomProducts) && $matchingCustomProducts->isNotEmpty();
-                @endphp
-
-                @if ($hasProducts)
-                    @if (filled(request('s')) && ($hasPerfumes || $hasToys || $hasCosmetics || $hasCustomProducts))
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
-                            Foods ({{ $products->total() }})
-                        </h2>
-                    @endif
-
+                <div id="category-results">
                     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                        @foreach ($products as $product)
+                        @forelse ($products ?? [] as $product)
                             @include('products.product-card', ['product' => $product])
-                        @endforeach
+                        @empty
+                            <div
+                                class="col-span-full bg-white dark:bg-[#121916] rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                                No foods found.
+                            </div>
+                        @endforelse
                     </div>
 
                     <!-- Pagination -->
-                    @if ($products instanceof \Illuminate\Pagination\AbstractPaginator && $products->total() > 0)
+                    @if (isset($products) && $products instanceof \Illuminate\Pagination\AbstractPaginator && $products->total() > 0)
                         <div class="mt-8">
                             {{ $products->links('vendor.pagination.theme') }}
                         </div>
                     @endif
-                @endif
-
-                @if ($hasPerfumes)
-                    <div class="{{ $hasProducts ? 'mt-10 pt-8 border-t border-gray-200 dark:border-white/10' : '' }}">
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
-                            Perfumes ({{ $matchingPerfumes->count() }})
-                        </h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                            @foreach ($matchingPerfumes as $perfume)
-                                @include('products.product-card', ['product' => $perfume, 'showRoute' => 'perfumes.show'])
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                @if ($hasToys)
-                    <div class="{{ ($hasProducts || $hasPerfumes) ? 'mt-10 pt-8 border-t border-gray-200 dark:border-white/10' : '' }}">
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
-                            Toys ({{ $matchingToys->count() }})
-                        </h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                            @foreach ($matchingToys as $toy)
-                                @include('products.product-card', ['product' => $toy, 'showRoute' => 'toys.show'])
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                @if ($hasCosmetics)
-                    <div class="{{ ($hasProducts || $hasPerfumes || $hasToys) ? 'mt-10 pt-8 border-t border-gray-200 dark:border-white/10' : '' }}">
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
-                            Cosmetics ({{ $matchingCosmetics->count() }})
-                        </h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                            @foreach ($matchingCosmetics as $cosmetic)
-                                @include('products.product-card', ['product' => $cosmetic, 'showRoute' => 'cosmetics.show'])
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                @if ($hasCustomProducts)
-                    @foreach ($matchingCustomProducts->groupBy('custom_section_id') as $sectionItems)
-                        @php($sec = $sectionItems->first()->section)
-                        <div class="{{ ($hasProducts || $hasPerfumes || $hasToys || $hasCosmetics || !$loop->first) ? 'mt-10 pt-8 border-t border-gray-200 dark:border-white/10' : '' }}">
-                            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
-                                {{ $sec->name }} ({{ $sectionItems->count() }})
-                            </h2>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                                @foreach ($sectionItems as $customItem)
-                                    @include('products.product-card', [
-                                        'product' => $customItem,
-                                        'showRoute' => 'custom-sections.show',
-                                        'sectionSlug' => $sec->slug,
-                                    ])
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                @endif
-
-                @if (!$hasProducts && !$hasPerfumes && !$hasToys && !$hasCosmetics && !$hasCustomProducts)
-                    <div
-                        class="bg-white dark:bg-[#121916] rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center text-sm text-gray-500 dark:text-gray-400">
-                        {{ filled(request('s')) ? 'No foods, perfumes, toys, or cosmetics found.' : 'No foods found.' }}
-                    </div>
-                @endif
+                </div>
             </div>
         </div>
     </section>

@@ -21,29 +21,32 @@
                         </p>
                     </div>
 
+                    @include('partials._category-search', ['label' => 'Toys'])
                 </div>
 
                 <!-- Mobile Category Pills (< lg) -->
                 @include('partials._category-filter', ['categories' => $categories ?? collect(), 'variant' => 'mobile'])
 
                 <!-- Toy Cards -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                    @forelse ($toys ?? [] as $toy)
-                        @include('products.product-card', ['product' => $toy, 'showRoute' => 'toys.show'])
-                    @empty
-                        <div
-                            class="col-span-full bg-white dark:bg-[#121916] rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center text-sm text-gray-500 dark:text-gray-400">
-                            No toys found.
-                        </div>
-                    @endforelse
-                </div>
-
-                <!-- Pagination -->
-                @if (isset($toys) && $toys instanceof \Illuminate\Pagination\AbstractPaginator && $toys->total() > 0)
-                    <div class="mt-8">
-                        {{ $toys->links('vendor.pagination.theme') }}
+                <div id="category-results">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                        @forelse ($toys ?? [] as $toy)
+                            @include('products.product-card', ['product' => $toy, 'showRoute' => 'toys.show'])
+                        @empty
+                            <div
+                                class="col-span-full bg-white dark:bg-[#121916] rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                                No toys found.
+                            </div>
+                        @endforelse
                     </div>
-                @endif
+
+                    <!-- Pagination -->
+                    @if (isset($toys) && $toys instanceof \Illuminate\Pagination\AbstractPaginator && $toys->total() > 0)
+                        <div class="mt-8">
+                            {{ $toys->links('vendor.pagination.theme') }}
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     </section>

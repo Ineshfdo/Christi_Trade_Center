@@ -25,6 +25,7 @@
                         </p>
                     </div>
 
+                    @include('partials._category-search', ['label' => 'Perfumes'])
                 </div>
 
                 <!-- Mobile Category Pills (< lg) -->
@@ -36,23 +37,25 @@
                 ])
 
                 <!-- Perfume Cards -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                    @forelse ($perfumes ?? [] as $perfume)
-                        @include('products.product-card', ['product' => $perfume, 'showRoute' => 'perfumes.show'])
-                    @empty
-                        <div
-                            class="col-span-full bg-white dark:bg-[#121916] rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center text-sm text-gray-500 dark:text-gray-400">
-                            No perfumes found.
-                        </div>
-                    @endforelse
-                </div>
-
-                <!-- Pagination -->
-                @if (isset($perfumes) && $perfumes instanceof \Illuminate\Pagination\AbstractPaginator && $perfumes->total() > 0)
-                    <div class="mt-8">
-                        {{ $perfumes->links('vendor.pagination.theme') }}
+                <div id="category-results">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                        @forelse ($perfumes ?? [] as $perfume)
+                            @include('products.product-card', ['product' => $perfume, 'showRoute' => 'perfumes.show'])
+                        @empty
+                            <div
+                                class="col-span-full bg-white dark:bg-[#121916] rounded-2xl border border-gray-200 dark:border-white/10 p-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                                No perfumes found.
+                            </div>
+                        @endforelse
                     </div>
-                @endif
+
+                    <!-- Pagination -->
+                    @if (isset($perfumes) && $perfumes instanceof \Illuminate\Pagination\AbstractPaginator && $perfumes->total() > 0)
+                        <div class="mt-8">
+                            {{ $perfumes->links('vendor.pagination.theme') }}
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     </section>

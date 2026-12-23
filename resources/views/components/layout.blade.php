@@ -275,10 +275,8 @@
                         Us</a>
                 </nav>
 
-                <!-- Right: Search Pill + Theme Toggle + Account + Cart -->
+                <!-- Right: Theme Toggle + Account + Cart -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                    @include('partials._search')
-
                     @if ($allowTheme)
                         @include('partials._theme-toggle')
                     @endif
@@ -394,8 +392,6 @@
         </div>
 
         @if (!$minimalHeader)
-            @include('partials._search', ['variant' => 'mobile'])
-
             <!-- Mobile Slide-Down Navigation Drawer (visible below lg) -->
             <nav x-show="mobileMenuOpen" x-cloak x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
