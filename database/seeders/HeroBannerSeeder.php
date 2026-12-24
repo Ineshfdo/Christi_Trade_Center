@@ -15,6 +15,7 @@ class HeroBannerSeeder extends Seeder
                 'title' => null,
                 'link_url' => '/products?category=Lavazza',
                 'image_path' => 'banners/hero-3-lavazza.jpg',
+                'mobile_image_path' => 'banners/hero-3-lavazza-mobile.jpg',
                 'is_active' => true,
             ],
             [
@@ -22,6 +23,7 @@ class HeroBannerSeeder extends Seeder
                 'title' => null,
                 'link_url' => '/gift-boxes',
                 'image_path' => 'banners/hero-2-hamper.jpg',
+                'mobile_image_path' => 'banners/hero-2-hamper-mobile.jpg',
                 'is_active' => true,
             ],
             [
@@ -29,6 +31,7 @@ class HeroBannerSeeder extends Seeder
                 'title' => null,
                 'link_url' => '/products',
                 'image_path' => 'banners/hero-4-fine-foods.jpg',
+                'mobile_image_path' => 'banners/hero-4-fine-foods-mobile.jpg',
                 'is_active' => true,
             ],
             [
@@ -36,6 +39,7 @@ class HeroBannerSeeder extends Seeder
                 'title' => null,
                 'link_url' => '/products?category=Buldak+Ramen',
                 'image_path' => 'banners/hero-1-buldak.jpg',
+                'mobile_image_path' => 'banners/hero-1-buldak-mobile.jpg',
                 'is_active' => true,
             ],
         ];

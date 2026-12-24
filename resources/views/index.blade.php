@@ -82,6 +82,33 @@
                 @mouseleave="start()">
                 <div class="group relative w-full overflow-hidden bg-gray-900 aspect-[3/4] sm:aspect-[1920/680]">
                     @foreach ($heroBanners as $banner)
+                        @php
+                            $v = $banner->updated_at?->timestamp ?? 1;
+                            $desktopFile = basename((string) $banner->image_path);
+                            $desktopUrl = is_file(public_path('storage/' . $banner->image_path))
+                                ? asset('storage/' . $banner->image_path)
+                                : (is_file(public_path('images/banners/' . $desktopFile))
+                                    ? asset('images/banners/' . $desktopFile)
+                                    : asset('storage/' . $banner->image_path));
+
+                            $mobileUrl = null;
+                            if (!empty($banner->mobile_image_path)) {
+                                $mobileFile = basename((string) $banner->mobile_image_path);
+                                if (is_file(public_path('storage/' . $banner->mobile_image_path))) {
+                                    $mobileUrl = asset('storage/' . $banner->mobile_image_path);
+                                } elseif (is_file(public_path('images/banners/' . $mobileFile))) {
+                                    $mobileUrl = asset('images/banners/' . $mobileFile);
+                                }
+                            }
+                            if (!$mobileUrl && preg_match('/^(hero-\d+-[^.]+)\.jpg$/i', $desktopFile, $m)) {
+                                $derivedMobile = $m[1] . '-mobile.jpg';
+                                if (is_file(public_path('storage/banners/' . $derivedMobile))) {
+                                    $mobileUrl = asset('storage/banners/' . $derivedMobile);
+                                } elseif (is_file(public_path('images/banners/' . $derivedMobile))) {
+                                    $mobileUrl = asset('images/banners/' . $derivedMobile);
+                                }
+                            }
+                        @endphp
                         @if (!empty($banner->link_url))
                             <a href="{{ url($banner->link_url) }}" x-show="active === {{ $loop->index }}"
                                 x-transition:enter="transition-opacity ease-out duration-500"
@@ -99,25 +126,25 @@
                                     @if (!$loop->first) x-cloak @endif
                                     class="absolute inset-0 block w-full h-full">
                         @endif
-                        @if (!empty($banner->mobile_image_path))
+                        @if ($mobileUrl)
                             <!-- Mobile Image (< sm) -->
-                            <img src="{{ asset('storage/' . $banner->mobile_image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                            <img src="{{ $mobileUrl }}?v={{ $v }}"
                                 alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}" loading="eager"
                                 decoding="sync" @if ($loop->first) fetchpriority="high" @endif
                                 class="sm:hidden w-full h-full object-cover" />
                         @else
                             <!-- Mobile Fallback if no mobile image uploaded (< sm) -->
-                            <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                            <img src="{{ $desktopUrl }}?v={{ $v }}"
                                 alt="" aria-hidden="true"
                                 class="sm:hidden absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-80 pointer-events-none" />
-                            <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                            <img src="{{ $desktopUrl }}?v={{ $v }}"
                                 alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}" loading="eager"
                                 decoding="sync" @if ($loop->first) fetchpriority="high" @endif
                                 class="sm:hidden relative z-10 w-full h-full object-contain" />
                         @endif
 
                         <!-- Tablet & Desktop Image (>= sm) -->
-                        <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                        <img src="{{ $desktopUrl }}?v={{ $v }}"
                             alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}" loading="eager"
                             decoding="sync" @if ($loop->first) fetchpriority="high" @endif
                             class="hidden sm:block w-full h-full object-cover" />
