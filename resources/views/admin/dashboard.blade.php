@@ -24,6 +24,7 @@
         .dark #admin-dashboard .bg-white\/95 {
             background-color: #121916 !important;
         }
+
         .dark #admin-dashboard .bg-gray-50,
         .dark #admin-dashboard .bg-gray-50\/50,
         .dark #admin-dashboard .bg-gray-50\/60,
@@ -31,18 +32,22 @@
         .dark #admin-dashboard .bg-gray-50\/80 {
             background-color: #19221e !important;
         }
+
         .dark #admin-dashboard .bg-gray-100,
         .dark #admin-dashboard .bg-gray-200,
         .dark #admin-dashboard .bg-gray-200\/70 {
             background-color: rgba(255, 255, 255, 0.08) !important;
         }
+
         .dark #admin-dashboard .bg-gray-300 {
             background-color: rgba(255, 255, 255, 0.22) !important;
         }
+
         .dark #admin-dashboard input[type="file"]::file-selector-button {
             background-color: rgba(16, 185, 129, 0.16) !important;
             color: #6ee7b7 !important;
         }
+
         .dark #admin-dashboard .hover\:bg-gray-50:hover,
         .dark #admin-dashboard .hover\:bg-gray-50\/60:hover,
         .dark #admin-dashboard .hover\:bg-gray-100:hover,
@@ -50,6 +55,7 @@
         .dark #admin-dashboard .hover\:bg-gray-200\/80:hover {
             background-color: rgba(255, 255, 255, 0.1) !important;
         }
+
         .dark #admin-dashboard .border-gray-100,
         .dark #admin-dashboard .border-gray-200,
         .dark #admin-dashboard .border-gray-200\/80,
@@ -57,27 +63,35 @@
         .dark #admin-dashboard .border-gray-300 {
             border-color: rgba(255, 255, 255, 0.1) !important;
         }
-        .dark #admin-dashboard .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+
+        .dark #admin-dashboard .divide-gray-100> :not([hidden])~ :not([hidden]) {
             border-color: rgba(255, 255, 255, 0.08) !important;
         }
+
         .dark #admin-dashboard .text-gray-900 {
             color: #f9fafb !important;
         }
+
         .dark #admin-dashboard .text-gray-800 {
             color: #f3f4f6 !important;
         }
+
         .dark #admin-dashboard .text-gray-700 {
             color: #e5e7eb !important;
         }
+
         .dark #admin-dashboard .text-gray-600 {
             color: #d1d5db !important;
         }
+
         .dark #admin-dashboard .text-gray-500 {
             color: #9ca3af !important;
         }
+
         .dark #admin-dashboard .text-gray-400 {
             color: #9ca3af !important;
         }
+
         .dark #admin-dashboard input:not([type="checkbox"]):not([type="radio"]),
         .dark #admin-dashboard select,
         .dark #admin-dashboard textarea {
@@ -86,144 +100,178 @@
             color: #f3f4f6 !important;
             color-scheme: dark;
         }
+
         .dark #admin-dashboard input::placeholder,
         .dark #admin-dashboard textarea::placeholder {
             color: #6b7280 !important;
         }
+
         .dark #admin-dashboard [style*="color:#2C7A2C"],
         .dark #admin-dashboard [style*="color: #2C7A2C"],
         .dark #admin-dashboard .text-\[\#2C7A2C\] {
             color: #34d399 !important;
         }
+
         .dark #admin-dashboard .text-\[\#C8102E\],
         .dark #admin-dashboard .text-red-700,
         .dark #admin-dashboard .text-red-600 {
             color: #fb7185 !important;
         }
+
         .dark #admin-dashboard .bg-emerald-50,
         .dark #admin-dashboard .bg-emerald-50\/70 {
             background-color: rgba(16, 185, 129, 0.14) !important;
         }
+
         .dark #admin-dashboard .border-emerald-200,
         .dark #admin-dashboard .border-emerald-200\/70 {
             border-color: rgba(16, 185, 129, 0.3) !important;
         }
+
         .dark #admin-dashboard .text-emerald-700 {
             color: #6ee7b7 !important;
         }
+
         .dark #admin-dashboard .bg-red-50,
         .dark #admin-dashboard .bg-red-50\/70,
         .dark #admin-dashboard .bg-red-100 {
             background-color: rgba(244, 63, 94, 0.14) !important;
         }
+
         .dark #admin-dashboard .border-red-200 {
             border-color: rgba(244, 63, 94, 0.3) !important;
         }
+
         .dark #admin-dashboard .bg-amber-50,
         .dark #admin-dashboard .bg-amber-50\/70,
         .dark #admin-dashboard .bg-amber-100 {
             background-color: rgba(245, 158, 11, 0.14) !important;
         }
+
         .dark #admin-dashboard .border-amber-100,
         .dark #admin-dashboard .border-amber-200,
         .dark #admin-dashboard .border-amber-300 {
             border-color: rgba(245, 158, 11, 0.32) !important;
         }
+
         .dark #admin-dashboard .text-amber-600,
         .dark #admin-dashboard .text-amber-700,
         .dark #admin-dashboard .text-amber-800 {
             color: #fcd34d !important;
         }
+
         .dark #admin-dashboard .bg-blue-50 {
             background-color: rgba(59, 130, 246, 0.15) !important;
         }
+
         .dark #admin-dashboard .text-blue-700 {
             color: #93c5fd !important;
         }
+
         .dark #admin-dashboard .bg-sky-50 {
             background-color: rgba(14, 165, 233, 0.15) !important;
         }
+
         .dark #admin-dashboard .border-sky-100,
         .dark #admin-dashboard .border-sky-200 {
             border-color: rgba(14, 165, 233, 0.3) !important;
         }
+
         .dark #admin-dashboard .text-sky-600,
         .dark #admin-dashboard .text-sky-700 {
             color: #7dd3fc !important;
         }
+
         .dark #admin-dashboard .bg-orange-50 {
             background-color: rgba(249, 115, 22, 0.15) !important;
         }
+
         .dark #admin-dashboard .border-orange-100,
         .dark #admin-dashboard .border-orange-200 {
             border-color: rgba(249, 115, 22, 0.3) !important;
         }
+
         .dark #admin-dashboard .text-orange-600,
         .dark #admin-dashboard .text-orange-700 {
             color: #fdba74 !important;
         }
+
         .dark #admin-dashboard .from-red-50\/60 {
             --tw-gradient-from: rgba(244, 63, 94, 0.12) !important;
             --tw-gradient-via: #121916 !important;
             --tw-gradient-to: #121916 !important;
         }
+
         .dark #admin-dashboard .ring-red-50 {
             --tw-ring-color: rgba(244, 63, 94, 0.18) !important;
         }
+
         /* Enhanced Hero & KPI Cards */
         #admin-dashboard .admin-hero-card {
             background: #ffffff;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 28px -14px rgba(15, 23, 42, 0.08);
         }
+
         .dark #admin-dashboard .admin-hero-card {
             background: #121916 !important;
             border-color: rgba(255, 255, 255, 0.1) !important;
             box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
         }
+
         #admin-dashboard .admin-hero-grid {
             background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
             background-size: 20px 20px;
         }
+
         .dark #admin-dashboard .admin-hero-grid {
             background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
             background-size: 20px 20px;
         }
+
         #admin-dashboard .admin-kpi-card {
             background: #ffffff;
             transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
         }
+
         #admin-dashboard .admin-kpi-card:hover {
             transform: translateY(-2px);
         }
+
         .dark #admin-dashboard .admin-kpi-card {
             background: #121916 !important;
             border-color: rgba(255, 255, 255, 0.1) !important;
             box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
         }
+
         .dark #admin-dashboard .admin-kpi-card:hover {
             border-color: rgba(255, 255, 255, 0.18) !important;
             box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.75);
         }
+
         .dark #admin-dashboard .kpi-icon-emerald {
             background-color: rgba(16, 185, 129, 0.14) !important;
             color: #34d399 !important;
             border-color: rgba(16, 185, 129, 0.28) !important;
         }
+
         .dark #admin-dashboard .kpi-icon-rose {
             background-color: rgba(244, 63, 94, 0.14) !important;
             color: #fb7185 !important;
             border-color: rgba(244, 63, 94, 0.28) !important;
         }
+
         .dark #admin-dashboard .kpi-icon-sky {
             background-color: rgba(14, 165, 233, 0.14) !important;
             color: #38bdf8 !important;
             border-color: rgba(14, 165, 233, 0.28) !important;
         }
+
         .dark #admin-dashboard .kpi-icon-amber {
             background-color: rgba(245, 158, 11, 0.14) !important;
             color: #fbbf24 !important;
             border-color: rgba(245, 158, 11, 0.28) !important;
         }
+
         /* Keep product image backgrounds crisp white in both light and dark mode */
         #admin-dashboard .product-img-white,
         .dark #admin-dashboard .product-img-white {
@@ -263,7 +311,8 @@
             window.adminNotify && window.adminNotify('Updating order status...', 'info', 'Orders');
             selectEl.form.submit();
         }
-    }" class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    }"
+        class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
         <!-- Admin Top Bar -->
         <div
@@ -276,24 +325,24 @@
             <!-- Left: Title & Subtitle -->
             <div class="relative z-10">
                 <div class="flex flex-wrap items-center gap-2.5">
-                        <h1
-                            class="font-serif text-xl sm:text-2xl lg:text-[28px] font-bold text-gray-900 tracking-tight leading-tight">
-                            Store Dashboard
-                        </h1>
-                        <span
-                            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#2C7A2C]">
-                            <span class="relative flex h-1.5 w-1.5">
-                                <span
-                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span
-                                    class="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#2C7A2C] dark:bg-emerald-400"></span>
-                            </span>
-                            Admin Live
+                    <h1
+                        class="font-serif text-xl sm:text-2xl lg:text-[28px] font-bold text-gray-900 tracking-tight leading-tight">
+                        Store Dashboard
+                    </h1>
+                    <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#2C7A2C]">
+                        <span class="relative flex h-1.5 w-1.5">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span
+                                class="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#2C7A2C] dark:bg-emerald-400"></span>
                         </span>
-                    </div>
-                    <p class="text-xs sm:text-sm text-gray-500 mt-1 max-w-xl leading-relaxed">
-                        Manage catalog inventory, customer orders, accounts, and storefront media.
-                    </p>
+                        Admin Live
+                    </span>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-500 mt-1 max-w-xl leading-relaxed">
+                    Manage catalog inventory, customer orders, accounts, and storefront media.
+                </p>
             </div>
 
             <!-- Right: Action Controls -->
@@ -328,37 +377,48 @@
             $isDb2 = ($activeDatabase ?? 'db1') === 'db2';
             $nextDb = $isDb2 ? 'db1' : 'db2';
         @endphp
-        <div class="admin-hero-card relative overflow-hidden rounded-2xl border {{ $isDb2 ? 'border-amber-300/80 dark:border-amber-500/30' : 'border-emerald-200/80 dark:border-emerald-500/20' }} px-5 py-3.5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-sm">
+        <div
+            class="admin-hero-card relative overflow-hidden rounded-2xl border {{ $isDb2 ? 'border-amber-300/80 dark:border-amber-500/30' : 'border-emerald-200/80 dark:border-emerald-500/20' }} px-5 py-3.5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-sm">
             <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $isDb2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25' : 'bg-emerald-500/15 text-[#2C7A2C] dark:text-emerald-400 border border-emerald-500/25' }}">
+                <div
+                    class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $isDb2 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25' : 'bg-emerald-500/15 text-[#2C7A2C] dark:text-emerald-400 border border-emerald-500/25' }}">
                     <!-- Database Cylinder Icon -->
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5v6c0 1.657 3.582 3 8 3s8-1.343 8-3V5"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 11v6c0 1.657 3.582 3 8 3s8-1.343 8-3v-6"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4 5v6c0 1.657 3.582 3 8 3s8-1.343 8-3V5"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4 11v6c0 1.657 3.582 3 8 3s8-1.343 8-3v-6"></path>
                     </svg>
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-sm font-bold text-gray-900 dark:text-white">Active Database:</span>
-                        @if(!$isDb2)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-bold text-[#2C7A2C] dark:text-emerald-300">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                        @if (!$isDb2)
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-bold text-[#2C7A2C] dark:text-emerald-300">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                                 </svg>
                                 Database 1 · Primary (Protected)
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 text-[11px] font-bold text-amber-700 dark:text-amber-300">
                                 Database 2 · Clean Copy (0 Products)
                             </span>
                         @endif
                     </div>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        @if(!$isDb2)
-                            Primary database is protected and cannot be deleted. Toggle to Database 2 for a full copy of users &amp; orders with all products removed.
+                        @if (!$isDb2)
+                            Primary database is protected and cannot be deleted. Toggle to Database 2 for a full copy of
+                            users &amp; orders with all products removed.
                         @else
-                            Running on Database 2 ({{ $secondaryDbStats['users_count'] ?? 0 }} users, {{ $secondaryDbStats['products_count'] ?? 0 }} products). Database 1 remains safely protected.
+                            Running on Database 2 ({{ $secondaryDbStats['users_count'] ?? 0 }} users,
+                            {{ $secondaryDbStats['products_count'] ?? 0 }} products). Database 1 remains safely
+                            protected.
                         @endif
                     </p>
                 </div>
@@ -366,33 +426,37 @@
 
             <div class="flex items-center gap-2 shrink-0">
                 <!-- Sleek Segmented Database Toggle -->
-                <div class="inline-flex items-center p-1 rounded-xl bg-gray-100 dark:bg-black/40 border border-gray-200/80 dark:border-white/10 shadow-inner">
+                <div
+                    class="inline-flex items-center p-1 rounded-xl bg-gray-100 dark:bg-black/40 border border-gray-200/80 dark:border-white/10 shadow-inner">
                     <form method="POST" action="{{ route('admin.settings.database') }}">
                         @csrf
                         <input type="hidden" name="database" value="db1">
                         <input type="hidden" name="tab" value="{{ $activeTab }}">
-                        <button type="submit"
-                            @if(!$isDb2) disabled @endif
+                        <button type="submit" @if (!$isDb2) disabled @endif
                             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all {{ !$isDb2 ? 'bg-[#2C7A2C] text-white shadow-sm shadow-emerald-900/30 cursor-default' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/5 cursor-pointer' }}">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                             </svg>
                             <span>DB 1 · Primary</span>
                         </button>
                     </form>
 
                     <form method="POST" action="{{ route('admin.settings.database') }}"
-                        @if(!$isDb2) onsubmit="return confirm('Switch to Database 2 (Exact copy of Database 1 with all products removed)? Database 1 remains protected.');" @endif>
+                        @if (!$isDb2) onsubmit="return confirm('Switch to Database 2 (Exact copy of Database 1 with all products removed)? Database 1 remains protected.');" @endif>
                         @csrf
                         <input type="hidden" name="database" value="db2">
                         <input type="hidden" name="tab" value="{{ $activeTab }}">
-                        <button type="submit"
-                            @if($isDb2) disabled @endif
+                        <button type="submit" @if ($isDb2) disabled @endif
                             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all {{ $isDb2 ? 'bg-amber-500 text-gray-950 shadow-sm shadow-amber-900/30 cursor-default' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/5 cursor-pointer' }}">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
                                 <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5v6c0 1.657 3.582 3 8 3s8-1.343 8-3V5"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 11v6c0 1.657 3.582 3 8 3s8-1.343 8-3v-6"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4 5v6c0 1.657 3.582 3 8 3s8-1.343 8-3V5"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4 11v6c0 1.657 3.582 3 8 3s8-1.343 8-3v-6"></path>
                             </svg>
                             <span>DB 2 · Clean</span>
                         </button>
@@ -448,8 +512,8 @@
                     @if ($outOfStockCount > 0)
                         <div
                             class="kpi-icon-rose w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-50 border border-red-200/70 text-[#C8102E] flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9"
-                                viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor"
+                                stroke-width="1.9" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                             </svg>
@@ -457,8 +521,8 @@
                     @else
                         <div
                             class="kpi-icon-emerald w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#2C7A2C] flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9"
-                                viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor"
+                                stroke-width="1.9" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -512,7 +576,8 @@
                     <span class="text-[11px] sm:text-xs text-gray-500">Tap to manage</span>
                     <svg class="w-4 h-4 text-gray-400 group-hover:text-sky-500 group-hover:translate-x-0.5 transition-all"
                         fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                     </svg>
                 </div>
             </button>
@@ -544,7 +609,8 @@
                     <span class="text-[11px] sm:text-xs text-gray-500">Registered users</span>
                     <svg class="w-4 h-4 text-gray-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all"
                         fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                     </svg>
                 </div>
             </button>
@@ -825,7 +891,8 @@
                                             <span class="truncate">{{ $item['label'] }}</span>
                                             @if (!is_null($item['count']))
                                                 <span
-                                                    :class="tab === '{{ $key }}' ? 'bg-white/20 text-white' : 'bg-gray-200/70 text-gray-600'"
+                                                    :class="tab === '{{ $key }}' ? 'bg-white/20 text-white' :
+                                                        'bg-gray-200/70 text-gray-600'"
                                                     class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0">
                                                     {{ $item['count'] }}
                                                 </span>
@@ -856,7 +923,8 @@
                                             <span class="truncate">{{ $item['label'] }}</span>
                                             @if (!is_null($item['count']))
                                                 <span
-                                                    :class="tab === '{{ $key }}' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'"
+                                                    :class="tab === '{{ $key }}' ? 'bg-white/20 text-white' :
+                                                        'bg-gray-100 text-gray-600'"
                                                     class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0 transition-colors">
                                                     {{ $item['count'] }}
                                                 </span>
@@ -1073,26 +1141,58 @@
                                             </label>
                                         </div>
 
-                                        <div class="relative rounded-xl overflow-hidden bg-gray-200 border border-gray-200/90"
-                                            style="aspect-ratio: 1920 / 680;">
-                                            @if ($banner && $banner->image_path)
-                                                <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
-                                                    alt="Slide {{ $slot }}"
-                                                    class="w-full h-full object-cover {{ $isActive ? '' : 'opacity-50 grayscale' }}" />
-                                            @else
-                                                <div
-                                                    class="w-full h-full flex items-center justify-center text-xs font-medium text-gray-400">
-                                                    No banner uploaded
+                                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+                                            <div class="sm:col-span-8">
+                                                <span
+                                                    class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Desktop
+                                                    &amp; Tablet</span>
+                                                <div class="relative rounded-xl overflow-hidden bg-gray-200 border border-gray-200/90"
+                                                    style="aspect-ratio: 1920 / 680;">
+                                                    @if ($banner && $banner->image_path)
+                                                        <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                                                            alt="Slide {{ $slot }} Desktop"
+                                                            class="w-full h-full object-cover {{ $isActive ? '' : 'opacity-50 grayscale' }}" />
+                                                    @else
+                                                        <div
+                                                            class="w-full h-full flex items-center justify-center text-xs font-medium text-gray-400">
+                                                            No desktop banner
+                                                        </div>
+                                                    @endif
                                                 </div>
-                                            @endif
+                                            </div>
+                                            <div class="sm:col-span-4">
+                                                <span
+                                                    class="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Mobile</span>
+                                                <div class="relative rounded-xl overflow-hidden bg-gray-200 border border-gray-200/90 mx-auto max-w-[120px] sm:max-w-none"
+                                                    style="aspect-ratio: 3 / 4;">
+                                                    @if ($banner && $banner->mobile_image_path)
+                                                        <img src="{{ asset('storage/' . $banner->mobile_image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                                                            alt="Slide {{ $slot }} Mobile"
+                                                            class="w-full h-full object-cover {{ $isActive ? '' : 'opacity-50 grayscale' }}" />
+                                                    @else
+                                                        <div
+                                                            class="w-full h-full flex items-center justify-center text-[10px] text-center px-1 font-medium text-gray-400">
+                                                            No mobile banner
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
                                         </div>
 
                                         <div class="grid grid-cols-1 gap-2.5">
                                             <div>
                                                 <label
                                                     class="block text-[11px] font-semibold text-gray-600 mb-1">Replace
-                                                    Image</label>
+                                                    Desktop / Tablet Image</label>
                                                 <input type="file" name="image" accept="image/*"
+                                                    class="block w-full rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-600 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#2C7A2C] hover:file:bg-emerald-100 cursor-pointer" />
+                                            </div>
+
+                                            <div>
+                                                <label
+                                                    class="block text-[11px] font-semibold text-gray-600 mb-1">Replace
+                                                    Mobile Image (3:4 Portrait)</label>
+                                                <input type="file" name="mobile_image" accept="image/*"
                                                     class="block w-full rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-600 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#2C7A2C] hover:file:bg-emerald-100 cursor-pointer" />
                                             </div>
 
@@ -2124,9 +2224,11 @@
                                             <span class="font-semibold text-sm text-gray-900 truncate">
                                                 {{ $customer->name }}</span>
                                             @if ($isSelf)
-                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">You</span>
+                                                <span
+                                                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">You</span>
                                             @endif
-                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $isAdminUser ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-700' }}">
+                                            <span
+                                                class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $isAdminUser ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-700' }}">
                                                 {{ $isAdminUser ? 'Admin' : 'Customer' }}
                                             </span>
                                         </div>
@@ -2137,25 +2239,31 @@
                                 </div>
 
                                 <div class="flex items-center justify-between gap-2 pt-1">
-                                    <span class="text-xs font-medium text-gray-600">Role: {{ $isAdminUser ? 'Admin' : 'Customer' }}</span>
+                                    <span class="text-xs font-medium text-gray-600">Role:
+                                        {{ $isAdminUser ? 'Admin' : 'Customer' }}</span>
                                     @if ($isSelf || $isProtectedPrimary)
-                                        <button type="button" disabled title="{{ $isProtectedPrimary ? 'Primary admin account is protected and cannot be changed to Customer' : 'You cannot change your own role' }}"
+                                        <button type="button" disabled
+                                            title="{{ $isProtectedPrimary ? 'Primary admin account is protected and cannot be changed to Customer' : 'You cannot change your own role' }}"
                                             class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-70 cursor-not-allowed">
-                                            <span class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
+                                            <span
+                                                class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
                                                 <span class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
                                             </span>
                                             {{ $isProtectedPrimary ? 'Locked (Primary)' : 'Locked (You)' }}
                                         </button>
                                     @else
-                                        <form action="{{ route('admin.users.toggle-role', $customer) }}" method="POST"
+                                        <form action="{{ route('admin.users.toggle-role', $customer) }}"
+                                            method="POST"
                                             onsubmit="return confirm('Change {{ addslashes($customer->name) }} role to {{ $isAdminUser ? 'Customer' : 'Admin' }}?');">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit"
                                                 title="Switch role to {{ $isAdminUser ? 'Customer' : 'Admin' }}"
                                                 class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors {{ $isAdminUser ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400' }}">
-                                                <span class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $isAdminUser ? 'bg-emerald-600' : 'bg-gray-300' }}">
-                                                    <span class="w-3 h-3 rounded-full bg-white transition-transform {{ $isAdminUser ? 'translate-x-3' : 'translate-x-0' }}"></span>
+                                                <span
+                                                    class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $isAdminUser ? 'bg-emerald-600' : 'bg-gray-300' }}">
+                                                    <span
+                                                        class="w-3 h-3 rounded-full bg-white transition-transform {{ $isAdminUser ? 'translate-x-3' : 'translate-x-0' }}"></span>
                                                 </span>
                                                 {{ $isAdminUser ? 'Admin' : 'Customer' }}
                                             </button>
@@ -2169,7 +2277,8 @@
                                             class="w-full py-2 px-3 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:border-[#2C7A2C] hover:text-[#2C7A2C] transition-colors">
                                             Edit
                                         </button>
-                                        <form action="{{ route('admin.customers.destroy', $customer) }}" method="POST"
+                                        <form action="{{ route('admin.customers.destroy', $customer) }}"
+                                            method="POST"
                                             onsubmit="return confirm('Delete user {{ addslashes($customer->name) }}?');">
                                             @csrf
                                             @method('DELETE')
@@ -2222,9 +2331,11 @@
                                                     alt="{{ $customer->name }}"
                                                     class="w-11 h-11 rounded-full object-cover border border-gray-200 bg-gray-100 shrink-0" />
                                                 <div class="flex items-center gap-2">
-                                                    <span class="font-semibold text-gray-900">{{ $customer->name }}</span>
+                                                    <span
+                                                        class="font-semibold text-gray-900">{{ $customer->name }}</span>
                                                     @if ($isSelf)
-                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">You</span>
+                                                        <span
+                                                            class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">You</span>
                                                     @endif
                                                 </div>
                                             </div>
@@ -2232,23 +2343,29 @@
                                         <td class="py-3.5 px-4 text-gray-600">{{ $customer->email }}</td>
                                         <td class="py-3.5 px-4 whitespace-nowrap">
                                             @if ($isSelf || $isProtectedPrimary)
-                                                <button type="button" disabled title="{{ $isProtectedPrimary ? 'Primary admin account is protected and cannot be changed to Customer' : 'You cannot change your own role while logged in as admin' }}"
+                                                <button type="button" disabled
+                                                    title="{{ $isProtectedPrimary ? 'Primary admin account is protected and cannot be changed to Customer' : 'You cannot change your own role while logged in as admin' }}"
                                                     class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-semibold opacity-70 cursor-not-allowed">
-                                                    <span class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
-                                                        <span class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
+                                                    <span
+                                                        class="w-7 h-4 rounded-full bg-emerald-600 relative inline-flex items-center px-0.5">
+                                                        <span
+                                                            class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
                                                     </span>
                                                     {{ $isProtectedPrimary ? 'Admin (Protected)' : 'Admin (You)' }}
                                                 </button>
                                             @else
-                                                <form action="{{ route('admin.users.toggle-role', $customer) }}" method="POST"
+                                                <form action="{{ route('admin.users.toggle-role', $customer) }}"
+                                                    method="POST"
                                                     onsubmit="return confirm('Change {{ addslashes($customer->name) }} role to {{ $isAdminUser ? 'Customer' : 'Admin' }}?');">
                                                     @csrf
                                                     @method('PATCH')
                                                     <button type="submit"
                                                         title="Click to switch role to {{ $isAdminUser ? 'Customer' : 'Admin' }}"
                                                         class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors {{ $isAdminUser ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400' }}">
-                                                        <span class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $isAdminUser ? 'bg-emerald-600' : 'bg-gray-300' }}">
-                                                            <span class="w-3 h-3 rounded-full bg-white transition-transform {{ $isAdminUser ? 'translate-x-3' : 'translate-x-0' }}"></span>
+                                                        <span
+                                                            class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $isAdminUser ? 'bg-emerald-600' : 'bg-gray-300' }}">
+                                                            <span
+                                                                class="w-3 h-3 rounded-full bg-white transition-transform {{ $isAdminUser ? 'translate-x-3' : 'translate-x-0' }}"></span>
                                                         </span>
                                                         {{ $isAdminUser ? 'Admin' : 'Customer' }}
                                                     </button>

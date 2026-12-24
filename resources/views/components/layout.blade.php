@@ -420,11 +420,6 @@
                     <a href="{{ route('about') }}"
                         class="px-3 py-2 rounded-xl transition-colors {{ request()->is('about') ? 'bg-red-50 dark:bg-rose-500/15 font-semibold text-[#C8102E] dark:text-rose-400' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5' }}">About
                         Us</a>
-                    @auth
-                        <a href="{{ route('orders.index') }}"
-                            class="px-3 py-2 rounded-xl transition-colors {{ request()->routeIs('orders.index') || request()->routeIs('orders.show') ? 'bg-red-50 dark:bg-rose-500/15 font-semibold text-[#C8102E] dark:text-rose-400' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5' }}">My
-                            Orders</a>
-                    @endauth
                 </div>
                 <div
                     class="pt-2 mt-2 border-t border-gray-100 dark:border-white/10 text-[11px] text-gray-500 dark:text-gray-400 flex flex-wrap items-center justify-between gap-2 px-1">

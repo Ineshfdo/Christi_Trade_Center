@@ -344,6 +344,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'title' => ['nullable', 'string', 'max:150'],
             'image' => [$banner ? 'nullable' : 'required', 'image', 'max:5120'],
+            'mobile_image' => ['nullable', 'image', 'max:5120'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -352,12 +353,18 @@ class AdminController extends Controller
             $imagePath = $request->file('image')->store('banners', 'public');
         }
 
+        $mobileImagePath = $banner?->mobile_image_path;
+        if ($request->hasFile('mobile_image')) {
+            $mobileImagePath = $request->file('mobile_image')->store('banners', 'public');
+        }
+
         HeroBanner::updateOrCreate(
             ['slot' => $slot],
             [
                 'title' => $validated['title'] ?? null,
                 'link_url' => null,
                 'image_path' => $imagePath,
+                'mobile_image_path' => $mobileImagePath,
                 'is_active' => $request->boolean('is_active'),
             ]
         );

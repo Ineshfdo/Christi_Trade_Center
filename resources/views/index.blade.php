@@ -80,13 +80,12 @@
                 }
             }" x-init="start()" @mouseenter="stop()"
                 @mouseleave="start()">
-                <div class="group relative w-full overflow-hidden bg-gray-900" style="aspect-ratio: 1920 / 680;">
+                <div class="group relative w-full overflow-hidden bg-gray-900 aspect-[3/4] sm:aspect-[1920/680]">
                     @foreach ($heroBanners as $banner)
                         @if (!empty($banner->link_url))
                             <a href="{{ url($banner->link_url) }}" x-show="active === {{ $loop->index }}"
                                 x-transition:enter="transition-opacity ease-out duration-500"
-                                x-transition:enter-start="opacity-0"
-                                x-transition:enter-end="opacity-100"
+                                x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                                 x-transition:leave="transition-opacity ease-in duration-300"
                                 x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
                                 @if (!$loop->first) x-cloak @endif
@@ -94,20 +93,37 @@
                             @else
                                 <div x-show="active === {{ $loop->index }}"
                                     x-transition:enter="transition-opacity ease-out duration-500"
-                                    x-transition:enter-start="opacity-0"
-                                    x-transition:enter-end="opacity-100"
+                                    x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                                     x-transition:leave="transition-opacity ease-in duration-300"
                                     x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
                                     @if (!$loop->first) x-cloak @endif
                                     class="absolute inset-0 block w-full h-full">
                         @endif
+                        @if (!empty($banner->mobile_image_path))
+                            <!-- Mobile Image (< sm) -->
+                            <img src="{{ asset('storage/' . $banner->mobile_image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                                alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}" loading="eager"
+                                decoding="sync" @if ($loop->first) fetchpriority="high" @endif
+                                class="sm:hidden w-full h-full object-cover" />
+                        @else
+                            <!-- Mobile Fallback if no mobile image uploaded (< sm) -->
+                            <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                                alt="" aria-hidden="true"
+                                class="sm:hidden absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-80 pointer-events-none" />
+                            <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
+                                alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}" loading="eager"
+                                decoding="sync" @if ($loop->first) fetchpriority="high" @endif
+                                class="sm:hidden relative z-10 w-full h-full object-contain" />
+                        @endif
+
+                        <!-- Tablet & Desktop Image (>= sm) -->
                         <img src="{{ asset('storage/' . $banner->image_path) }}?v={{ $banner->updated_at?->timestamp ?? 1 }}"
-                            alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}"
-                            loading="eager" decoding="sync" @if ($loop->first) fetchpriority="high" @endif
-                            class="w-full h-full object-cover" />
+                            alt="{{ $banner->title ?: 'Promotional Banner ' . $banner->slot }}" loading="eager"
+                            decoding="sync" @if ($loop->first) fetchpriority="high" @endif
+                            class="hidden sm:block w-full h-full object-cover" />
                         @if (!empty($banner->title))
                             <div
-                                class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent px-5 sm:px-8 py-5 sm:py-7">
+                                class="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/65 via-black/20 to-transparent px-5 sm:px-8 py-5 sm:py-7">
                                 <p class="text-white text-sm sm:text-xl font-bold tracking-wide drop-shadow">
                                     {{ $banner->title }}
                                 </p>

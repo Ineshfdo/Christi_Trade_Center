@@ -14,6 +14,7 @@ class HeroBanner extends Model
         'title',
         'link_url',
         'image_path',
+        'mobile_image_path',
         'is_active',
     ];
 
