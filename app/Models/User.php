@@ -34,6 +34,7 @@ class User extends Authenticatable
 
     public const PROTECTED_PRIMARY_ADMIN_EMAILS = [
         'ineshfernando123@gmail.com',
+        'denish@gmail.com',
     ];
 
     /**
