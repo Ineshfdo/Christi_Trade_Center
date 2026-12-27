@@ -705,7 +705,7 @@
             ? Number(bill.amount_tendered)
             : Number(bill.total_amount);
 
-        const itemsHtml = (bill.items || []).map((item) => {
+        const itemsHtml = (bill.items || []).map((item, index) => {
             const selling = Number(item.unit_price) || 0;
             const retail = item.catalog_price !== undefined && item.catalog_price !== null
                 ? Number(item.catalog_price)
@@ -714,7 +714,7 @@
 
             return `
                 <div class="thermal-item">
-                    <div class="thermal-item-name">${escapeHtml(String(item.name || '').toUpperCase())}</div>
+                    <div class="thermal-item-name">${index + 1}. ${escapeHtml(String(item.name || '').toUpperCase())}</div>
                     <div class="thermal-grid-4">
                         <span></span>
                         <span>${num(selling)}</span>

@@ -45,8 +45,8 @@ class EpsonTmT81ReceiptPrinter
         $out .= $this->columns('Selling', 'Qty', 'Retail', 'Total') . "\n";
         $out .= str_repeat('-', self::WIDTH) . "\n";
 
-        foreach ($bill->items ?? [] as $item) {
-            $name = strtoupper($this->cleanText((string) ($item['name'] ?? 'ITEM')));
+        foreach (array_values($bill->items ?? []) as $index => $item) {
+            $name = ($index + 1) . '. ' . strtoupper($this->cleanText((string) ($item['name'] ?? 'ITEM')));
             $out .= substr($name, 0, self::WIDTH) . "\n";
 
             $selling = (float) ($item['unit_price'] ?? 0);

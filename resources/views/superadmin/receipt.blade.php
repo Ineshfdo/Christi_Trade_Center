@@ -231,7 +231,7 @@
 
         <div class="divider"></div>
 
-        @foreach ($bill->items ?? [] as $item)
+        @foreach (array_values($bill->items ?? []) as $index => $item)
             @php
                 $selling = (float) ($item['unit_price'] ?? 0);
                 $retail = (float) ($item['catalog_price'] ?? $selling);
@@ -239,7 +239,7 @@
                 $lineTotal = (float) ($item['line_total'] ?? ($selling * $qty));
             @endphp
             <div class="item">
-                <div class="item-name">{{ strtoupper((string) ($item['name'] ?? '')) }}</div>
+                <div class="item-name">{{ $index + 1 }}. {{ strtoupper((string) ($item['name'] ?? '')) }}</div>
                 <div class="grid-4">
                     <span></span>
                     <span>{{ number_format($selling, 2, '.', '') }}</span>
