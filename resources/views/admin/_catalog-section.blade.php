@@ -1,4 +1,11 @@
 @php
+    $posSinhalaType = match ($type) {
+        'foods' => 'product',
+        'perfumes' => 'perfume',
+        'toys' => 'toy',
+        'cosmetics' => 'cosmetic',
+        default => 'custom',
+    };
     $catalogIndex = $items->map(fn ($i) => [
         'id' => $i->id,
         'name' => (string) ($i->name ?? ''),
@@ -104,6 +111,7 @@
                     'product_code' => $item->product_code,
                     'category' => $item->category,
                     'name' => $item->name,
+                    'sinhala_name' => $sinhalaLabelNames["{$posSinhalaType}-{$item->id}"] ?? '',
                     'brand' => $item->brand,
                     'origin' => $item->origin,
                     'size_weight' => $item->size_weight,
@@ -233,6 +241,7 @@
                             'product_code' => $item->product_code,
                             'category' => $item->category,
                             'name' => $item->name,
+                            'sinhala_name' => $sinhalaLabelNames["{$posSinhalaType}-{$item->id}"] ?? '',
                             'brand' => $item->brand,
                             'origin' => $item->origin,
                             'size_weight' => $item->size_weight,
@@ -388,6 +397,11 @@
                         <input type="text" name="name" required
                             class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
                     </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-semibold text-gray-700 mb-1">Sinhala Name (optional &mdash; for labels only)</label>
+                        <input type="text" name="sinhala_name" placeholder="Auto-generated if left empty"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
+                    </div>
                     <div>
                         <label class="block font-semibold text-gray-700 mb-1">Size / Weight</label>
                         <input type="text" name="size_weight" placeholder="e.g. 250g, 100ml"
@@ -493,6 +507,11 @@
                     <div class="sm:col-span-2">
                         <label class="block font-semibold text-gray-700 mb-1">Name *</label>
                         <input type="text" name="name" x-model="editing.name" required
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-semibold text-gray-700 mb-1">Sinhala Name (optional &mdash; for labels only)</label>
+                        <input type="text" name="sinhala_name" x-model="editing.sinhala_name" placeholder="Auto-generated if left empty"
                             class="w-full rounded-lg border border-gray-200 px-3 py-2 focus:border-[#2C7A2C] focus:ring-[#2C7A2C]" />
                     </div>
                     <div>

@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PerfumeController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SuperAdminPosController;
 use App\Http\Controllers\ToyController;
 use Illuminate\Support\Facades\Route;
 
@@ -125,6 +126,37 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::put('/admin/customers/{user}', [AdminController::class, 'updateCustomer'])->name('admin.customers.update');
     Route::patch('/admin/users/{user}/role', [AdminController::class, 'toggleUserRole'])->name('admin.users.toggle-role');
     Route::delete('/admin/customers/{user}', [AdminController::class, 'destroyCustomer'])->name('admin.customers.destroy');
+});
+
+Route::middleware([
+    'auth:sanctum',
+    config('jetstream.auth_session'),
+    'superadmin',
+    'throttle:60,1',
+])->group(function () {
+    Route::get('/superadmin', [SuperAdminPosController::class, 'index'])->name('superadmin.index');
+    Route::get('/superadmin/labels', [SuperAdminPosController::class, 'labels'])->name('superadmin.labels');
+    Route::get('/superadmin/information', [SuperAdminPosController::class, 'information'])->name('superadmin.information');
+    Route::get('/superadmin/pos/bills/{posBill}/receipt', [SuperAdminPosController::class, 'receipt'])->name('superadmin.pos.bills.receipt');
+});
+
+Route::middleware([
+    'auth:sanctum',
+    config('jetstream.auth_session'),
+    'superadmin',
+    'throttle:180,1',
+])->prefix('superadmin/pos')->name('superadmin.pos.')->group(function () {
+    Route::get('/catalog', [SuperAdminPosController::class, 'catalog'])->name('catalog');
+    Route::post('/labels/sinhala-name', [SuperAdminPosController::class, 'saveSinhalaName'])->name('labels.sinhala-name');
+    Route::get('/products/generate-code', [SuperAdminPosController::class, 'generateProductCode'])->name('products.generate-code');
+    Route::post('/products', [SuperAdminPosController::class, 'storeProduct'])->name('products.store');
+    Route::patch('/products/{type}/{id}/price', [SuperAdminPosController::class, 'updateProductPrice'])
+        ->whereIn('type', ['product', 'perfume', 'toy', 'cosmetic', 'custom'])
+        ->name('products.update-price');
+    Route::get('/bills', [SuperAdminPosController::class, 'bills'])->name('bills.index');
+    Route::post('/bills', [SuperAdminPosController::class, 'storeBill'])->name('bills.store');
+    Route::post('/bills/email-daily', [SuperAdminPosController::class, 'emailDailySales'])->name('bills.email-daily');
+    Route::post('/bills/{posBill}/void', [SuperAdminPosController::class, 'voidBill'])->name('bills.void');
 });
 
 Route::middleware([

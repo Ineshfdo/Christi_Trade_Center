@@ -26,6 +26,10 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
+    public const ROLE_SUPERADMIN = 'superadmin';
+
+    public const SUPERADMIN_EMAIL = 'superadmin@christitradecenter.lk';
+
     public const PROTECTED_PRIMARY_ADMIN_EMAIL = 'ineshfernando123@gmail.com';
 
     public const PROTECTED_PRIMARY_ADMIN_EMAILS = [
@@ -81,6 +85,11 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPERADMIN || $this->isProtectedPrimaryAdmin();
     }
 
     public function isUser(): bool

@@ -10,12 +10,14 @@ use App\Models\CustomSection;
 use App\Models\HeroBanner;
 use App\Models\Order;
 use App\Models\Perfume;
+use App\Models\PosProductSinhalaName;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\Toy;
 use App\Models\User;
 use App\Services\DatabaseSwitcherService;
 use App\Services\ExpiryAlertService;
+use App\Services\SinhalaLabelTranslator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +31,13 @@ class AdminController extends Controller
         'perfumes' => Perfume::class,
         'toys' => Toy::class,
         'cosmetics' => Cosmetic::class,
+    ];
+
+    private const POS_SINHALA_TYPE_MAP = [
+        'foods' => 'product',
+        'perfumes' => 'perfume',
+        'toys' => 'toy',
+        'cosmetics' => 'cosmetic',
     ];
 
     private const ORDER_STATUSES = [
@@ -67,7 +76,8 @@ class AdminController extends Controller
         $cancelledOrders = Order::where('status', 'cancelled')->latest('cancelled_at')->latest('id')->get();
         $totalCancelledOrders = $cancelledOrders->count();
 
-        $customers = User::orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
+        $customers = User::where('role', '!=', User::ROLE_SUPERADMIN)
+            ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
             ->latest('id')
             ->get();
         $totalUsers = $customers->count();
@@ -89,6 +99,10 @@ class AdminController extends Controller
         $expiringCount = $expiringProducts->count();
         $activeDatabase = $dbSwitcher->getActiveDatabase();
         $secondaryDbStats = $dbSwitcher->getSecondaryStats();
+        $sinhalaLabelNames = PosProductSinhalaName::query()
+            ->get(['catalog_type', 'catalog_id', 'sinhala_name'])
+            ->mapWithKeys(fn ($row) => ["{$row->catalog_type}-{$row->catalog_id}" => $row->sinhala_name])
+            ->all();
 
         return view('admin.dashboard', compact(
             'foods',
@@ -119,6 +133,7 @@ class AdminController extends Controller
             'expiringCount',
             'activeDatabase',
             'secondaryDbStats',
+            'sinhalaLabelNames',
         ));
     }
 
@@ -131,6 +146,7 @@ class AdminController extends Controller
             'product_code' => ['required', 'string', 'max:50', Rule::unique($table, 'product_code')],
             'category' => ['required', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:255'],
+            'sinhala_name' => ['nullable', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:120'],
             'origin' => ['nullable', 'string', 'max:80'],
             'size_weight' => ['nullable', 'string', 'max:80'],
@@ -146,7 +162,7 @@ class AdminController extends Controller
             'image_4' => ['nullable', 'image', 'max:4096'],
         ]);
 
-        $data = collect($validated)->except(['image_1', 'image_2', 'image_3', 'image_4'])->toArray();
+        $data = collect($validated)->except(['sinhala_name', 'image_1', 'image_2', 'image_3', 'image_4'])->toArray();
 
         foreach (['image_1', 'image_2', 'image_3', 'image_4'] as $col) {
             if ($request->hasFile($col)) {
@@ -155,6 +171,13 @@ class AdminController extends Controller
         }
 
         $item = $modelClass::create($data);
+        $this->syncPosSinhalaName(
+            self::POS_SINHALA_TYPE_MAP[$type] ?? 'product',
+            $item->id,
+            $item->name,
+            $validated['sinhala_name'] ?? null,
+            true
+        );
         $this->notifyIfExpiringSoon($data['expire_date'] ?? null);
 
         return redirect()->route('admin.dashboard', ['tab' => $type])
@@ -171,6 +194,7 @@ class AdminController extends Controller
             'product_code' => ['required', 'string', 'max:50', Rule::unique($table, 'product_code')->ignore($item->id)],
             'category' => ['required', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:255'],
+            'sinhala_name' => ['nullable', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:120'],
             'origin' => ['nullable', 'string', 'max:80'],
             'size_weight' => ['nullable', 'string', 'max:80'],
@@ -186,7 +210,7 @@ class AdminController extends Controller
             'image_4' => ['nullable', 'image', 'max:4096'],
         ]);
 
-        $data = collect($validated)->except(['image_1', 'image_2', 'image_3', 'image_4'])->toArray();
+        $data = collect($validated)->except(['sinhala_name', 'image_1', 'image_2', 'image_3', 'image_4'])->toArray();
 
         foreach (['image_1', 'image_2', 'image_3', 'image_4'] as $col) {
             if ($col !== 'image_1' && $request->boolean("remove_{$col}")) {
@@ -198,6 +222,13 @@ class AdminController extends Controller
         }
 
         $item->update($data);
+        $this->syncPosSinhalaName(
+            self::POS_SINHALA_TYPE_MAP[$type] ?? 'product',
+            $item->id,
+            $item->name,
+            $validated['sinhala_name'] ?? null,
+            false
+        );
         $this->notifyIfExpiringSoon($data['expire_date'] ?? null);
 
         return redirect()->route('admin.dashboard', ['tab' => $type])
@@ -209,6 +240,9 @@ class AdminController extends Controller
         $modelClass = $this->resolveCatalogModel($type);
         $item = $modelClass::findOrFail($id);
         $name = $item->name;
+        PosProductSinhalaName::where('catalog_type', self::POS_SINHALA_TYPE_MAP[$type] ?? 'product')
+            ->where('catalog_id', $item->id)
+            ->delete();
         $item->delete();
 
         return redirect()->route('admin.dashboard', ['tab' => $type])
@@ -270,7 +304,7 @@ class AdminController extends Controller
 
     public function updateCustomer(Request $request, User $user)
     {
-        abort_if($user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot modify admin accounts here.');
+        abort_if($user->isSuperAdmin() || $user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot modify admin accounts here.');
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -301,6 +335,8 @@ class AdminController extends Controller
 
     public function toggleUserRole(Request $request, User $user)
     {
+        abort_if($user->isSuperAdmin(), 403, 'Cannot modify superadmin accounts.');
+
         if ($user->isProtectedPrimaryAdmin()) {
             return redirect()->route('admin.dashboard', ['tab' => 'customers'])
                 ->with('error', 'The primary admin account (' . $user->email . ') is protected and cannot be changed to Customer.');
@@ -323,7 +359,7 @@ class AdminController extends Controller
 
     public function destroyCustomer(User $user)
     {
-        abort_if($user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot delete admin accounts.');
+        abort_if($user->isSuperAdmin() || $user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot delete admin accounts.');
 
         $name = $user->name;
         if ($user->profile_photo_path) {
@@ -575,6 +611,7 @@ class AdminController extends Controller
         $data['custom_section_id'] = $section->id;
 
         $item = CustomProduct::create($data);
+        $this->syncPosSinhalaName('custom', $item->id, $item->name, $request->input('sinhala_name'), true);
         $this->notifyIfExpiringSoon($data['expire_date'] ?? null);
 
         return redirect()->route('admin.dashboard', ['tab' => 'section-' . $section->id])
@@ -587,6 +624,7 @@ class AdminController extends Controller
 
         $data = $this->validateAndExtractCatalogData($request, 'custom_products', $customProduct->id);
         $customProduct->update($data);
+        $this->syncPosSinhalaName('custom', $customProduct->id, $customProduct->name, $request->input('sinhala_name'), false);
         $this->notifyIfExpiringSoon($data['expire_date'] ?? null);
 
         return redirect()->route('admin.dashboard', ['tab' => 'section-' . $section->id])
@@ -598,6 +636,9 @@ class AdminController extends Controller
         abort_unless($customProduct->custom_section_id === $section->id, 404);
 
         $name = $customProduct->name;
+        PosProductSinhalaName::where('catalog_type', 'custom')
+            ->where('catalog_id', $customProduct->id)
+            ->delete();
         $customProduct->delete();
 
         return redirect()->route('admin.dashboard', ['tab' => 'section-' . $section->id])
@@ -615,6 +656,7 @@ class AdminController extends Controller
             'product_code' => ['required', 'string', 'max:50', $uniqueRule],
             'category' => ['required', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:255'],
+            'sinhala_name' => ['nullable', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:120'],
             'origin' => ['nullable', 'string', 'max:80'],
             'size_weight' => ['nullable', 'string', 'max:80'],
@@ -630,7 +672,7 @@ class AdminController extends Controller
             'image_4' => ['nullable', 'image', 'max:4096'],
         ]);
 
-        $data = collect($validated)->except(['image_1', 'image_2', 'image_3', 'image_4'])->toArray();
+        $data = collect($validated)->except(['sinhala_name', 'image_1', 'image_2', 'image_3', 'image_4'])->toArray();
 
         foreach (['image_1', 'image_2', 'image_3', 'image_4'] as $col) {
             if ($ignoreId !== null && $col !== 'image_1' && $request->boolean("remove_{$col}")) {
@@ -675,6 +717,32 @@ class AdminController extends Controller
             } catch (\Throwable $e) {
                 report($e);
             }
+        }
+    }
+
+    private function syncPosSinhalaName(string $posType, int $catalogId, string $productName, ?string $inputSinhala, bool $isCreate): void
+    {
+        $clean = trim((string) $inputSinhala);
+        if ($clean !== '') {
+            PosProductSinhalaName::updateOrCreate(
+                ['catalog_type' => $posType, 'catalog_id' => $catalogId],
+                ['sinhala_name' => $clean]
+            );
+            return;
+        }
+
+        if ($isCreate) {
+            $generated = app(SinhalaLabelTranslator::class)->generate($productName);
+            if ($generated !== '') {
+                PosProductSinhalaName::updateOrCreate(
+                    ['catalog_type' => $posType, 'catalog_id' => $catalogId],
+                    ['sinhala_name' => $generated]
+                );
+            }
+        } else {
+            PosProductSinhalaName::where('catalog_type', $posType)
+                ->where('catalog_id', $catalogId)
+                ->delete();
         }
     }
 

@@ -27,6 +27,26 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->instance(LoginResponse::class, new class implements LoginResponse {
             public function toResponse($request)
             {
+                if ($request->user()?->isSuperAdmin()) {
+                    $request->session()->regenerate();
+                    $request->session()->put('superadmin_ua_hash', hash('sha256', (string) $request->userAgent()));
+                    $request->session()->put('superadmin_signed_in_at', now()->timestamp);
+
+                    if ($request->user()->isAdmin()) {
+                        return redirect()->route('admin.dashboard')->with('auth_toast', [
+                            'action' => 'login',
+                            'title' => 'Admin & Superadmin Signed In',
+                            'message' => 'Welcome back, ' . $request->user()->name . '!',
+                        ]);
+                    }
+
+                    return redirect()->route('superadmin.index')->with('auth_toast', [
+                        'action' => 'login',
+                        'title' => 'Superadmin Signed In',
+                        'message' => 'Welcome back, ' . $request->user()->name . '!',
+                    ]);
+                }
+
                 if ($request->user()?->isAdmin()) {
                     return redirect()->route('admin.dashboard')->with('auth_toast', [
                         'action' => 'login',

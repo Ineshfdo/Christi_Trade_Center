@@ -61,10 +61,10 @@ class GoogleAuthController extends Controller
             ->first();
 
         if ($user) {
-            if ($user->isAdmin()) {
+            if ($user->isAdmin() || $user->isSuperAdmin()) {
                 return redirect()->route('login')->with(
                     'error',
-                    'Admin accounts must sign in with email and password.'
+                    'Admin and superadmin accounts must sign in with email and password.'
                 );
             }
 

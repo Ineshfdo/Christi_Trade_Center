@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('products:notify-expiring')->dailyAt('08:00');
+Schedule::command('pos:email-daily-sales')->timezone('Asia/Colombo')->dailyAt('22:00');
+Schedule::command('pos:email-daily-sales')->timezone('Asia/Colombo')->dailyAt('23:55');
