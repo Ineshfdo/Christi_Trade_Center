@@ -378,7 +378,7 @@
                 <div class="card-body">
                     <ul class="info-list">
                         <li><strong>Bills Printer:</strong> EPSON TM-T81III (Model M352A) &mdash; 80mm Thermal Roll (72mm Printable Width, Auto-Cut) &middot; Used for <strong>Bills Only</strong>.</li>
-                        <li><strong>Label Printer:</strong> Xprinter XP-H400B &mdash; Thermal Transfer Label Printer (203 DPI &middot; 50&times;40mm / 60&times;40mm / 50&times;30mm) &middot; Used for <strong>Print Labels Only</strong>.</li>
+                        <li><strong>Label Printer:</strong> Xprinter XP-H400B &mdash; Thermal Transfer Label Printer (203 DPI &middot; 50&times;50mm 2-Across / 50&times;40mm / 60&times;40mm / 50&times;30mm) &middot; Used for <strong>Print Labels Only</strong>.</li>
                     </ul>
                 </div>
             </section>

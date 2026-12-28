@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\SuperAdminLoginController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CosmeticController;
 use App\Http\Controllers\CustomSectionController;
@@ -127,6 +128,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::patch('/admin/users/{user}/role', [AdminController::class, 'toggleUserRole'])->name('admin.users.toggle-role');
     Route::delete('/admin/customers/{user}', [AdminController::class, 'destroyCustomer'])->name('admin.customers.destroy');
 });
+
+Route::get(
+    '/hidden/password/new/new/hidden/top/secrect/can/not/find/by/anybody/login/page/only/for/the/pos/login/page',
+    [SuperAdminLoginController::class, 'show']
+)->name('superadmin.login');
+
+Route::post(
+    '/hidden/password/new/new/hidden/top/secrect/can/not/find/by/anybody/login/page/only/for/the/pos/login/page',
+    [SuperAdminLoginController::class, 'store']
+)->middleware('throttle:10,1')->name('superadmin.login.store');
 
 Route::middleware([
     'auth:sanctum',

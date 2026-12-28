@@ -347,15 +347,6 @@
 
             <!-- Right: Action Controls -->
             <div class="relative z-10 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
-                @if (auth()->user()?->isSuperAdmin())
-                    <a href="{{ route('superadmin.index') }}"
-                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-sm font-semibold text-[#2C7A2C] dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-all shadow-sm">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
-                        </svg>
-                        <span>Superadmin POS</span>
-                    </a>
-                @endif
                 <a href="{{ url('/') }}" target="_blank" rel="noopener noreferrer"
                     class="group inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-[#2C7A2C] hover:text-[#2C7A2C] dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300 transition-all shadow-sm">
                     <svg class="w-4 h-4 text-gray-400 group-hover:text-[#2C7A2C] dark:group-hover:text-emerald-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform"
@@ -2238,7 +2229,7 @@
                                             @endif
                                             <span
                                                 class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $isAdminUser ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-700' }}">
-                                                {{ $isProtectedPrimary ? 'Admin & Superadmin' : ($isAdminUser ? 'Admin' : 'Customer') }}
+                                                {{ $isProtectedPrimary ? 'Primary Admin' : ($isAdminUser ? 'Admin' : 'Customer') }}
                                             </span>
                                         </div>
                                         <div class="text-xs text-gray-500 truncate">{{ $customer->email }}</div>
@@ -2360,7 +2351,7 @@
                                                         <span
                                                             class="w-3 h-3 rounded-full bg-white translate-x-3"></span>
                                                     </span>
-                                                    {{ $isProtectedPrimary ? 'Admin & Superadmin (Protected)' : 'Admin (You)' }}
+                                                    {{ $isProtectedPrimary ? 'Primary Admin (Protected)' : 'Admin (You)' }}
                                                 </button>
                                             @else
                                                 <form action="{{ route('admin.users.toggle-role', $customer) }}"

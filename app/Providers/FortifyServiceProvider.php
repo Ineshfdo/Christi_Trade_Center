@@ -6,8 +6,11 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -28,22 +31,14 @@ class FortifyServiceProvider extends ServiceProvider
             public function toResponse($request)
             {
                 if ($request->user()?->isSuperAdmin()) {
-                    $request->session()->regenerate();
-                    $request->session()->put('superadmin_ua_hash', hash('sha256', (string) $request->userAgent()));
-                    $request->session()->put('superadmin_signed_in_at', now()->timestamp);
-
-                    if ($request->user()->isAdmin()) {
-                        return redirect()->route('admin.dashboard')->with('auth_toast', [
-                            'action' => 'login',
-                            'title' => 'Admin & Superadmin Signed In',
-                            'message' => 'Welcome back, ' . $request->user()->name . '!',
-                        ]);
+                    Auth::guard('web')->logout();
+                    if ($request->hasSession()) {
+                        $request->session()->invalidate();
+                        $request->session()->regenerateToken();
                     }
 
-                    return redirect()->route('superadmin.index')->with('auth_toast', [
-                        'action' => 'login',
-                        'title' => 'Superadmin Signed In',
-                        'message' => 'Welcome back, ' . $request->user()->name . '!',
+                    return redirect()->route('login')->withErrors([
+                        'email' => trans('auth.failed'),
                     ]);
                 }
 
@@ -91,6 +86,22 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Fortify::authenticateUsing(function (Request $request) {
+            $email = Str::lower(trim((string) $request->input(Fortify::username())));
+
+            if ($email === Str::lower(User::SUPERADMIN_EMAIL)) {
+                return null;
+            }
+
+            $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+            if ($user && ! $user->isSuperAdmin() && Hash::check((string) $request->input('password'), (string) $user->password)) {
+                return $user;
+            }
+
+            return null;
+        });
+
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);

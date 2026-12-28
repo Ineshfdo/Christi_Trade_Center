@@ -90,7 +90,8 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === self::ROLE_SUPERADMIN || $this->isProtectedPrimaryAdmin();
+        return $this->role === self::ROLE_SUPERADMIN
+            && strtolower(trim((string) $this->email)) === strtolower(self::SUPERADMIN_EMAIL);
     }
 
     public function isUser(): bool

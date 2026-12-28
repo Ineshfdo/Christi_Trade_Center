@@ -325,12 +325,6 @@
                                         Admin Panel
                                     </a>
                                 @endif
-                                @if (auth()->user()->isSuperAdmin())
-                                    <a href="{{ route('superadmin.index') }}"
-                                        class="block px-4 py-2 font-semibold text-amber-700 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20">
-                                        Superadmin POS
-                                    </a>
-                                @endif
                                 <a href="{{ route('orders.index') }}"
                                     class="block px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5 font-medium">
                                     My Orders

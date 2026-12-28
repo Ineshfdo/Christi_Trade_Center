@@ -616,11 +616,19 @@
             }
         }
 
+        .qty-hint {
+            margin-top: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
         /* Print Styles for Xprinter XP-H400B (203 DPI Thermal Transfer Labels) */
         @media print {
             html, body {
                 margin: 0 !important;
                 padding: 0 !important;
+                width: var(--print-page-w, 102mm) !important;
                 background: #ffffff !important;
                 color: #000000 !important;
             }
@@ -631,64 +639,165 @@
                 display: block !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                width: var(--print-page-w, 102mm) !important;
             }
-            .print-sheet .label-sticker {
-                width: var(--print-label-w, 50mm);
-                height: var(--print-label-h, 40mm);
-                max-width: none;
-                border: none;
-                border-radius: 0;
-                box-shadow: none;
-                padding: 1.8mm 2.5mm;
+            .print-sheet .print-row {
+                display: grid;
+                grid-template-columns: repeat(var(--print-cols, 2), minmax(0, 1fr));
+                column-gap: var(--print-col-gap, 2mm);
+                width: var(--print-page-w, 102mm);
+                height: var(--print-row-h, 49.2mm);
                 margin: 0;
-                gap: 1px;
+                padding: 0;
                 overflow: hidden;
-                color: #000000;
                 break-inside: avoid;
                 page-break-inside: avoid;
                 break-after: page;
                 page-break-after: always;
             }
-            .print-sheet .label-sticker:last-child {
+            .print-sheet .print-row:last-child {
                 break-after: auto;
                 page-break-after: auto;
             }
-            .print-sheet .sticker-name {
-                font-size: 8.5pt;
-                line-height: 1.15;
+            .print-sheet .label-sticker {
+                display: block;
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 2mm 2.8mm 1.5mm;
+                margin: 0;
+                overflow: hidden;
+                color: #000000;
+                background: #ffffff;
             }
-            .print-sheet .sticker-sinhala {
+            .print-sheet .sticker-name {
                 font-size: 8pt;
-                line-height: 1.15;
-                min-height: 0;
+                font-weight: 700;
+                line-height: 1.18;
                 margin-bottom: 1px;
             }
+            .print-sheet .sticker-sinhala {
+                font-size: 7.5pt;
+                font-weight: 600;
+                line-height: 1.34;
+                min-height: 0;
+                margin-bottom: 2px;
+            }
+            .print-sheet .sticker-sinhala:empty {
+                display: none;
+            }
             .print-sheet .sticker-specs {
-                font-size: 6.8pt;
-                line-height: 1.18;
+                width: 100%;
+                font-size: 6.4pt;
+                line-height: 1.24;
+            }
+            .print-sheet .sticker-specs td {
+                padding: 0.4px 0;
             }
             .print-sheet .sticker-mrp-pill {
                 margin: 2px 0;
                 padding: 1px 6px;
-                border-color: #000000;
-                font-size: 8pt;
+                border: 1.2px solid #000000;
+                font-size: 7.5pt;
+                line-height: 1.25;
+            }
+            .print-sheet .sticker-store {
+                margin-bottom: 2px;
+                line-height: 1.18;
             }
             .print-sheet .sticker-store-name {
-                font-size: 7pt;
+                font-size: 6.8pt;
+                line-height: 1.2;
             }
             .print-sheet .sticker-store-addr {
-                font-size: 5.8pt;
+                font-size: 5.6pt;
+                line-height: 1.2;
             }
             .print-sheet .sticker-store-meta {
-                font-size: 5.5pt;
+                font-size: 5.2pt;
+                line-height: 1.2;
+                white-space: nowrap;
+            }
+            .print-sheet .sticker-barcode-wrap {
+                margin-top: 1px;
             }
             .print-sheet .sticker-barcode-svg {
-                height: 22px;
+                width: 100%;
+                height: 20px;
                 shape-rendering: crispEdges;
+            }
+            .print-sheet.is-medium .label-sticker {
+                padding: 1.2mm 2.4mm 1mm;
+            }
+            .print-sheet.is-medium .sticker-name {
+                font-size: 7.4pt;
+                line-height: 1.14;
+            }
+            .print-sheet.is-medium .sticker-sinhala {
+                font-size: 6.8pt;
+                line-height: 1.28;
+                margin-bottom: 1px;
+            }
+            .print-sheet.is-medium .sticker-specs {
+                font-size: 5.8pt;
+                line-height: 1.16;
+            }
+            .print-sheet.is-medium .sticker-mrp-pill {
+                margin: 1.5px 0;
+                padding: 0.5px 5px;
+                font-size: 7pt;
+            }
+            .print-sheet.is-medium .sticker-store-name {
+                font-size: 6.2pt;
+            }
+            .print-sheet.is-medium .sticker-store-addr {
+                font-size: 5.2pt;
+            }
+            .print-sheet.is-medium .sticker-store-meta {
+                font-size: 4.9pt;
+            }
+            .print-sheet.is-medium .sticker-barcode-svg {
+                height: 15px;
+            }
+            .print-sheet.is-compact .label-sticker {
+                padding: 1mm 2mm 0.8mm;
+            }
+            .print-sheet.is-compact .sticker-name {
+                font-size: 6.5pt;
+                line-height: 1.1;
+            }
+            .print-sheet.is-compact .sticker-sinhala {
+                font-size: 6pt;
+                line-height: 1.2;
+                margin-bottom: 0.5px;
+            }
+            .print-sheet.is-compact .sticker-specs {
+                font-size: 5pt;
+                line-height: 1.1;
+            }
+            .print-sheet.is-compact .sticker-mrp-pill {
+                margin: 1px 0;
+                padding: 0 4px;
+                font-size: 6pt;
+            }
+            .print-sheet.is-compact .sticker-store-name {
+                font-size: 5.5pt;
+            }
+            .print-sheet.is-compact .sticker-store-addr {
+                font-size: 4.5pt;
+            }
+            .print-sheet.is-compact .sticker-store-meta {
+                font-size: 4.3pt;
+            }
+            .print-sheet.is-compact .sticker-barcode-svg {
+                height: 11px;
             }
         }
     </style>
-    <script src="{{ asset('js/superadmin-labels.js') }}" defer></script>
+    <script src="{{ asset('js/superadmin-labels.js') }}?v={{ file_exists(public_path('js/superadmin-labels.js')) ? filemtime(public_path('js/superadmin-labels.js')) : '1' }}" defer></script>
     <script src="{{ asset('js/sinhala-ime.js') }}" defer></script>
 </head>
 <body>
@@ -825,7 +934,10 @@
 
                             <div class="form-row">
                                 <label class="form-label" for="label-tag-qty">Tag Qty :</label>
-                                <input id="label-tag-qty" type="number" step="1" min="1" max="500" value="1" class="input">
+                                <div>
+                                    <input id="label-tag-qty" type="number" step="1" min="1" max="500" value="1" class="input">
+                                    <div id="tag-qty-hint" class="qty-hint">Qty 1 = 2 labels (1 row)</div>
+                                </div>
                             </div>
                         </div>
 
@@ -876,9 +988,10 @@
                                 <label>
                                     Size:
                                     <select id="label-size-select" class="printer-select" aria-label="Label sticker size">
-                                        <option value="50x40">50mm &times; 40mm</option>
-                                        <option value="60x40">60mm &times; 40mm</option>
-                                        <option value="50x30">50mm &times; 30mm</option>
+                                        <option value="50x50">50mm &times; 50mm (2 Labels / Row)</option>
+                                        <option value="50x40">50mm &times; 40mm (1 Label / Row)</option>
+                                        <option value="60x40">60mm &times; 40mm (1 Label / Row)</option>
+                                        <option value="50x30">50mm &times; 30mm (1 Label / Row)</option>
                                     </select>
                                 </label>
                             </div>

@@ -37,6 +37,12 @@ class EnsureUserIsSuperAdmin
             abort(403, 'Remember-me sessions are not permitted for superadmin access.');
         }
 
+        // Require authentication specifically via the dedicated hidden POS login page
+        if ($request->session()->get('superadmin_pos_login') !== true) {
+            $this->terminateSession($request);
+            abort(403, 'POS login required.');
+        }
+
         // Verify the request originates from the same User-Agent that signed in
         $expectedUaHash = (string) $request->session()->get('superadmin_ua_hash', '');
         $currentUaHash = hash('sha256', (string) $request->userAgent());

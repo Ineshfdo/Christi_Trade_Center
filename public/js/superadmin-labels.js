@@ -22,23 +22,60 @@
     const elIngred = document.getElementById('label-ingred');
     const elPrice = document.getElementById('label-price');
     const elTagQty = document.getElementById('label-tag-qty');
+    const elTagQtyHint = document.getElementById('tag-qty-hint');
     const elLabelSize = document.getElementById('label-size-select');
 
-    const LABEL_SIZE_STORAGE_KEY = 'ctc_xprinter_label_size_v1';
+    const LABEL_SIZE_STORAGE_KEY = 'ctc_xprinter_label_size_v2';
+    const DEFAULT_LABEL_SIZE = '50x50';
     const LABEL_SIZES = {
-        '50x40': { widthMm: 50, heightMm: 40 },
-        '60x40': { widthMm: 60, heightMm: 40 },
-        '50x30': { widthMm: 50, heightMm: 30 },
+        '50x50': { widthMm: 50, heightMm: 50, columns: 2, gapMm: 2, pageWidthMm: 102, pageHeightMm: 50 },
+        '50x40': { widthMm: 50, heightMm: 40, columns: 1, gapMm: 0, pageWidthMm: 50, pageHeightMm: 40 },
+        '60x40': { widthMm: 60, heightMm: 40, columns: 1, gapMm: 0, pageWidthMm: 60, pageHeightMm: 40 },
+        '50x30': { widthMm: 50, heightMm: 30, columns: 1, gapMm: 0, pageWidthMm: 50, pageHeightMm: 30 },
     };
 
     const pageStyleEl = document.createElement('style');
     document.head.appendChild(pageStyleEl);
 
+    let currentSizeKey = DEFAULT_LABEL_SIZE;
+
+    function getCurrentSizeSpec() {
+        return LABEL_SIZES[currentSizeKey] || LABEL_SIZES[DEFAULT_LABEL_SIZE];
+    }
+
+    function updateQtyHint() {
+        if (!elTagQtyHint) {
+            return;
+        }
+        const spec = getCurrentSizeSpec();
+        const qty = Math.min(500, Math.max(1, Number.parseInt(elTagQty?.value || '1', 10) || 1));
+        const totalLabels = qty * spec.columns;
+        if (spec.columns > 1) {
+            const rowWord = qty === 1 ? 'row' : 'rows';
+            elTagQtyHint.textContent = `Qty ${qty} = ${totalLabels} labels (${qty} ${rowWord} × ${spec.columns})`;
+        } else {
+            const labelWord = totalLabels === 1 ? 'label' : 'labels';
+            elTagQtyHint.textContent = `Qty ${qty} = ${totalLabels} ${labelWord}`;
+        }
+    }
+
     function applyLabelSize(sizeKey) {
-        const spec = LABEL_SIZES[sizeKey] || LABEL_SIZES['50x40'];
-        document.documentElement.style.setProperty('--print-label-w', `${spec.widthMm}mm`);
-        document.documentElement.style.setProperty('--print-label-h', `${spec.heightMm}mm`);
-        pageStyleEl.textContent = `@page { size: ${spec.widthMm}mm ${spec.heightMm}mm; margin: 0mm; }`;
+        currentSizeKey = LABEL_SIZES[sizeKey] ? sizeKey : DEFAULT_LABEL_SIZE;
+        const spec = getCurrentSizeSpec();
+        const rowHeightMm = Math.max(20, spec.pageHeightMm - 0.8);
+
+        document.documentElement.style.setProperty('--print-page-w', `${spec.pageWidthMm}mm`);
+        document.documentElement.style.setProperty('--print-row-h', `${rowHeightMm}mm`);
+        document.documentElement.style.setProperty('--print-cols', String(spec.columns));
+        document.documentElement.style.setProperty('--print-col-gap', `${spec.gapMm}mm`);
+
+        if (elPrintSheet) {
+            elPrintSheet.classList.toggle('is-compact', spec.heightMm <= 32);
+            elPrintSheet.classList.toggle('is-medium', spec.heightMm > 32 && spec.heightMm <= 42);
+        }
+
+        pageStyleEl.textContent = `@page { size: ${spec.pageWidthMm}mm ${spec.pageHeightMm}mm; margin: 0mm; }`;
+        updateQtyHint();
     }
 
     const elPrintBtn = document.getElementById('btn-print-labels');
@@ -346,6 +383,7 @@
             elTagQty.value = String(qty);
         }
         updatePreview();
+        updateQtyHint();
 
         if (!elPrintSheet || !elPreviewSticker) {
             window.print();
@@ -356,10 +394,21 @@
             elPrintSheet.removeChild(elPrintSheet.firstChild);
         }
 
-        for (let i = 0; i < qty; i++) {
-            const clone = elPreviewSticker.cloneNode(true);
-            clone.removeAttribute('id');
-            elPrintSheet.appendChild(clone);
+        const spec = getCurrentSizeSpec();
+        applyLabelSize(currentSizeKey);
+
+        for (let rowIdx = 0; rowIdx < qty; rowIdx++) {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'print-row';
+
+            for (let colIdx = 0; colIdx < spec.columns; colIdx++) {
+                const clone = elPreviewSticker.cloneNode(true);
+                clone.removeAttribute('id');
+                clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+                rowEl.appendChild(clone);
+            }
+
+            elPrintSheet.appendChild(rowEl);
         }
 
         window.print();
@@ -480,8 +529,14 @@
 
     [elRegNo, elName, elCode, elMfDate, elExpDate, elBatchNo, elVolume, elIngred, elPrice, elTagQty].forEach((input) => {
         if (input) {
-            input.addEventListener('input', updatePreview);
-            input.addEventListener('change', updatePreview);
+            input.addEventListener('input', () => {
+                updatePreview();
+                updateQtyHint();
+            });
+            input.addEventListener('change', () => {
+                updatePreview();
+                updateQtyHint();
+            });
         }
     });
 
@@ -500,7 +555,7 @@
     });
 
     if (elLabelSize) {
-        let savedSize = '50x40';
+        let savedSize = DEFAULT_LABEL_SIZE;
         try {
             const stored = localStorage.getItem(LABEL_SIZE_STORAGE_KEY);
             if (stored && LABEL_SIZES[stored]) {
@@ -522,7 +577,7 @@
             }
         });
     } else {
-        applyLabelSize('50x40');
+        applyLabelSize(DEFAULT_LABEL_SIZE);
     }
 
     updatePreview();
