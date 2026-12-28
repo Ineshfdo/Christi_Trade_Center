@@ -336,7 +336,7 @@
                             <span class="kbd-group"><kbd class="kbd-key">/</kbd></span>
                         </div>
                         <div class="shortcut-item">
-                            <span class="shortcut-desc">Navigate product search results</span>
+                            <span class="shortcut-desc">Navigate product search or current bill</span>
                             <span class="kbd-group"><kbd class="kbd-key">&uarr;</kbd><kbd class="kbd-key">&darr;</kbd></span>
                         </div>
                         <div class="shortcut-item">

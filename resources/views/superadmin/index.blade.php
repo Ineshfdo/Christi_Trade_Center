@@ -492,6 +492,97 @@
             transform: scale(0.97);
         }
 
+        @keyframes feedbackPop {
+            from {
+                opacity: 0;
+                transform: translateX(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .search-feedback {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 38px;
+            max-width: 380px;
+            padding: 0 12px 0 7px;
+            border-radius: 8px;
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0f172a;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+            white-space: nowrap;
+            overflow: hidden;
+            flex-shrink: 1;
+            animation: feedbackPop 0.16s ease-out;
+        }
+
+        .search-feedback-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .search-feedback.is-qty .search-feedback-icon {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .search-feedback.is-warn .search-feedback-icon {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .search-feedback-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #15803d;
+            flex-shrink: 0;
+        }
+
+        .search-feedback.is-qty .search-feedback-tag {
+            color: #1d4ed8;
+        }
+
+        .search-feedback.is-warn .search-feedback-tag {
+            color: #b45309;
+        }
+
+        .search-feedback-name {
+            color: #0f172a;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .search-feedback-qty {
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
         .kbd-hint {
             position: absolute;
             right: 10px;
@@ -559,77 +650,47 @@
         }
 
         .product-grid {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
         }
 
         .product-row {
             width: 100%;
-            background: var(--bg-card);
+            background: #ffffff;
             border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 8px 12px;
+            border-radius: 9px;
+            padding: 9px 14px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: space-between;
+            gap: 14px;
             cursor: pointer;
             text-align: left;
-            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
         }
 
         .product-row:hover:not(:disabled) {
-            border-color: var(--accent-green-border);
-            background: var(--bg-elevated);
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-
-        .product-row.is-active {
-            border-color: var(--accent-green);
-            background: var(--accent-green-dim);
-            box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.14);
+            border-color: var(--border-strong);
+            background: #f8fafc;
         }
 
         .product-row.in-cart {
-            border-color: #f59e0b;
-            background: #fffbeb;
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .product-row.is-active,
+        .product-row.in-cart.is-active {
+            border: 1.5px solid #64748b;
+            background: #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
         }
 
         .product-row:disabled {
             opacity: 0.48;
             cursor: not-allowed;
-        }
-
-        .row-thumb-wrap {
-            width: 44px;
-            height: 44px;
-            flex-shrink: 0;
-            border-radius: 8px;
-            background: #ffffff;
-            border: 1px solid #f1f5f9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .row-thumb {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            padding: 2px;
-        }
-
-        .row-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--bg-elevated);
-            color: var(--text-muted);
-            font-weight: 800;
-            font-size: 13px;
         }
 
         .row-main {
@@ -647,16 +708,6 @@
             min-width: 0;
         }
 
-        .row-code {
-            flex-shrink: 0;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 5px;
-            background: #0f172a;
-            color: #ffffff;
-        }
-
         .row-name {
             font-size: 13px;
             font-weight: 700;
@@ -667,74 +718,94 @@
         }
 
         .row-sub {
-            font-size: 11px;
-            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-muted);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .row-right {
-            display: flex;
+            display: grid;
+            grid-template-columns: 68px 104px 72px;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             flex-shrink: 0;
         }
 
         .row-price {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--accent-green);
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-primary);
             font-variant-numeric: tabular-nums;
-            min-width: 86px;
             text-align: right;
+            white-space: nowrap;
         }
 
         .row-cart-qty {
-            min-width: 24px;
-            height: 22px;
-            padding: 0 8px;
-            border-radius: 9999px;
-            background: var(--accent-amber);
+            width: 72px;
+            height: 26px;
+            border-radius: 7px;
+            background: #0f172a;
             color: #ffffff;
             font-size: 11px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            white-space: nowrap;
         }
 
         .row-add-tag {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 8px;
-            background: var(--accent-green-dim);
-            color: var(--accent-green);
-            border: 1px solid var(--accent-green-border);
+            width: 72px;
+            height: 26px;
+            font-size: 11.5px;
+            font-weight: 600;
+            border-radius: 7px;
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid var(--border-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        }
+
+        .product-row:hover:not(:disabled) .row-add-tag,
+        .product-row.is-active .row-add-tag {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #64748b;
         }
 
         .stock-pill {
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 5px;
+            width: 68px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10.5px;
+            font-weight: 600;
+            border-radius: 6px;
+            white-space: nowrap;
         }
 
         .stock-ok {
-            background: var(--accent-green-dim);
-            color: #047857;
-            border: 1px solid #a7f3d0;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
         }
 
         .stock-low {
-            background: var(--accent-amber-dim);
+            background: #fffbeb;
             color: #b45309;
             border: 1px solid #fde68a;
         }
 
         .stock-out {
-            background: var(--accent-red-dim);
+            background: #fef2f2;
             color: #b91c1c;
             border: 1px solid #fecaca;
         }
@@ -1095,13 +1166,14 @@
 
         /* Checkout Footer */
         .checkout-panel {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             border-top: 1px solid var(--border-subtle);
-            background: var(--bg-elevated);
-            padding: 16px 22px;
+            background: #ffffff;
+            padding: 14px 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 24px;
+            gap: 20px;
             flex-wrap: wrap;
             flex-shrink: 0;
         }
@@ -1109,30 +1181,46 @@
         .checkout-left {
             display: flex;
             align-items: center;
-            gap: 22px;
+            gap: 14px;
             flex-wrap: wrap;
         }
 
         .checkout-counts {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-            font-size: 15.5px;
-            color: var(--text-secondary);
+            align-items: center;
+            gap: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 14px;
             font-variant-numeric: tabular-nums;
-            min-width: 145px;
         }
 
         .checkout-stat-row {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1px;
+            line-height: 1.2;
+        }
+
+        .checkout-stat-row + .checkout-stat-row {
+            padding-left: 14px;
+            border-left: 1px solid var(--border-subtle);
+        }
+
+        .checkout-stat-row span {
+            font-size: 10.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
         }
 
         .checkout-stat-row strong {
+            font-size: 16px;
             color: var(--text-primary);
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .checkout-controls {
@@ -1143,15 +1231,17 @@
         }
 
         .checkout-controls .btn {
-            padding: 10px 18px;
-            font-size: 15px;
+            height: 40px;
+            padding: 0 16px;
+            font-size: 13.5px;
+            font-weight: 600;
             border-radius: 10px;
         }
 
         .checkout-right-group {
             display: flex;
             align-items: center;
-            gap: 26px;
+            gap: 20px;
             margin-left: auto;
             flex-wrap: wrap;
         }
@@ -1160,14 +1250,24 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 4px;
-            font-size: 15.5px;
-            color: var(--text-secondary);
+            gap: 2px;
+            padding-right: 20px;
+            border-right: 1px solid var(--border-subtle);
             font-variant-numeric: tabular-nums;
+            line-height: 1.25;
+        }
+
+        .checkout-mid-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
         }
 
         .checkout-mid strong {
-            color: var(--text-primary);
+            font-size: 16px;
+            color: #334155;
             font-weight: 700;
         }
 
@@ -1181,26 +1281,29 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
+            gap: 2px;
             line-height: 1.15;
         }
 
         .grand-total-label {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
         }
 
         .grand-total-val {
-            font-size: 34px;
-            font-weight: 900;
+            font-size: 31px;
+            font-weight: 800;
             color: var(--text-primary);
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
         }
 
         .btn-register-print {
-            width: 78px;
-            height: 78px;
+            width: 84px;
+            height: 84px;
             border-radius: 14px;
             background: #38bdf8;
             border: 1px solid #0ea5e9;
@@ -1240,21 +1343,23 @@
         .pay-methods {
             display: inline-flex;
             align-items: center;
-            background: #eef2f6;
+            background: #f1f5f9;
             border: 1px solid var(--border-subtle);
-            border-radius: 11px;
-            padding: 4px;
-            gap: 4px;
+            border-radius: 10px;
+            padding: 3px;
+            gap: 3px;
+            height: 40px;
         }
 
         .pay-btn {
-            padding: 9px 18px;
-            border-radius: 9px;
+            height: 100%;
+            padding: 0 16px;
+            border-radius: 8px;
             border: none;
             background: transparent;
             color: var(--text-secondary);
-            font-size: 15px;
-            font-weight: 700;
+            font-size: 13.5px;
+            font-weight: 600;
             cursor: pointer;
             text-align: center;
             transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
@@ -1883,6 +1988,7 @@
                                 <path d="m21 21-4.3-4.3"></path>
                             </svg>
                         </button>
+                        <div id="pos-search-feedback" class="search-feedback hidden" role="status" aria-live="polite"></div>
                     </div>
                 </div>
 
@@ -1926,11 +2032,11 @@
                         <div class="checkout-left">
                             <div class="checkout-counts">
                                 <div class="checkout-stat-row">
-                                    <span>Total Items :</span>
+                                    <span>Items</span>
                                     <strong id="summary-line-items">0</strong>
                                 </div>
                                 <div class="checkout-stat-row">
-                                    <span>Total Qty :</span>
+                                    <span>Total Qty</span>
                                     <strong id="summary-total-qty">0</strong>
                                 </div>
                             </div>
@@ -1949,18 +2055,19 @@
 
                         <div class="checkout-right-group">
                             <div class="checkout-mid">
-                                <div>Sub Total : <strong id="summary-subtotal">Rs. 0.00</strong></div>
+                                <span class="checkout-mid-label">Sub Total</span>
+                                <strong id="summary-subtotal">Rs. 0.00</strong>
                             </div>
 
                             <div class="amount-due-wrap">
                                 <div class="amount-due-text">
-                                    <span class="grand-total-label">Amount Due :</span>
+                                    <span class="grand-total-label">Amount Due</span>
                                     <span class="grand-total-val" id="summary-total">Rs. 0.00</span>
                                 </div>
 
                                 <button type="button" class="btn-register-print" id="btn-complete-bill" disabled
                                     title="Print Bill" aria-label="Print Bill">
-                                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none"
+                                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none"
                                         aria-hidden="true">
                                         <rect x="13" y="2.5" width="7.5" height="4" rx="1"
                                             fill="#e0f2fe" stroke="#0f172a" stroke-width="1.5" />
@@ -2238,7 +2345,7 @@
     <div class="modal-backdrop hidden" id="remove-item-modal" data-static-backdrop="true">
         <div class="modal-card" style="max-width:420px;">
             <div class="modal-header">
-                <span class="modal-title">Remove Product</span>
+                <span class="modal-title" id="remove-modal-title">Remove Product</span>
                 <button type="button" class="win-close-btn" data-close-modal="remove-item-modal" title="Close" aria-label="Close">
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
                         <path d="M2 2l8 8M10 2l-8 8"/>
@@ -2246,7 +2353,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <div style="font-size:13.5px;color:#0f172a;line-height:1.5;">
+                <div id="remove-modal-message" style="font-size:13.5px;color:#0f172a;line-height:1.5;">
                     Are you sure you want to remove <strong id="remove-item-name">this product</strong> from the current bill?
                 </div>
             </div>
@@ -2289,6 +2396,27 @@
                     <button type="submit" class="btn btn-solid-danger">Confirm Void</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Product List Modal (opened via Search Icon) -->
+    <div class="modal-backdrop hidden" id="catalog-modal" data-static-backdrop="true">
+        <div class="modal-card wide" style="max-height:88vh;">
+            <div class="modal-header">
+                <span class="modal-title">Product List <span id="catalog-modal-count" style="font-size:11.5px;font-weight:600;color:#64748b;"></span></span>
+                <button type="button" class="win-close-btn" data-close-modal="catalog-modal" title="Close" aria-label="Close">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
+                        <path d="M2 2l8 8M10 2l-8 8"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" style="padding:12px 16px;">
+                <input type="text" id="catalog-modal-search" class="field-input" placeholder="Filter product list..." autocomplete="off">
+                <div class="product-grid" id="catalog-modal-grid" style="max-height:58vh;overflow-y:auto;padding-right:2px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" data-close-modal="catalog-modal">Close</button>
+            </div>
         </div>
     </div>
 
