@@ -744,7 +744,7 @@
             <div class="thermal-center">
                 <div class="thermal-shop">${escapeHtml(CONFIG.shopName)}</div>
                 <div class="thermal-address">${escapeHtml(CONFIG.shopAddress || 'BANDKADA JUNCTION,KATUNERIYA')}</div>
-                <div class="thermal-tel">Tel : ${escapeHtml(CONFIG.shopPhone || '031-22 52 606 / 07777-48 663')}</div>
+                <div class="thermal-tel">Tel : ${escapeHtml(CONFIG.shopPhone || '074 258 3875 / 07777-48 663')}</div>
             </div>
             ${voidBanner}
             <div class="thermal-cashier-row">

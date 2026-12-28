@@ -70,7 +70,7 @@ class SuperAdminPosController extends Controller
             'customSections' => $sections,
             'shopName' => (string) config('delivery.shop_name', 'Christi Trade Center'),
             'shopAddress' => 'BANDKADA JUNCTION,KATUNERIYA',
-            'shopPhone' => '031-22 52 606 / 07777-48 663',
+            'shopPhone' => '074 258 3875 / 07777-48 663',
         ]);
     }
 
@@ -412,7 +412,7 @@ class SuperAdminPosController extends Controller
             'bill' => $posBill,
             'shopName' => (string) config('delivery.shop_name', 'Christi Trade Center'),
             'shopAddress' => 'BANDKADA JUNCTION,KATUNERIYA',
-            'shopPhone' => '031-22 52 606 / 07777-48 663',
+            'shopPhone' => '074 258 3875 / 07777-48 663',
         ]);
     }
 
