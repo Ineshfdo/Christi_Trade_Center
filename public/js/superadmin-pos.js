@@ -1136,6 +1136,11 @@
             els.priceEditForm?.requestSubmit();
             return;
         }
+        const otherOpen = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'))
+            .some((m) => m !== els.priceEditModal);
+        if (otherOpen) {
+            return;
+        }
         const focusedRowKey = document.activeElement?.closest('.bill-item')
             ?.querySelector('[data-edit-price-key]')?.dataset.editPriceKey;
         const targetLine = (focusedRowKey && state.cart.find((c) => c.key === focusedRowKey))
@@ -1518,11 +1523,11 @@
     });
 
     function openBillsHistory() {
-        document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach((m) => {
-            if (m !== els.historyModal && !m.hasAttribute('data-static-backdrop')) {
-                closeModal(m);
-            }
-        });
+        const otherOpen = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'))
+            .some((m) => m !== els.historyModal);
+        if (otherOpen) {
+            return;
+        }
         openModal(els.historyModal);
         loadBillsHistory();
     }
@@ -1577,16 +1582,9 @@
         });
     });
 
-    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-        backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop && !backdrop.hasAttribute('data-static-backdrop')) {
-                closeModal(backdrop);
-            }
-        });
-    });
-
     document.addEventListener('keydown', (e) => {
-        if (e.key === '/' && document.activeElement !== els.searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        const hasOpenModal = document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0;
+        if (e.key === '/' && !hasOpenModal && document.activeElement !== els.searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
             e.preventDefault();
             els.searchInput.focus();
             els.searchInput.select();
@@ -1598,8 +1596,7 @@
             openBillsHistory();
         } else if (e.key === 'Delete') {
             const activeTag = document.activeElement?.tagName;
-            const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
-            if (openModals.length === 0 && !['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) {
+            if (!hasOpenModal && !['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) {
                 const line = (state.selectedBillKey && state.cart.find((c) => c.key === state.selectedBillKey))
                     || document.activeElement?.closest('.bill-item') && state.cart.find((c) => c.key === document.activeElement.closest('.bill-item').querySelector('[data-select-line-key]')?.dataset.selectLineKey);
                 if (line) {
@@ -1608,14 +1605,7 @@
                 }
             }
         } else if (e.key === 'Escape') {
-            const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
-            if (openModals.length > 0) {
-                openModals.forEach((m) => {
-                    if (!m.hasAttribute('data-static-backdrop')) {
-                        closeModal(m);
-                    }
-                });
-            } else if (state.searchQuery.trim() !== '') {
+            if (!hasOpenModal && state.searchQuery.trim() !== '') {
                 resetSearchAfterSelect();
             }
         }

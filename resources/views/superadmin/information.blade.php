@@ -360,7 +360,7 @@
                             <span class="kbd-group"><kbd class="kbd-key">F9</kbd></span>
                         </div>
                         <div class="shortcut-item">
-                            <span class="shortcut-desc">Close search results or dialog</span>
+                            <span class="shortcut-desc">Clear product search results</span>
                             <span class="kbd-group"><kbd class="kbd-key">Esc</kbd></span>
                         </div>
                     </div>

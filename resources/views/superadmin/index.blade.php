@@ -1983,7 +1983,7 @@
     </div>
 
     <!-- Cash Payment & Balance Modal -->
-    <div class="modal-backdrop hidden" id="cash-modal">
+    <div class="modal-backdrop hidden" id="cash-modal" data-static-backdrop="true">
         <div class="modal-card cash-modal-card">
             <div class="cash-dialog-head">
                 <span class="cash-dialog-title">
@@ -1994,6 +1994,11 @@
                     </svg>
                     <span>Cash Payment</span>
                 </span>
+                <button type="button" class="win-close-btn" data-close-modal="cash-modal" title="Close" aria-label="Close">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
+                        <path d="M2 2l8 8M10 2l-8 8"/>
+                    </svg>
+                </button>
             </div>
             <div class="modal-body">
                 <div class="cash-dialog-grid">
@@ -2127,7 +2132,7 @@
     </div>
 
     <!-- Stock Price Update Modal -->
-    <div class="modal-backdrop hidden" id="price-edit-modal">
+    <div class="modal-backdrop hidden" id="price-edit-modal" data-static-backdrop="true">
         <div class="modal-card">
             <div class="modal-header">
                 <span class="modal-title">Update Stock Price</span>
@@ -2157,7 +2162,7 @@
     </div>
 
     <!-- Receipt Modal (Screen + Print) -->
-    <div class="modal-backdrop hidden" id="receipt-modal">
+    <div class="modal-backdrop hidden" id="receipt-modal" data-static-backdrop="true">
         <div class="modal-card">
             <div class="modal-header">
                 <span class="modal-title" id="receipt-modal-title">Bill Receipt <span style="font-size:11px;font-weight:600;color:#64748b;">&middot; EPSON TM-T81III (80mm)</span></span>
@@ -2180,7 +2185,7 @@
     </div>
 
     <!-- Bills & Sales Report Modal -->
-    <div class="modal-backdrop hidden" id="history-modal">
+    <div class="modal-backdrop hidden" id="history-modal" data-static-backdrop="true">
         <div class="modal-card wide">
             <div class="modal-header">
                 <span class="modal-title">POS Bills &amp; Daily Sales History (Locked)</span>
@@ -2230,7 +2235,7 @@
     </div>
 
     <!-- Remove Bill Item Confirmation Modal -->
-    <div class="modal-backdrop hidden" id="remove-item-modal">
+    <div class="modal-backdrop hidden" id="remove-item-modal" data-static-backdrop="true">
         <div class="modal-card" style="max-width:420px;">
             <div class="modal-header">
                 <span class="modal-title">Remove Product</span>
@@ -2253,7 +2258,7 @@
     </div>
 
     <!-- Void Bill Confirmation Modal -->
-    <div class="modal-backdrop hidden" id="void-modal">
+    <div class="modal-backdrop hidden" id="void-modal" data-static-backdrop="true">
         <div class="modal-card">
             <div class="modal-header">
                 <span class="modal-title">Void POS Bill</span>
