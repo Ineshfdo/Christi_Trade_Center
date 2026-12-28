@@ -1199,7 +1199,8 @@
         .checkout-stat-row {
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
+            text-align: center;
             gap: 1px;
             line-height: 1.2;
         }
