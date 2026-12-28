@@ -31,6 +31,8 @@
         paymentMethod: 'cash',
         amountTendered: '',
         editingPriceKey: null,
+        selectedBillKey: null,
+        lastAddedKey: null,
         removingItemKey: null,
         voidingBillId: null,
         isSubmitting: false,
@@ -398,6 +400,8 @@
             });
         }
 
+        state.selectedBillKey = item.key;
+        state.lastAddedKey = item.key;
         renderCatalog();
         renderBill();
         if (els.billItemsContainer) {
@@ -422,6 +426,8 @@
             quantity: qty,
             is_custom: true,
         });
+        state.selectedBillKey = uid;
+        state.lastAddedKey = uid;
         renderBill();
         showToast('Added custom item: ' + name, 'success');
     }
@@ -459,49 +465,9 @@
         };
     }
 
-    function renderBill() {
+    function updateBillSummary() {
         const totals = computeTotals();
         els.billItemCount.textContent = totals.totalUnits + (totals.totalUnits === 1 ? ' item' : ' items');
-
-        if (state.cart.length === 0) {
-            els.billItemsContainer.innerHTML = `
-                <div class="empty-bill">
-                    <strong>No items in current bill</strong>
-                    <span>Search or scan a product code above to start billing.</span>
-                </div>
-            `;
-        } else {
-            const fragment = document.createDocumentFragment();
-            state.cart.forEach((line) => {
-                const row = document.createElement('div');
-                row.className = 'bill-item';
-                const lineTotal = (Number(line.unit_price) * Number(line.quantity));
-                const priceChanged = !line.is_custom && Math.abs(line.unit_price - line.catalog_price) > 0.001;
-                const stockHint = line.is_custom ? 'Custom' : `${line.max_stock} left`;
-                const titleAttr = escapeHtml([line.name, line.size_weight, line.product_code, stockHint].filter(Boolean).join(' · '));
-
-                row.innerHTML = `
-                    <div class="bill-item-info" title="${titleAttr}">
-                        <span class="bill-item-name">${escapeHtml(line.name)}</span>
-                        <span class="bill-item-stock">(${escapeHtml(stockHint)})</span>
-                    </div>
-                    <div class="bill-item-controls">
-                        <div class="qty-stepper">
-                            <button type="button" class="qty-btn" data-dec-key="${escapeHtml(line.key)}">-</button>
-                            <input type="text" inputmode="numeric" class="qty-val" value="${line.quantity}" data-qty-key="${escapeHtml(line.key)}">
-                            <button type="button" class="qty-btn" data-inc-key="${escapeHtml(line.key)}">+</button>
-                        </div>
-                        <button type="button" class="unit-price-btn" data-edit-price-key="${escapeHtml(line.key)}" title="Click to adjust unit price">
-                            ${money(line.unit_price)} each${priceChanged ? ' *' : ''}
-                        </button>
-                        <span class="line-total">${money(lineTotal)}</span>
-                    </div>
-                `;
-                fragment.appendChild(row);
-            });
-            els.billItemsContainer.innerHTML = '';
-            els.billItemsContainer.appendChild(fragment);
-        }
 
         if (els.lineItemsEl) els.lineItemsEl.textContent = String(state.cart.length);
         if (els.totalQtyEl) els.totalQtyEl.textContent = String(totals.totalUnits);
@@ -531,6 +497,57 @@
         }
 
         saveDraftBill();
+    }
+
+    function renderBill() {
+        if (state.cart.length === 0) {
+            els.billItemsContainer.innerHTML = `
+                <div class="empty-bill">
+                    <strong>No items in current bill</strong>
+                    <span>Search or scan a product code above to start billing.</span>
+                </div>
+            `;
+        } else {
+            const fragment = document.createDocumentFragment();
+            state.cart.forEach((line) => {
+                const row = document.createElement('div');
+                const isSelected = state.selectedBillKey === line.key;
+                row.className = 'bill-item' + (isSelected ? ' is-selected' : '');
+                const lineTotal = (Number(line.unit_price) * Number(line.quantity));
+                const priceChanged = !line.is_custom && Math.abs(line.unit_price - line.catalog_price) > 0.001;
+                const stockHint = line.is_custom ? 'Custom' : `${line.max_stock} left`;
+                const titleAttr = escapeHtml([line.name, line.size_weight, line.product_code, stockHint].filter(Boolean).join(' · '));
+
+                row.innerHTML = `
+                    <div class="bill-item-info" tabindex="-1" data-select-line-key="${escapeHtml(line.key)}" title="${titleAttr} — Click to select, then press F4 (price) or Delete (remove)">
+                        <span class="bill-item-name">${escapeHtml(line.name)}</span>
+                        <span class="bill-item-stock">(${escapeHtml(stockHint)})</span>
+                    </div>
+                    <div class="bill-item-controls">
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-btn" data-dec-key="${escapeHtml(line.key)}">-</button>
+                            <input type="text" inputmode="numeric" pattern="[0-9]*" class="qty-val" value="${line.quantity}" data-qty-key="${escapeHtml(line.key)}" aria-label="Quantity for ${escapeHtml(line.name)}">
+                            <button type="button" class="qty-btn" data-inc-key="${escapeHtml(line.key)}">+</button>
+                        </div>
+                        <button type="button" class="unit-price-btn" data-edit-price-key="${escapeHtml(line.key)}" title="Click or press F4 to update stock price">
+                            ${money(line.unit_price)} each${priceChanged ? ' *' : ''}
+                        </button>
+                        <span class="line-total">${money(lineTotal)}</span>
+                        <button type="button" class="bill-item-remove" data-remove-key="${escapeHtml(line.key)}" title="Remove ${escapeHtml(line.name)}" aria-label="Remove ${escapeHtml(line.name)}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                fragment.appendChild(row);
+            });
+            els.billItemsContainer.innerHTML = '';
+            els.billItemsContainer.appendChild(fragment);
+        }
+
+        updateBillSummary();
     }
 
     function saveDraftBill() {
@@ -582,6 +599,8 @@
 
         if (!Number.isFinite(qty) || qty <= 0) {
             state.cart.splice(idx, 1);
+            if (state.selectedBillKey === key) state.selectedBillKey = null;
+            if (state.lastAddedKey === key) state.lastAddedKey = null;
         } else if (!line.is_custom && qty > line.max_stock) {
             line.quantity = line.max_stock;
             showToast(`Only ${line.max_stock} available for ${line.name}.`, 'warn');
@@ -595,6 +614,8 @@
 
     function clearCurrentBill() {
         state.cart = [];
+        state.selectedBillKey = null;
+        state.lastAddedKey = null;
         state.amountTendered = '';
         els.cashInput.value = '';
         els.customerName.value = '';
@@ -1091,11 +1112,49 @@
         els.confirmRemoveItemBtn?.focus();
     }
 
+    function openPriceEditModal(line) {
+        if (!line) return;
+        state.editingPriceKey = line.key;
+        state.selectedBillKey = line.key;
+        if (els.priceEditLabel) els.priceEditLabel.textContent = line.name;
+        if (els.priceEditHint) {
+            els.priceEditHint.textContent = line.is_custom
+                ? 'Custom item'
+                : `Catalog selling price: ${money(line.catalog_price)}`;
+        }
+        if (els.priceEditInput) {
+            els.priceEditInput.value = String(line.unit_price);
+        }
+        renderBill();
+        openModal(els.priceEditModal);
+        els.priceEditInput.focus();
+        els.priceEditInput.select();
+    }
+
+    function openPriceEditForBillProduct() {
+        if (els.priceEditModal && !els.priceEditModal.classList.contains('hidden')) {
+            els.priceEditForm?.requestSubmit();
+            return;
+        }
+        const focusedRowKey = document.activeElement?.closest('.bill-item')
+            ?.querySelector('[data-edit-price-key]')?.dataset.editPriceKey;
+        const targetLine = (focusedRowKey && state.cart.find((c) => c.key === focusedRowKey))
+            || (state.selectedBillKey && state.cart.find((c) => c.key === state.selectedBillKey))
+            || (state.lastAddedKey && state.cart.find((c) => c.key === state.lastAddedKey))
+            || state.cart[state.cart.length - 1];
+        if (!targetLine) {
+            showToast('Add a product to the bill first to update its price (F4).', 'warn');
+            return;
+        }
+        openPriceEditModal(targetLine);
+    }
+
     els.billItemsContainer.addEventListener('click', (e) => {
         const decBtn = e.target.closest('[data-dec-key]');
         if (decBtn) {
             const line = state.cart.find((c) => c.key === decBtn.dataset.decKey);
             if (!line) return;
+            state.selectedBillKey = line.key;
             if (line.quantity <= 1) {
                 requestRemoveLine(line);
             } else {
@@ -1106,22 +1165,127 @@
         const incBtn = e.target.closest('[data-inc-key]');
         if (incBtn) {
             const line = state.cart.find((c) => c.key === incBtn.dataset.incKey);
-            if (line) updateLineQty(line.key, line.quantity + 1);
+            if (line) {
+                state.selectedBillKey = line.key;
+                updateLineQty(line.key, line.quantity + 1);
+            }
             return;
         }
         const editPriceBtn = e.target.closest('[data-edit-price-key]');
         if (editPriceBtn) {
             const line = state.cart.find((c) => c.key === editPriceBtn.dataset.editPriceKey);
+            openPriceEditModal(line);
+            return;
+        }
+        const removeBtn = e.target.closest('[data-remove-key]');
+        if (removeBtn) {
+            const line = state.cart.find((c) => c.key === removeBtn.dataset.removeKey);
+            requestRemoveLine(line);
+            return;
+        }
+        const selectLineEl = e.target.closest('[data-select-line-key]');
+        if (selectLineEl) {
+            const key = selectLineEl.dataset.selectLineKey;
+            const line = state.cart.find((c) => c.key === key);
             if (!line) return;
-            state.editingPriceKey = line.key;
-            els.priceEditLabel.textContent = line.name;
-            els.priceEditHint.textContent = line.is_custom
-                ? 'Custom item'
-                : `Catalog selling price: ${money(line.catalog_price)}`;
-            els.priceEditInput.value = String(line.unit_price);
-            openModal(els.priceEditModal);
-            els.priceEditInput.focus();
-            els.priceEditInput.select();
+            state.selectedBillKey = line.key;
+            renderBill();
+            const newlyRendered = els.billItemsContainer.querySelector(`[data-select-line-key="${CSS.escape(line.key)}"]`);
+            newlyRendered?.focus({ preventScroll: true });
+        }
+    });
+
+    function syncLiveQtyInput(qtyInput) {
+        const key = qtyInput?.dataset.qtyKey;
+        const line = state.cart.find((c) => c.key === key);
+        if (!line) return;
+
+        const cleaned = qtyInput.value.replace(/\D+/g, '');
+        if (qtyInput.value !== cleaned) {
+            qtyInput.value = cleaned;
+        }
+
+        if (cleaned === '') {
+            return;
+        }
+
+        const parsed = parseInt(cleaned, 10);
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+            return;
+        }
+
+        if (!line.is_custom && parsed > line.max_stock) {
+            line.quantity = line.max_stock;
+            qtyInput.value = String(line.max_stock);
+            showToast(`Only ${line.max_stock} available for ${line.name}.`, 'warn');
+        } else {
+            line.quantity = parsed;
+        }
+
+        const row = qtyInput.closest('.bill-item');
+        const lineTotalEl = row?.querySelector('.line-total');
+        if (lineTotalEl) {
+            lineTotalEl.textContent = money(Number(line.unit_price) * Number(line.quantity));
+        }
+        renderCatalog();
+        updateBillSummary();
+    }
+
+    els.billItemsContainer.addEventListener('focusin', (e) => {
+        const qtyInput = e.target.closest('[data-qty-key]');
+        if (!qtyInput) return;
+        state.selectedBillKey = qtyInput.dataset.qtyKey;
+        els.billItemsContainer.querySelectorAll('.bill-item').forEach((row) => {
+            const rowKey = row.querySelector('[data-qty-key]')?.dataset.qtyKey;
+            row.classList.toggle('is-selected', rowKey === state.selectedBillKey);
+        });
+        qtyInput.select();
+    });
+
+    els.billItemsContainer.addEventListener('input', (e) => {
+        const qtyInput = e.target.closest('[data-qty-key]');
+        if (qtyInput) {
+            syncLiveQtyInput(qtyInput);
+        }
+    });
+
+    els.billItemsContainer.addEventListener('keydown', (e) => {
+        const qtyInput = e.target.closest('[data-qty-key]');
+        if (!qtyInput) return;
+        const line = state.cart.find((c) => c.key === qtyInput.dataset.qtyKey);
+        if (!line) return;
+
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const cleaned = qtyInput.value.replace(/\D+/g, '');
+            const parsed = parseInt(cleaned, 10);
+            if (cleaned === '') {
+                qtyInput.value = String(line.quantity);
+                renderBill();
+            } else if (Number.isFinite(parsed) && parsed <= 0) {
+                qtyInput.value = String(line.quantity);
+                requestRemoveLine(line);
+                return;
+            } else {
+                updateLineQty(line.key, parsed);
+            }
+            els.searchInput?.focus();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            updateLineQty(line.key, line.quantity + 1);
+            const nextInput = els.billItemsContainer.querySelector(`[data-qty-key="${CSS.escape(line.key)}"]`);
+            nextInput?.focus();
+            nextInput?.select();
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (line.quantity <= 1) {
+                requestRemoveLine(line);
+            } else {
+                updateLineQty(line.key, line.quantity - 1);
+                const nextInput = els.billItemsContainer.querySelector(`[data-qty-key="${CSS.escape(line.key)}"]`);
+                nextInput?.focus();
+                nextInput?.select();
+            }
         }
     });
 
@@ -1129,13 +1293,19 @@
         const qtyInput = e.target.closest('[data-qty-key]');
         if (qtyInput) {
             const line = state.cart.find((c) => c.key === qtyInput.dataset.qtyKey);
-            const parsed = parseInt(qtyInput.value, 10);
+            const cleaned = qtyInput.value.replace(/\D+/g, '');
+            if (cleaned === '') {
+                if (line) qtyInput.value = String(line.quantity);
+                renderBill();
+                return;
+            }
+            const parsed = parseInt(cleaned, 10);
             if (line && Number.isFinite(parsed) && parsed <= 0) {
                 qtyInput.value = String(line.quantity);
                 requestRemoveLine(line);
                 return;
             }
-            updateLineQty(qtyInput.dataset.qtyKey, qtyInput.value);
+            updateLineQty(qtyInput.dataset.qtyKey, parsed);
         }
     });
 
@@ -1336,6 +1506,7 @@
             renderBill();
             closeModal(els.priceEditModal);
             showToast(data.message || 'Stock price updated.', 'success');
+            els.searchInput?.focus();
         } catch (err) {
             showToast(err.message || 'Price update failed.', 'error');
         } finally {
@@ -1346,10 +1517,17 @@
         }
     });
 
-    document.getElementById('btn-open-history')?.addEventListener('click', () => {
+    function openBillsHistory() {
+        document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach((m) => {
+            if (m !== els.historyModal && !m.hasAttribute('data-static-backdrop')) {
+                closeModal(m);
+            }
+        });
         openModal(els.historyModal);
         loadBillsHistory();
-    });
+    }
+
+    document.getElementById('btn-open-history')?.addEventListener('click', openBillsHistory);
 
     document.getElementById('btn-history-filter')?.addEventListener('click', loadBillsHistory);
     els.emailDailyBtn?.addEventListener('click', handleEmailDailyReport);
@@ -1412,12 +1590,22 @@
             e.preventDefault();
             els.searchInput.focus();
             els.searchInput.select();
+        } else if (e.key === 'F4') {
+            e.preventDefault();
+            openPriceEditForBillProduct();
         } else if (e.key === 'F9') {
             e.preventDefault();
-            if (!els.cashModal.classList.contains('hidden')) {
-                submitBill(true);
-            } else {
-                initiateCheckout();
+            openBillsHistory();
+        } else if (e.key === 'Delete') {
+            const activeTag = document.activeElement?.tagName;
+            const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+            if (openModals.length === 0 && !['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) {
+                const line = (state.selectedBillKey && state.cart.find((c) => c.key === state.selectedBillKey))
+                    || document.activeElement?.closest('.bill-item') && state.cart.find((c) => c.key === document.activeElement.closest('.bill-item').querySelector('[data-select-line-key]')?.dataset.selectLineKey);
+                if (line) {
+                    e.preventDefault();
+                    requestRemoveLine(line);
+                }
             }
         } else if (e.key === 'Escape') {
             const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');

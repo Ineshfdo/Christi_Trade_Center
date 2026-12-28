@@ -348,7 +348,15 @@
                             <span class="kbd-group"><kbd class="kbd-key">F2</kbd></span>
                         </div>
                         <div class="shortcut-item">
-                            <span class="shortcut-desc">Open Cash Payment / Print Bill</span>
+                            <span class="shortcut-desc">Update selected product price in bill</span>
+                            <span class="kbd-group"><kbd class="kbd-key">F4</kbd></span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span class="shortcut-desc">Remove selected product from bill</span>
+                            <span class="kbd-group"><kbd class="kbd-key">Delete</kbd></span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span class="shortcut-desc">Open Bills</span>
                             <span class="kbd-group"><kbd class="kbd-key">F9</kbd></span>
                         </div>
                         <div class="shortcut-item">

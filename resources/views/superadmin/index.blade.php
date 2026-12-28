@@ -882,7 +882,7 @@
 
         .bill-col-cols {
             display: grid;
-            grid-template-columns: 94px 128px 96px;
+            grid-template-columns: 94px 128px 96px 28px;
             align-items: center;
             gap: 10px;
             flex-shrink: 0;
@@ -915,12 +915,32 @@
             background: #ffffff;
         }
 
+        .bill-item.is-selected {
+            border: 1.5px solid #64748b;
+            background: #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .bill-item.is-selected:hover {
+            border-color: #475569;
+            background: #e2e8f0;
+        }
+
         .bill-item-info {
             flex: 1;
             min-width: 0;
             display: flex;
             align-items: center;
             gap: 7px;
+            cursor: pointer;
+            outline: none;
+            border-radius: 6px;
+            padding: 2px 4px;
+            margin: -2px -4px;
+        }
+
+        .bill-item-info:hover .bill-item-name {
+            color: #334155;
         }
 
         .bill-item-name {
@@ -942,7 +962,7 @@
 
         .bill-item-controls {
             display: grid;
-            grid-template-columns: 94px 128px 96px;
+            grid-template-columns: 94px 128px 96px 28px;
             align-items: center;
             gap: 10px;
             flex-shrink: 0;
@@ -966,19 +986,26 @@
         }
 
         .bill-item-remove {
+            width: 28px;
+            height: 26px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             background: transparent;
-            border: none;
+            border: 1px solid transparent;
             color: var(--text-muted);
             font-size: 16px;
             line-height: 1;
             cursor: pointer;
-            padding: 3px 6px;
+            padding: 0;
             border-radius: 6px;
+            transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
         }
 
         .bill-item-remove:hover {
             color: #dc2626;
             background: var(--accent-red-dim);
+            border-color: #fecaca;
         }
 
         .qty-stepper {
@@ -1798,7 +1825,7 @@
                                 <span class="kpi-value" id="kpi-bills">{{ $summary['today_bills'] }}</span>
                             </div>
                         </div>
-                        <button type="button" class="btn" id="btn-open-history">
+                        <button type="button" class="btn" id="btn-open-history" title="Bills (F9)">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" aria-hidden="true">
                                 <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2">
@@ -1885,6 +1912,7 @@
                             <span class="bill-col-qty">Quantity</span>
                             <span class="bill-col-price">Unit Price</span>
                             <span class="bill-col-sub">Subtotal</span>
+                            <span></span>
                         </div>
                     </div>
                     <div class="bill-items-wrap" id="bill-items-container">
@@ -1931,7 +1959,7 @@
                                 </div>
 
                                 <button type="button" class="btn-register-print" id="btn-complete-bill" disabled
-                                    title="Print Bill (F9)" aria-label="Print Bill">
+                                    title="Print Bill" aria-label="Print Bill">
                                     <svg width="44" height="44" viewBox="0 0 24 24" fill="none"
                                         aria-hidden="true">
                                         <rect x="13" y="2.5" width="7.5" height="4" rx="1"
