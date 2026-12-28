@@ -38,11 +38,12 @@
         html,
         body {
             height: 100%;
-            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg-root);
             color: var(--text-primary);
             font-size: 14px;
             line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
         }
 
         button,
@@ -68,7 +69,7 @@
         @font-face {
             font-family: 'Plus Jakarta Sans';
             font-style: normal;
-            font-weight: 600;
+            font-weight: 400 800;
             font-display: swap;
             src: url('{{ asset('fonts/plus-jakarta-600.woff2') }}') format('woff2');
         }
@@ -938,15 +939,15 @@
         .bill-columns-header {
             background: #f8fafc;
             border-bottom: 1px solid var(--border-subtle);
-            padding: 6px 32px 6px 24px;
+            padding: 7px 32px 7px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             font-size: 10.5px;
-            font-weight: 700;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             color: var(--text-muted);
             flex-shrink: 0;
         }
@@ -972,12 +973,13 @@
             background: var(--bg-elevated);
             border: 1px solid var(--border-subtle);
             border-radius: 9px;
-            padding: 7px 10px;
+            padding: 9px 12px;
             margin-bottom: 6px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            cursor: pointer;
             transition: border-color 0.15s ease, background 0.15s ease;
         }
 
@@ -1015,8 +1017,9 @@
         }
 
         .bill-item-name {
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
             color: var(--text-primary);
             white-space: nowrap;
             overflow: hidden;
@@ -1025,8 +1028,8 @@
 
         .bill-item-stock {
             flex-shrink: 0;
-            font-size: 10px;
-            font-weight: 600;
+            font-size: 11px;
+            font-weight: 500;
             color: var(--text-muted);
             white-space: nowrap;
         }
@@ -1120,8 +1123,8 @@
             border: none;
             border-left: 1px solid var(--border-subtle);
             border-right: 1px solid var(--border-subtle);
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 12.5px;
+            font-weight: 600;
             outline: none;
             font-variant-numeric: tabular-nums;
             -moz-appearance: textfield;
@@ -1140,8 +1143,9 @@
             background: #ffffff;
             border: 1px dashed #cbd5e1;
             border-radius: 6px;
-            padding: 3px 7px;
-            font-size: 11px;
+            padding: 4px 8px;
+            font-size: 11.5px;
+            font-weight: 500;
             color: var(--text-secondary);
             cursor: pointer;
             white-space: nowrap;
@@ -1156,8 +1160,8 @@
 
         .line-total {
             width: 100%;
-            font-size: 12.5px;
-            font-weight: 800;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--text-primary);
             font-variant-numeric: tabular-nums;
             text-align: right;

@@ -80,6 +80,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'can_access_pos' => 'boolean',
         ];
     }
 
@@ -88,10 +89,30 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
-    public function isSuperAdmin(): bool
+    public function isSuperAdminAccount(): bool
     {
         return $this->role === self::ROLE_SUPERADMIN
             && strtolower(trim((string) $this->email)) === strtolower(self::SUPERADMIN_EMAIL);
+    }
+
+    public function isPrimaryPosAdmin(): bool
+    {
+        return $this->isAdmin()
+            && strtolower(trim((string) $this->email)) === strtolower(self::PROTECTED_PRIMARY_ADMIN_EMAIL);
+    }
+
+    public function canAccessPos(): bool
+    {
+        if ($this->isSuperAdminAccount() || $this->isPrimaryPosAdmin()) {
+            return true;
+        }
+
+        return $this->isAdmin() && (bool) $this->can_access_pos;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->canAccessPos();
     }
 
     public function isUser(): bool

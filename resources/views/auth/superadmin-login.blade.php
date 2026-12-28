@@ -5,8 +5,8 @@
         </x-slot>
 
         <div class="mb-5 text-center">
-            <h1 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Sign In to POS System</h1>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Christi Trade Center — Superadmin POS</p>
+            <h1 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Admin &amp; POS Sign In</h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Christi Trade Center — Authorized Access</p>
         </div>
 
         <x-validation-errors class="mb-4" />

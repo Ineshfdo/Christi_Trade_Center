@@ -123,19 +123,22 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // Expiring Products Email Alert
     Route::post('/admin/expiring-products/email', [AdminController::class, 'sendExpiryAlertEmail'])->name('admin.expiring.email');
 
-    // User Management (Name, Email, Profile Photo, Role)
+    // User Management (Name, Email, Profile Photo, Role, POS Access)
     Route::put('/admin/customers/{user}', [AdminController::class, 'updateCustomer'])->name('admin.customers.update');
     Route::patch('/admin/users/{user}/role', [AdminController::class, 'toggleUserRole'])->name('admin.users.toggle-role');
+    Route::patch('/admin/users/{user}/pos-access', [AdminController::class, 'togglePosAccess'])->name('admin.users.toggle-pos-access');
     Route::delete('/admin/customers/{user}', [AdminController::class, 'destroyCustomer'])->name('admin.customers.destroy');
 });
 
+$hiddenAdminLoginPath = '/ctc-auth-portal-88050f831a74db16fc5fff20888a2a72/restricted-gateway-163a7fd1fef48feb656fd3e5481b7dcc/private-vault-9126158ad0d86216a048e24dab07834e/admin-pos-entry-a45db8257b754b7155045115b23898f3/session-verify-cb58856320d976da7f2d237709c82e41/login';
+
 Route::get(
-    '/hidden/password/new/new/hidden/top/secrect/can/not/find/by/anybody/login/page/only/for/the/pos/login/page',
+    $hiddenAdminLoginPath,
     [SuperAdminLoginController::class, 'show']
 )->name('superadmin.login');
 
 Route::post(
-    '/hidden/password/new/new/hidden/top/secrect/can/not/find/by/anybody/login/page/only/for/the/pos/login/page',
+    $hiddenAdminLoginPath,
     [SuperAdminLoginController::class, 'store']
 )->middleware('throttle:10,1')->name('superadmin.login.store');
 

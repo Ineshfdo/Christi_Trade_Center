@@ -347,6 +347,15 @@
 
             <!-- Right: Action Controls -->
             <div class="relative z-10 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
+                @if (auth()->user()?->canAccessPos())
+                    <a href="{{ route('superadmin.index') }}"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-sm font-semibold text-[#2C7A2C] dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-all shadow-sm">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+                        </svg>
+                        <span>Superadmin POS</span>
+                    </a>
+                @endif
                 <a href="{{ url('/') }}" target="_blank" rel="noopener noreferrer"
                     class="group inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-[#2C7A2C] hover:text-[#2C7A2C] dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300 transition-all shadow-sm">
                     <svg class="w-4 h-4 text-gray-400 group-hover:text-[#2C7A2C] dark:group-hover:text-emerald-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform"
@@ -2271,6 +2280,31 @@
                                     @endif
                                 </div>
 
+                                @if ($isAdminUser && auth()->user()?->isPrimaryPosAdmin())
+                                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-100">
+                                        <span class="text-xs font-medium text-gray-600">POS Access:</span>
+                                        @if ($customer->isPrimaryPosAdmin())
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
+                                                POS Enabled (Primary)
+                                            </span>
+                                        @else
+                                            <form action="{{ route('admin.users.toggle-pos-access', $customer) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('{{ $customer->can_access_pos ? 'Revoke' : 'Grant' }} POS access for {{ addslashes($customer->name) }}?');">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors {{ $customer->can_access_pos ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400' }}">
+                                                    <span class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $customer->can_access_pos ? 'bg-emerald-600' : 'bg-gray-300' }}">
+                                                        <span class="w-3 h-3 rounded-full bg-white transition-transform {{ $customer->can_access_pos ? 'translate-x-3' : 'translate-x-0' }}"></span>
+                                                    </span>
+                                                    {{ $customer->can_access_pos ? 'POS Allowed' : 'Grant POS' }}
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @endif
+
                                 @if (!$isAdminUser)
                                     <div class="grid grid-cols-2 gap-2">
                                         <button type="button" @click="openCustomerEdit({{ Js::from($cPayload) }})"
@@ -2375,7 +2409,29 @@
                                         <td class="py-3.5 px-4 text-gray-500 whitespace-nowrap">
                                             {{ $customer->created_at?->format('M d, Y') }}</td>
                                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                            @if (!$isAdminUser)
+                                            @if ($isAdminUser && auth()->user()?->isPrimaryPosAdmin())
+                                                @if ($customer->isPrimaryPosAdmin())
+                                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
+                                                        POS Enabled (Primary)
+                                                    </span>
+                                                @else
+                                                    <form action="{{ route('admin.users.toggle-pos-access', $customer) }}"
+                                                        method="POST"
+                                                        class="inline-block"
+                                                        onsubmit="return confirm('{{ $customer->can_access_pos ? 'Revoke' : 'Grant' }} POS access for {{ addslashes($customer->name) }}?');">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit"
+                                                            title="{{ $customer->can_access_pos ? 'Click to revoke POS access' : 'Click to grant POS access' }}"
+                                                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors {{ $customer->can_access_pos ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400' }}">
+                                                            <span class="w-7 h-4 rounded-full relative inline-flex items-center px-0.5 transition-colors {{ $customer->can_access_pos ? 'bg-emerald-600' : 'bg-gray-300' }}">
+                                                                <span class="w-3 h-3 rounded-full bg-white transition-transform {{ $customer->can_access_pos ? 'translate-x-3' : 'translate-x-0' }}"></span>
+                                                            </span>
+                                                            {{ $customer->can_access_pos ? 'POS Allowed' : 'Grant POS' }}
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            @elseif (!$isAdminUser)
                                                 <div class="inline-flex items-center gap-1.5">
                                                     <button type="button"
                                                         @click="openCustomerEdit({{ Js::from($cPayload) }})"

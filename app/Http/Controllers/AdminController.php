@@ -304,7 +304,7 @@ class AdminController extends Controller
 
     public function updateCustomer(Request $request, User $user)
     {
-        abort_if($user->isSuperAdmin() || $user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot modify admin accounts here.');
+        abort_if($user->isSuperAdminAccount() || $user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot modify admin accounts here.');
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -335,7 +335,7 @@ class AdminController extends Controller
 
     public function toggleUserRole(Request $request, User $user)
     {
-        abort_if($user->isSuperAdmin(), 403, 'Cannot modify superadmin accounts.');
+        abort_if($user->isSuperAdminAccount(), 403, 'Cannot modify superadmin accounts.');
 
         if ($user->isProtectedPrimaryAdmin()) {
             return redirect()->route('admin.dashboard', ['tab' => 'customers'])
@@ -349,6 +349,9 @@ class AdminController extends Controller
 
         $newRole = $user->isAdmin() ? User::ROLE_USER : User::ROLE_ADMIN;
         $user->role = $newRole;
+        if ($newRole === User::ROLE_USER) {
+            $user->can_access_pos = false;
+        }
         $user->save();
 
         $roleLabel = $newRole === User::ROLE_ADMIN ? 'Admin' : 'Customer';
@@ -357,9 +360,33 @@ class AdminController extends Controller
             ->with('success', "{$user->name} role changed to {$roleLabel}.");
     }
 
+    public function togglePosAccess(Request $request, User $user)
+    {
+        abort_unless($request->user()?->isPrimaryPosAdmin(), 403, 'Only the primary admin can manage POS access.');
+        abort_if($user->isSuperAdminAccount(), 403, 'Cannot modify superadmin accounts.');
+
+        if (! $user->isAdmin()) {
+            return redirect()->route('admin.dashboard', ['tab' => 'customers'])
+                ->with('error', 'Only admin accounts can be granted POS access.');
+        }
+
+        if ($user->isPrimaryPosAdmin()) {
+            return redirect()->route('admin.dashboard', ['tab' => 'customers'])
+                ->with('error', 'Primary admin POS access cannot be revoked.');
+        }
+
+        $user->can_access_pos = ! (bool) $user->can_access_pos;
+        $user->save();
+
+        $statusLabel = $user->can_access_pos ? 'granted' : 'revoked';
+
+        return redirect()->route('admin.dashboard', ['tab' => 'customers'])
+            ->with('success', "POS access {$statusLabel} for {$user->name}.");
+    }
+
     public function destroyCustomer(User $user)
     {
-        abort_if($user->isSuperAdmin() || $user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot delete admin accounts.');
+        abort_if($user->isSuperAdminAccount() || $user->isAdmin() || $user->isProtectedPrimaryAdmin(), 403, 'Cannot delete admin accounts.');
 
         $name = $user->name;
         if ($user->profile_photo_path) {

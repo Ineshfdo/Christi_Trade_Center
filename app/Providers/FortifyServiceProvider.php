@@ -30,7 +30,9 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->instance(LoginResponse::class, new class implements LoginResponse {
             public function toResponse($request)
             {
-                if ($request->user()?->isSuperAdmin()) {
+                $user = $request->user();
+
+                if ($user && ($user->isAdmin() || $user->isSuperAdminAccount())) {
                     Auth::guard('web')->logout();
                     if ($request->hasSession()) {
                         $request->session()->invalidate();
@@ -42,18 +44,10 @@ class FortifyServiceProvider extends ServiceProvider
                     ]);
                 }
 
-                if ($request->user()?->isAdmin()) {
-                    return redirect()->route('admin.dashboard')->with('auth_toast', [
-                        'action' => 'login',
-                        'title' => 'Admin Signed In',
-                        'message' => 'Welcome back, ' . $request->user()->name . '!',
-                    ]);
-                }
-
                 return redirect('/')->with('auth_toast', [
                     'action' => 'login',
                     'title' => 'Signed In',
-                    'message' => 'Welcome back, ' . $request->user()->name . '!',
+                    'message' => 'Welcome back, ' . ($user?->name ?? 'Customer') . '!',
                 ]);
             }
         });
@@ -88,14 +82,13 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::authenticateUsing(function (Request $request) {
             $email = Str::lower(trim((string) $request->input(Fortify::username())));
+            $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
-            if ($email === Str::lower(User::SUPERADMIN_EMAIL)) {
+            if (! $user || $user->isAdmin() || $user->isSuperAdminAccount()) {
                 return null;
             }
 
-            $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
-
-            if ($user && ! $user->isSuperAdmin() && Hash::check((string) $request->input('password'), (string) $user->password)) {
+            if (Hash::check((string) $request->input('password'), (string) $user->password)) {
                 return $user;
             }
 

@@ -16,12 +16,12 @@ use Illuminate\Validation\ValidationException;
 class SuperAdminLoginController extends Controller
 {
     /**
-     * Show the dedicated Sanctum-styled POS login page.
+     * Show the dedicated Sanctum-styled Admin & Superadmin login page.
      */
     public function show(Request $request): Response|RedirectResponse
     {
-        if ($this->hasValidPosSession($request)) {
-            return redirect()->route('superadmin.index');
+        if ($redirect = $this->redirectIfValidHiddenSession($request)) {
+            return $redirect;
         }
 
         return response()
@@ -37,7 +37,7 @@ class SuperAdminLoginController extends Controller
     }
 
     /**
-     * Authenticate strictly the superadmin account for the POS system.
+     * Authenticate strictly Admin and Superadmin accounts through the hidden login page.
      *
      * @throws ValidationException
      */
@@ -62,24 +62,16 @@ class SuperAdminLoginController extends Controller
             ]);
         }
 
-        $superAdminEmail = Str::lower(User::SUPERADMIN_EMAIL);
-
-        if ($email !== $superAdminEmail) {
-            RateLimiter::hit($throttleKey, 60);
-
-            throw ValidationException::withMessages([
-                'email' => [trans('auth.failed')],
-            ]);
-        }
-
         $user = User::query()
-            ->whereRaw('LOWER(email) = ?', [$superAdminEmail])
+            ->whereRaw('LOWER(email) = ?', [$email])
             ->first();
 
+        $isAuthorizedAccount = $user && ($user->isSuperAdminAccount() || $user->isAdmin());
+        $needsEmailVerification = $user && $user->isSuperAdminAccount() && empty($user->email_verified_at);
+
         if (
-            ! $user
-            || ! $user->isSuperAdmin()
-            || empty($user->email_verified_at)
+            ! $isAuthorizedAccount
+            || $needsEmailVerification
             || ! Hash::check($validated['password'], (string) $user->password)
         ) {
             RateLimiter::hit($throttleKey, 60);
@@ -100,39 +92,56 @@ class SuperAdminLoginController extends Controller
 
         $webGuard->login($user, false);
         $request->session()->regenerate();
-        $request->session()->put('superadmin_pos_login', true);
+        $request->session()->put('hidden_admin_login', true);
+        $request->session()->put('superadmin_pos_login', $user->canAccessPos());
         $request->session()->put('superadmin_ua_hash', hash('sha256', (string) $request->userAgent()));
         $request->session()->put('superadmin_signed_in_at', now()->timestamp);
 
-        return redirect()->route('superadmin.index')->with('auth_toast', [
+        if ($user->isSuperAdminAccount()) {
+            return redirect()->route('superadmin.index')->with('auth_toast', [
+                'action' => 'login',
+                'title' => 'Superadmin Signed In',
+                'message' => 'Welcome back, ' . $user->name . '!',
+            ]);
+        }
+
+        return redirect()->route('admin.dashboard')->with('auth_toast', [
             'action' => 'login',
-            'title' => 'Superadmin Signed In',
+            'title' => 'Admin Signed In',
             'message' => 'Welcome back, ' . $user->name . '!',
         ]);
     }
 
-    private function hasValidPosSession(Request $request): bool
+    private function redirectIfValidHiddenSession(Request $request): ?RedirectResponse
     {
         $user = $request->user();
         if (! $user || ! $request->hasSession()) {
-            return false;
+            return null;
         }
 
         $webGuard = Auth::guard('web');
         if (method_exists($webGuard, 'viaRemember') && $webGuard->viaRemember()) {
-            return false;
+            return null;
         }
 
-        if ($request->session()->get('superadmin_pos_login') !== true) {
-            return false;
+        if ($request->session()->get('hidden_admin_login') !== true) {
+            return null;
         }
 
         $expectedUaHash = (string) $request->session()->get('superadmin_ua_hash', '');
         $currentUaHash = hash('sha256', (string) $request->userAgent());
         if ($expectedUaHash === '' || ! hash_equals($expectedUaHash, $currentUaHash)) {
-            return false;
+            return null;
         }
 
-        return $user->isSuperAdmin() && ! empty($user->email_verified_at);
+        if ($user->isSuperAdminAccount() && ! empty($user->email_verified_at)) {
+            return redirect()->route('superadmin.index');
+        }
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return null;
     }
 }
