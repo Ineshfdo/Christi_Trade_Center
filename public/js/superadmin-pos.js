@@ -691,91 +691,175 @@
         }
     }
 
+    function buildCtcCrestSvg() {
+        return `
+            <svg class="thermal-crest-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                    <pattern id="ctc-print-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                        <rect width="2.2" height="4" fill="#000000" />
+                    </pattern>
+                </defs>
+                <circle cx="50" cy="50" r="47" class="ctc-crest-bg ctc-crest-outer" stroke-width="2.5" />
+                <circle cx="50" cy="50" r="41.5" fill="none" class="ctc-crest-inner" stroke-width="1.2" />
+                <circle cx="50" cy="5.5" r="1.6" class="ctc-crest-dot" />
+                <circle cx="50" cy="94.5" r="1.6" class="ctc-crest-dot" />
+                <circle cx="5.5" cy="50" r="1.6" class="ctc-crest-dot" />
+                <circle cx="94.5" cy="50" r="1.6" class="ctc-crest-dot" />
+                <rect x="32.5" y="22" width="35" height="19" rx="3.5" fill="#ffffff" class="ctc-flag-border" stroke-width="1.3" />
+                <clipPath id="ctc-flag-clip-modal">
+                    <rect x="33.2" y="22.7" width="33.6" height="17.6" rx="2.8" />
+                </clipPath>
+                <g clip-path="url(#ctc-flag-clip-modal)">
+                    <rect x="33" y="22.5" width="11.3" height="18" class="ctc-flag-green" />
+                    <rect x="44.3" y="22.5" width="11.4" height="18" class="ctc-flag-white" />
+                    <rect x="55.7" y="22.5" width="11.3" height="18" class="ctc-flag-red" />
+                </g>
+                <text x="49.2" y="60.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="18.5" class="ctc-crest-script">Christi</text>
+                <text x="50" y="73.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="6" class="ctc-crest-sub">TRADE CENTER</text>
+            </svg>
+        `;
+    }
+
     function renderReceiptModal(bill) {
         if (!bill) return;
 
-        const num = (val) => (Number(val) || 0).toFixed(2);
-        const qtyStr = (val) => (Number(val) || 0).toFixed(1);
-        const changeNum = Number(bill.change_due) || 0;
-        const changeText = changeNum === 0 ? '0.0' : changeNum.toFixed(2);
-        const payLabel = bill.payment_method === 'cash'
-            ? 'Cash Pay'
-            : `${escapeHtml(bill.payment_method_label || 'Cash')} Pay`;
-        const paidAmount = bill.amount_tendered !== null && bill.amount_tendered !== undefined
-            ? Number(bill.amount_tendered)
-            : Number(bill.total_amount);
+        const num = (val) => (Number(val) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const qtyStr = (val) => {
+            const q = Number(val) || 0;
+            return Math.abs(q - Math.round(q)) < 0.001 ? String(Math.round(q)) : q.toFixed(2);
+        };
 
-        const itemsHtml = (bill.items || []).map((item, index) => {
+        const items = Array.isArray(bill.items) ? bill.items : [];
+        let totalQty = 0;
+        let itemSavings = 0;
+
+        const itemsHtml = items.map((item) => {
             const selling = Number(item.unit_price) || 0;
             const retail = item.catalog_price !== undefined && item.catalog_price !== null
                 ? Number(item.catalog_price)
                 : selling;
-            const lineTotal = Number(item.line_total) || (selling * (Number(item.quantity) || 0));
-
+            const qty = Number(item.quantity) || 0;
+            const lineTotal = Number(item.line_total) || (selling * qty);
+            totalQty += qty;
+            if (retail > selling) {
+                itemSavings += (retail - selling) * qty;
+            }
             return `
                 <div class="thermal-item">
-                    <div class="thermal-item-name">${index + 1}. ${escapeHtml(String(item.name || '').toUpperCase())}</div>
+                    <div class="thermal-item-name">${escapeHtml(String(item.name || '').toUpperCase())}</div>
                     <div class="thermal-grid-4">
                         <span></span>
+                        <span>${qtyStr(qty)}</span>
                         <span>${num(selling)}</span>
-                        <span>${qtyStr(item.quantity)}</span>
-                        <span>${num(retail)}</span>
-                        <span>${num(lineTotal)}</span>
+                        <span class="thermal-item-total">${num(lineTotal)}</span>
                     </div>
                 </div>
             `;
         }).join('');
 
+        const discountAmt = Number(bill.discount_amount) || 0;
+        const serviceCharge = Number(bill.service_charge) || 0;
+        const totalSavings = itemSavings + discountAmt;
+        const changeNum = Number(bill.change_due) || 0;
+        const changeText = Math.abs(changeNum) < 0.005 ? '0.00' : num(changeNum);
+        const payMethodLabel = bill.payment_method_label || 'Cash';
+        const payLabel = bill.payment_method === 'cash'
+            ? 'Cash Paid'
+            : `${escapeHtml(payMethodLabel)} Paid`;
+        const paidAmount = bill.amount_tendered !== null && bill.amount_tendered !== undefined
+            ? Number(bill.amount_tendered)
+            : Number(bill.total_amount);
+
         const voidBanner = bill.status === 'voided'
-            ? `<div style="margin:6px 0;padding:4px;border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:900;">VOIDED BILL</div>`
+            ? `<div class="thermal-void-stamp">VOIDED BILL</div>`
             : '';
 
         const dateText = bill.receipt_date || '';
         const timeText = bill.receipt_time || '';
-        const dateTimeHtml = dateText
-            ? `${escapeHtml(dateText)}&nbsp;&nbsp;${escapeHtml(timeText)}`
+        const dateTimeText = dateText
+            ? `${escapeHtml(dateText)}  ${escapeHtml(timeText)}`
             : escapeHtml(bill.created_at || '');
 
+        const customerName = String(bill.customer_name || '').trim();
+        const customerPhone = String(bill.customer_phone || '').trim();
+        const customerHtml = customerName && customerName.toLowerCase() !== 'walk-in customer'
+            ? `<div class="thermal-customer-line">Customer : ${escapeHtml(customerName)}${customerPhone ? ` (${escapeHtml(customerPhone)})` : ''}</div>`
+            : '';
+
+        const discountRow = discountAmt > 0.004
+            ? `<div class="thermal-total-row"><span>Discount</span><span class="thermal-total-val">-${num(discountAmt)}</span></div>`
+            : '';
+        const serviceRow = serviceCharge > 0.004
+            ? `<div class="thermal-total-row"><span>Service Charge</span><span class="thermal-total-val">${num(serviceCharge)}</span></div>`
+            : '';
+        const savingsBox = totalSavings > 0.004
+            ? `<div class="thermal-savings-box">Your Total Savings : Rs. ${num(totalSavings)}</div>`
+            : '';
+
         els.receiptPaper.innerHTML = `
-            <div class="thermal-meta-top">
-                <span>[ Original ]</span>
-                <span>${dateTimeHtml}</span>
-            </div>
-            <div class="thermal-center">
+            <div class="thermal-header">
+                <div class="thermal-crest-row">
+                    <span class="thermal-crest-tag">Imported</span>
+                    ${buildCtcCrestSvg()}
+                    <span class="thermal-crest-tag">Retail</span>
+                </div>
                 <div class="thermal-shop">${escapeHtml(CONFIG.shopName)}</div>
-                <div class="thermal-address">${escapeHtml(CONFIG.shopAddress || 'BANDKADA JUNCTION,KATUNERIYA')}</div>
-                <div class="thermal-tel">Tel : ${escapeHtml(CONFIG.shopPhone || '074 258 3875 / 07777-48 663')}</div>
+                <div class="thermal-tagline">Imported Foods &bull; Perfumes &bull; Essentials</div>
+                <div class="thermal-address">${escapeHtml((CONFIG.shopAddress || 'BANDKADA JUNCTION,KATUNERIYA').replace(/,(?!\s)/g, ', '))}</div>
+                <div class="thermal-tel">Tel : ${escapeHtml((CONFIG.shopPhone || '074 258 3875 / 07777-48 663').replace(/\s*\/\s*/g, '  |  '))}</div>
             </div>
             ${voidBanner}
-            <div class="thermal-cashier-row">
-                <span>Cashier :${escapeHtml(bill.cashier_name)}</span>
-                <div class="thermal-invoice-col">
-                    <div>Invoice No :</div>
-                    <div>${escapeHtml(bill.bill_number)}</div>
+            <div class="thermal-rule-solid"></div>
+            <div class="thermal-meta-grid">
+                <span class="thermal-meta-strong">Bill : ${escapeHtml(bill.bill_number)}</span>
+                <span class="thermal-meta-right">${dateTimeText}</span>
+                <span>Cashier : ${escapeHtml(bill.cashier_name)}</span>
+                <span class="thermal-meta-right">Pay : ${escapeHtml(payMethodLabel)}</span>
+            </div>
+            ${customerHtml}
+            <div class="thermal-table-head">
+                <div class="thermal-col-label">Item Name</div>
+                <div class="thermal-grid-4">
+                    <span></span>
+                    <span>Qty</span>
+                    <span>Price</span>
+                    <span>Amount</span>
                 </div>
             </div>
-            <div class="thermal-divider"></div>
-            <div class="thermal-col-label">Item Name</div>
-            <div class="thermal-grid-4">
-                <span></span>
-                <span>Selling</span>
-                <span>Qty</span>
-                <span>Retail</span>
-                <span>Total</span>
-            </div>
-            <div class="thermal-divider"></div>
             ${itemsHtml}
-            <div class="thermal-divider"></div>
-            <div class="thermal-totals-split">
-                <div>Discount :${num(bill.discount_amount)}</div>
-                <div class="thermal-totals-grid">
-                    <span class="lbl">Gross Val :</span><span>${num(bill.subtotal)}</span>
-                    <span class="lbl thermal-net-row">Net Value :</span><span class="thermal-net-row">${num(bill.total_amount)}</span>
-                    <span class="lbl">${payLabel} :</span><span>${num(paidAmount)}</span>
-                    <span class="lbl">Change :</span><span>${changeText}</span>
+            <div class="thermal-rule-solid"></div>
+            <div class="thermal-summary-top">
+                <span>Items: ${items.length}</span>
+                <span>Total Qty: ${qtyStr(totalQty)}</span>
+            </div>
+            <div class="thermal-totals-list">
+                <div class="thermal-total-row">
+                    <span>Subtotal</span>
+                    <span class="thermal-total-val">${num(bill.subtotal)}</span>
+                </div>
+                ${discountRow}
+                ${serviceRow}
+            </div>
+            <div class="thermal-net-box">
+                <span>NET TOTAL</span>
+                <span class="thermal-total-val">Rs. ${num(bill.total_amount)}</span>
+            </div>
+            <div class="thermal-payment-box">
+                <div class="thermal-total-row">
+                    <span>${payLabel}</span>
+                    <span class="thermal-total-val">${num(paidAmount)}</span>
+                </div>
+                <div class="thermal-total-row">
+                    <span>Change</span>
+                    <span class="thermal-total-val">${changeText}</span>
                 </div>
             </div>
-            <div class="thermal-footer">THANK YOU COME AGAIN.. !</div>
+            ${savingsBox}
+            <div class="thermal-footer">
+                <div class="thermal-footer-thanks">Thank You For Shopping With Us!</div>
+                <div class="thermal-footer-sub">Christi Trade Center &bull; Authentic Imported Goods</div>
+                <div class="thermal-footer-note">Please Come Again</div>
+            </div>
         `;
 
         els.receiptPageLink.href = bill.receipt_url || '#';

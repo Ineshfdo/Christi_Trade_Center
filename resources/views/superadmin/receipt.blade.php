@@ -14,7 +14,7 @@
         body {
             background: #f8fafc;
             color: #111827;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
             padding: 20px 12px;
             display: flex;
             flex-direction: column;
@@ -24,7 +24,6 @@
         .toolbar {
             display: flex;
             gap: 10px;
-            font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
         }
         .btn {
             padding: 9px 16px;
@@ -42,108 +41,7 @@
             border-color: #059669;
             color: #ffffff;
         }
-        .paper {
-            width: 100%;
-            max-width: 80mm;
-            background: #ffffff;
-            padding: 16px 14px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            font-size: 12px;
-            line-height: 1.45;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-            position: relative;
-        }
-        .center { text-align: center; }
-        .meta-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            font-size: 11px;
-            margin-bottom: 4px;
-        }
-        .shop {
-            font-size: 15px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 1px;
-        }
-        .subline {
-            font-size: 11px;
-            line-height: 1.35;
-        }
-        .cashier-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 8px;
-            margin-top: 8px;
-            font-size: 11px;
-        }
-        .invoice-col {
-            text-align: right;
-            line-height: 1.3;
-        }
-        .divider {
-            border-top: 1px dashed #4b5563;
-            margin: 6px 0;
-        }
-        .col-label {
-            font-size: 11.5px;
-            margin-bottom: 2px;
-        }
-        .grid-4 {
-            display: grid;
-            grid-template-columns: 0.55fr 1fr 0.65fr 1fr 1.05fr;
-            gap: 4px;
-            align-items: baseline;
-            text-align: right;
-            font-size: 11.5px;
-            font-variant-numeric: tabular-nums;
-        }
-        .grid-4 > :first-child { text-align: left; }
-        .item { margin-bottom: 4px; }
-        .item-name {
-            font-size: 11.5px;
-            text-transform: uppercase;
-            letter-spacing: 0.01em;
-            word-break: break-word;
-        }
-        .totals-split {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-            font-size: 11.5px;
-            font-variant-numeric: tabular-nums;
-        }
-        .totals-grid {
-            display: grid;
-            grid-template-columns: auto auto;
-            gap: 2px 6px;
-            text-align: right;
-        }
-        .totals-grid .lbl { text-align: right; }
-        .net-row {
-            font-weight: 900;
-            font-size: 12.5px;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 10px;
-            font-size: 11.5px;
-            letter-spacing: 0.02em;
-        }
-        .void-stamp {
-            margin: 8px 0;
-            padding: 4px;
-            text-align: center;
-            border: 2px solid #dc2626;
-            color: #dc2626;
-            font-weight: 900;
-            letter-spacing: 0.1em;
-        }
+@include('superadmin._receipt-styles')
         @page {
             size: 80mm auto;
             margin: 0mm;
@@ -159,24 +57,6 @@
             .toolbar {
                 display: none !important;
             }
-            .paper {
-                box-shadow: none;
-                border: none;
-                border-radius: 0;
-                width: 72mm;
-                max-width: 72mm;
-                padding: 2mm 2.5mm 5mm;
-                margin: 0 auto;
-                font-size: 11px;
-                line-height: 1.38;
-                color: #000000;
-            }
-            .paper * {
-                color: #000000 !important;
-            }
-            .divider {
-                border-top-color: #000000;
-            }
         }
     </style>
 </head>
@@ -188,81 +68,161 @@
 
     @php
         $localTime = $bill->created_at?->copy()->timezone('Asia/Colombo');
+        $items = array_values($bill->items ?? []);
+        $totalQty = 0.0;
+        $itemSavings = 0.0;
+        foreach ($items as $it) {
+            $q = (float) ($it['quantity'] ?? 0);
+            $s = (float) ($it['unit_price'] ?? 0);
+            $r = (float) ($it['catalog_price'] ?? $s);
+            $totalQty += $q;
+            if ($r > $s) {
+                $itemSavings += ($r - $s) * $q;
+            }
+        }
+        $discountAmt = (float) $bill->discount_amount;
+        $serviceCharge = (float) ($bill->service_charge ?? 0);
+        $totalSavings = $itemSavings + $discountAmt;
         $changeNum = (float) $bill->change_due;
-        $changeText = abs($changeNum) < 0.005 ? '0.0' : number_format($changeNum, 2, '.', '');
-        $payLabel = $bill->payment_method === 'cash' ? 'Cash Pay' : ($bill->paymentMethodLabel() . ' Pay');
+        $changeText = abs($changeNum) < 0.005 ? '0.00' : number_format($changeNum, 2, '.', ',');
+        $payMethodLabel = $bill->paymentMethodLabel();
+        $payLabel = $bill->payment_method === 'cash' ? 'Cash Paid' : ($payMethodLabel . ' Paid');
         $paidAmount = $bill->amount_tendered !== null ? (float) $bill->amount_tendered : (float) $bill->total_amount;
+        $qtyFormat = fn (float $q) => abs($q - round($q)) < 0.001 ? (string) (int) round($q) : number_format($q, 2, '.', '');
     @endphp
 
-    <div class="paper">
-        <div class="meta-top">
-            <span>[ Original ]</span>
-            <span>{{ $localTime?->format('Y-m-d') }}&nbsp;&nbsp;{{ $localTime?->format('H:i:s') }}</span>
-        </div>
-
-        <div class="center">
-            <div class="shop">{{ $shopName }}</div>
-            <div class="subline">{{ $shopAddress }}</div>
-            <div class="subline">Tel : {{ $shopPhone }}</div>
+    <div class="thermal-paper">
+        <div class="thermal-header">
+            <div class="thermal-crest-row">
+                <span class="thermal-crest-tag">Imported</span>
+                <svg class="thermal-crest-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <defs>
+                        <pattern id="ctc-print-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <rect width="2.2" height="4" fill="#000000" />
+                        </pattern>
+                    </defs>
+                    <circle cx="50" cy="50" r="47" class="ctc-crest-bg ctc-crest-outer" stroke-width="2.5" />
+                    <circle cx="50" cy="50" r="41.5" fill="none" class="ctc-crest-inner" stroke-width="1.2" />
+                    <circle cx="50" cy="5.5" r="1.6" class="ctc-crest-dot" />
+                    <circle cx="50" cy="94.5" r="1.6" class="ctc-crest-dot" />
+                    <circle cx="5.5" cy="50" r="1.6" class="ctc-crest-dot" />
+                    <circle cx="94.5" cy="50" r="1.6" class="ctc-crest-dot" />
+                    <rect x="32.5" y="22" width="35" height="19" rx="3.5" fill="#ffffff" class="ctc-flag-border" stroke-width="1.3" />
+                    <clipPath id="ctc-flag-clip">
+                        <rect x="33.2" y="22.7" width="33.6" height="17.6" rx="2.8" />
+                    </clipPath>
+                    <g clip-path="url(#ctc-flag-clip)">
+                        <rect x="33" y="22.5" width="11.3" height="18" class="ctc-flag-green" />
+                        <rect x="44.3" y="22.5" width="11.4" height="18" class="ctc-flag-white" />
+                        <rect x="55.7" y="22.5" width="11.3" height="18" class="ctc-flag-red" />
+                    </g>
+                    <text x="49.2" y="60.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="18.5" class="ctc-crest-script">Christi</text>
+                    <text x="50" y="73.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="6" class="ctc-crest-sub">TRADE CENTER</text>
+                </svg>
+                <span class="thermal-crest-tag">Retail</span>
+            </div>
+            <div class="thermal-shop">{{ $shopName }}</div>
+            <div class="thermal-tagline">Imported Foods &bull; Perfumes &bull; Essentials</div>
+            <div class="thermal-address">{{ preg_replace('/,(?!\s)/', ', ', (string) $shopAddress) }}</div>
+            <div class="thermal-tel">Tel : {{ preg_replace('/\s*\/\s*/', '  |  ', (string) $shopPhone) }}</div>
         </div>
 
         @if ($bill->isVoided())
-            <div class="void-stamp">VOIDED BILL</div>
+            <div class="thermal-void-stamp">VOIDED BILL</div>
         @endif
 
-        <div class="cashier-row">
-            <span>Cashier :{{ $bill->cashier?->name ?? 'System Admin' }}</span>
-            <div class="invoice-col">
-                <div>Invoice No :</div>
-                <div>{{ $bill->bill_number }}</div>
+        <div class="thermal-rule-solid"></div>
+
+        <div class="thermal-meta-grid">
+            <span class="thermal-meta-strong">Bill : {{ $bill->bill_number }}</span>
+            <span class="thermal-meta-right">{{ $localTime?->format('Y-m-d  H:i:s') }}</span>
+            <span>Cashier : {{ $bill->cashier?->name ?? 'System Admin' }}</span>
+            <span class="thermal-meta-right">Pay : {{ $payMethodLabel }}</span>
+        </div>
+        @if (! empty($bill->customer_name) && strtolower(trim((string) $bill->customer_name)) !== 'walk-in customer')
+            <div class="thermal-customer-line">Customer : {{ $bill->customer_name }}@if (! empty($bill->customer_phone)) ({{ $bill->customer_phone }})@endif</div>
+        @endif
+
+        <div class="thermal-table-head">
+            <div class="thermal-col-label">Item Name</div>
+            <div class="thermal-grid-4">
+                <span></span>
+                <span>Qty</span>
+                <span>Price</span>
+                <span>Amount</span>
             </div>
         </div>
 
-        <div class="divider"></div>
-
-        <div class="col-label">Item Name</div>
-        <div class="grid-4">
-            <span></span>
-            <span>Selling</span>
-            <span>Qty</span>
-            <span>Retail</span>
-            <span>Total</span>
-        </div>
-
-        <div class="divider"></div>
-
-        @foreach (array_values($bill->items ?? []) as $index => $item)
+        @foreach ($items as $item)
             @php
                 $selling = (float) ($item['unit_price'] ?? 0);
-                $retail = (float) ($item['catalog_price'] ?? $selling);
                 $qty = (float) ($item['quantity'] ?? 0);
                 $lineTotal = (float) ($item['line_total'] ?? ($selling * $qty));
             @endphp
-            <div class="item">
-                <div class="item-name">{{ $index + 1 }}. {{ strtoupper((string) ($item['name'] ?? '')) }}</div>
-                <div class="grid-4">
+            <div class="thermal-item">
+                <div class="thermal-item-name">{{ strtoupper((string) ($item['name'] ?? '')) }}</div>
+                <div class="thermal-grid-4">
                     <span></span>
-                    <span>{{ number_format($selling, 2, '.', '') }}</span>
-                    <span>{{ number_format($qty, 1, '.', '') }}</span>
-                    <span>{{ number_format($retail, 2, '.', '') }}</span>
-                    <span>{{ number_format($lineTotal, 2, '.', '') }}</span>
+                    <span>{{ $qtyFormat($qty) }}</span>
+                    <span>{{ number_format($selling, 2, '.', ',') }}</span>
+                    <span class="thermal-item-total">{{ number_format($lineTotal, 2, '.', ',') }}</span>
                 </div>
             </div>
         @endforeach
 
-        <div class="divider"></div>
+        <div class="thermal-rule-solid"></div>
 
-        <div class="totals-split">
-            <div>Discount :{{ number_format((float) $bill->discount_amount, 2, '.', '') }}</div>
-            <div class="totals-grid">
-                <span class="lbl">Gross Val :</span><span>{{ number_format((float) $bill->subtotal, 2, '.', '') }}</span>
-                <span class="lbl net-row">Net Value :</span><span class="net-row">{{ number_format((float) $bill->total_amount, 2, '.', '') }}</span>
-                <span class="lbl">{{ $payLabel }} :</span><span>{{ number_format($paidAmount, 2, '.', '') }}</span>
-                <span class="lbl">Change :</span><span>{{ $changeText }}</span>
+        <div class="thermal-summary-top">
+            <span>Items: {{ count($items) }}</span>
+            <span>Total Qty: {{ $qtyFormat($totalQty) }}</span>
+        </div>
+
+        <div class="thermal-totals-list">
+            <div class="thermal-total-row">
+                <span>Subtotal</span>
+                <span class="thermal-total-val">{{ number_format((float) $bill->subtotal, 2, '.', ',') }}</span>
+            </div>
+            @if ($discountAmt > 0.004)
+                <div class="thermal-total-row">
+                    <span>Discount</span>
+                    <span class="thermal-total-val">-{{ number_format($discountAmt, 2, '.', ',') }}</span>
+                </div>
+            @endif
+            @if ($serviceCharge > 0.004)
+                <div class="thermal-total-row">
+                    <span>Service Charge</span>
+                    <span class="thermal-total-val">{{ number_format($serviceCharge, 2, '.', ',') }}</span>
+                </div>
+            @endif
+        </div>
+
+        <div class="thermal-net-box">
+            <span>NET TOTAL</span>
+            <span class="thermal-total-val">Rs. {{ number_format((float) $bill->total_amount, 2, '.', ',') }}</span>
+        </div>
+
+        <div class="thermal-payment-box">
+            <div class="thermal-total-row">
+                <span>{{ $payLabel }}</span>
+                <span class="thermal-total-val">{{ number_format($paidAmount, 2, '.', ',') }}</span>
+            </div>
+            <div class="thermal-total-row">
+                <span>Change</span>
+                <span class="thermal-total-val">{{ $changeText }}</span>
             </div>
         </div>
 
-        <div class="footer">THANK YOU COME AGAIN.. !</div>
+        @if ($totalSavings > 0.004)
+            <div class="thermal-savings-box">
+                Your Total Savings : Rs. {{ number_format($totalSavings, 2, '.', ',') }}
+            </div>
+        @endif
+
+        <div class="thermal-footer">
+            <div class="thermal-footer-thanks">Thank You For Shopping With Us!</div>
+            <div class="thermal-footer-sub">Christi Trade Center &bull; Authentic Imported Goods</div>
+            <div class="thermal-footer-note">Please Come Again</div>
+        </div>
     </div>
 
     <script src="{{ asset('js/superadmin-receipt.js') }}?v={{ file_exists(public_path('js/superadmin-receipt.js')) ? filemtime(public_path('js/superadmin-receipt.js')) : '1' }}"></script>
