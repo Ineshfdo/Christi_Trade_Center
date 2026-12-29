@@ -26,6 +26,7 @@
     const elLabelSize = document.getElementById('label-size-select');
 
     const LABEL_SIZE_STORAGE_KEY = 'ctc_xprinter_label_size_v2';
+    const LABEL_DRAFT_STORAGE_KEY = 'ctc_labels_draft_v1';
     const DEFAULT_LABEL_SIZE = '50x50';
     const LABEL_SIZES = {
         '50x50': { widthMm: 50, heightMm: 50, columns: 2, gapMm: 2, pageWidthMm: 102, pageHeightMm: 50 },
@@ -62,7 +63,7 @@
     function applyLabelSize(sizeKey) {
         currentSizeKey = LABEL_SIZES[sizeKey] ? sizeKey : DEFAULT_LABEL_SIZE;
         const spec = getCurrentSizeSpec();
-        const rowHeightMm = Math.max(20, spec.pageHeightMm - 0.8);
+        const rowHeightMm = Math.max(20, spec.pageHeightMm - 2);
 
         document.documentElement.style.setProperty('--print-page-w', `${spec.pageWidthMm}mm`);
         document.documentElement.style.setProperty('--print-row-h', `${rowHeightMm}mm`);
@@ -251,6 +252,69 @@
         closeDropdown();
         clearStatus();
         updatePreview();
+        saveDraft();
+    }
+
+    function saveDraft() {
+        try {
+            const payload = {
+                selectedItem: selectedItem ? { type: selectedItem.type, id: selectedItem.id } : null,
+                itemCode: elItemCode?.value || '',
+                regNo: elRegNo?.value || '',
+                name: elName?.value || '',
+                sinhala: elSinhala?.value || '',
+                code: elCode?.value || '',
+                mfDate: elMfDate?.value || '',
+                expDate: elExpDate?.value || '',
+                batchNo: elBatchNo?.value || '',
+                volume: elVolume?.value || '',
+                ingred: elIngred?.value || '',
+                price: elPrice?.value || '',
+                tagQty: elTagQty?.value || '1',
+            };
+            localStorage.setItem(LABEL_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+            // Ignore localStorage access restrictions
+        }
+    }
+
+    function restoreDraft() {
+        try {
+            const raw = localStorage.getItem(LABEL_DRAFT_STORAGE_KEY);
+            if (!raw) {
+                return;
+            }
+            const draft = JSON.parse(raw);
+            if (!draft || typeof draft !== 'object') {
+                return;
+            }
+            if (draft.selectedItem && draft.selectedItem.id !== undefined) {
+                selectedItem = draft.selectedItem;
+            }
+            if (elItemCode && typeof draft.itemCode === 'string') elItemCode.value = draft.itemCode;
+            if (elRegNo && typeof draft.regNo === 'string' && draft.regNo.trim() !== '') elRegNo.value = draft.regNo;
+            if (elName && typeof draft.name === 'string') elName.value = draft.name;
+            if (elSinhala && typeof draft.sinhala === 'string') elSinhala.value = draft.sinhala;
+            if (elCode && typeof draft.code === 'string') elCode.value = draft.code;
+            if (elMfDate && typeof draft.mfDate === 'string') elMfDate.value = draft.mfDate;
+            if (elExpDate && typeof draft.expDate === 'string') elExpDate.value = draft.expDate;
+            if (elBatchNo && typeof draft.batchNo === 'string') elBatchNo.value = draft.batchNo;
+            if (elVolume && typeof draft.volume === 'string') elVolume.value = draft.volume;
+            if (elIngred && typeof draft.ingred === 'string') elIngred.value = draft.ingred;
+            if (elPrice && typeof draft.price === 'string') elPrice.value = draft.price;
+            if (elTagQty && typeof draft.tagQty === 'string' && draft.tagQty !== '') elTagQty.value = draft.tagQty;
+        } catch (err) {
+            // Ignore malformed localStorage payload
+        }
+    }
+
+    function clearDraft() {
+        selectedItem = null;
+        try {
+            localStorage.removeItem(LABEL_DRAFT_STORAGE_KEY);
+        } catch (err) {
+            // Ignore localStorage access restrictions
+        }
     }
 
     function renderDropdown(matches) {
@@ -361,6 +425,14 @@
             }
             const data = await res.json();
             catalog = Array.isArray(data.items) ? data.items : [];
+            if (selectedItem && selectedItem.id !== undefined) {
+                const matched = catalog.find(
+                    (item) => String(item.id) === String(selectedItem.id) && item.type === selectedItem.type
+                );
+                if (matched) {
+                    selectedItem = matched;
+                }
+            }
         } catch (err) {
             showStatus('Could not load product catalog. You can still type label fields manually.', 'error');
         }
@@ -418,6 +490,7 @@
         elItemCode.addEventListener('input', () => {
             searchCatalog(elItemCode.value, false);
             updatePreview();
+            saveDraft();
         });
 
         elItemCode.addEventListener('keydown', (e) => {
@@ -519,10 +592,12 @@
     if (elSinhala) {
         elSinhala.addEventListener('input', () => {
             updatePreview();
+            saveDraft();
             scheduleSinhalaSave();
         });
         elSinhala.addEventListener('change', () => {
             updatePreview();
+            saveDraft();
             persistSinhalaName();
         });
     }
@@ -532,12 +607,18 @@
             input.addEventListener('input', () => {
                 updatePreview();
                 updateQtyHint();
+                saveDraft();
             });
             input.addEventListener('change', () => {
                 updatePreview();
                 updateQtyHint();
+                saveDraft();
             });
         }
+    });
+
+    document.querySelectorAll('[data-clear-label-draft]').forEach((btn) => {
+        btn.addEventListener('click', clearDraft);
     });
 
     if (elPrintBtn) {
@@ -580,6 +661,8 @@
         applyLabelSize(DEFAULT_LABEL_SIZE);
     }
 
+    restoreDraft();
     updatePreview();
+    updateQtyHint();
     loadCatalog();
 })();

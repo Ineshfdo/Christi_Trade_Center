@@ -452,6 +452,7 @@
             padding: 10px 14px 9px;
             color: #0f172a;
             font-family: 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', Arial, sans-serif;
+            font-weight: 400;
             display: flex;
             flex-direction: column;
             gap: 2px;
@@ -459,22 +460,22 @@
         }
 
         .sticker-name {
-            font-size: 13.5px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 400;
             color: #0f172a;
             text-align: center;
             text-transform: uppercase;
-            line-height: 1.22;
+            line-height: 1.2;
             letter-spacing: 0.01em;
             word-break: break-word;
         }
 
         .sticker-sinhala {
-            font-size: 12.5px;
-            font-weight: 600;
+            font-size: 12px;
+            font-weight: 400;
             color: #0f172a;
             text-align: center;
-            line-height: 1.28;
+            line-height: 1.25;
             min-height: 16px;
             margin-bottom: 3px;
         }
@@ -483,61 +484,78 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 10.5px;
-            line-height: 1.32;
+            font-weight: 400;
+            line-height: 1.28;
             color: #0f172a;
         }
 
         .sticker-specs td {
-            padding: 0.5px 0;
+            padding-top: 0.5px;
+            padding-bottom: 0.5px;
             vertical-align: baseline;
+            font-weight: 400;
         }
 
-        .sticker-spec-label {
+        .sticker-spec-si {
             white-space: nowrap;
-            padding-right: 4px;
-            font-weight: 500;
+            padding-right: 5px;
+        }
+
+        .sticker-spec-en {
+            white-space: nowrap;
+            padding-right: 5px;
+        }
+
+        .sticker-spec-colon {
+            white-space: nowrap;
+            padding-right: 9px;
+            text-align: center;
         }
 
         .sticker-spec-val {
-            font-weight: 600;
+            width: 100%;
+            font-weight: 400;
             word-break: break-word;
         }
 
         .sticker-mrp-pill {
-            margin: 5px 0 4px;
-            border: 1.4px solid #0f172a;
+            margin: 5px 4px 4px;
+            border: 1px solid #0f172a;
             border-radius: 999px;
-            padding: 2px 10px;
+            padding: 3.5px 10px 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             text-align: center;
-            font-size: 12.5px;
-            font-weight: 700;
+            font-size: 12px;
+            font-weight: 400;
             color: #0f172a;
-            line-height: 1.3;
+            line-height: 1.15;
         }
 
         .sticker-store {
             text-align: center;
             color: #0f172a;
-            line-height: 1.22;
+            line-height: 1.2;
             margin-bottom: 3px;
         }
 
         .sticker-store-name {
             font-size: 11px;
-            font-weight: 800;
+            font-weight: 400;
             letter-spacing: 0.02em;
             text-transform: uppercase;
         }
 
         .sticker-store-addr {
             font-size: 9px;
-            font-weight: 600;
+            font-weight: 400;
             text-transform: uppercase;
         }
 
         .sticker-store-meta {
             font-size: 8.5px;
-            font-weight: 500;
+            font-weight: 400;
         }
 
         .sticker-barcode-wrap {
@@ -548,9 +566,10 @@
         }
 
         .sticker-barcode-svg {
-            width: 100%;
-            height: 30px;
+            width: 88%;
+            height: 28px;
             display: block;
+            margin: 0 auto;
         }
 
         .printer-bar {
@@ -625,12 +644,20 @@
 
         /* Print Styles for Xprinter XP-H400B (203 DPI Thermal Transfer Labels) */
         @media print {
+            @page {
+                size: 102mm 50mm;
+                margin: 0mm;
+            }
             html, body {
                 margin: 0 !important;
                 padding: 0 !important;
                 width: var(--print-page-w, 102mm) !important;
+                height: auto !important;
+                min-height: 0 !important;
                 background: #ffffff !important;
                 color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             .page-shell {
                 display: none !important;
@@ -645,8 +672,10 @@
                 display: grid;
                 grid-template-columns: repeat(var(--print-cols, 2), minmax(0, 1fr));
                 column-gap: var(--print-col-gap, 2mm);
+                align-items: start;
+                align-content: start;
                 width: var(--print-page-w, 102mm);
-                height: var(--print-row-h, 49.2mm);
+                height: var(--print-row-h, 48mm);
                 margin: 0;
                 padding: 0;
                 overflow: hidden;
@@ -667,132 +696,157 @@
                 border: none;
                 border-radius: 0;
                 box-shadow: none;
-                padding: 2mm 2.8mm 1.5mm;
+                padding: 1.5mm 2.6mm 1mm;
                 margin: 0;
                 overflow: hidden;
                 color: #000000;
                 background: #ffffff;
+                font-weight: 400;
             }
             .print-sheet .sticker-name {
-                font-size: 8pt;
-                font-weight: 700;
-                line-height: 1.18;
+                font-size: 7.4pt;
+                font-weight: 400;
+                line-height: 1.16;
                 margin-bottom: 1px;
             }
             .print-sheet .sticker-sinhala {
-                font-size: 7.5pt;
-                font-weight: 600;
-                line-height: 1.34;
+                font-size: 6.8pt;
+                font-weight: 400;
+                line-height: 1.26;
                 min-height: 0;
-                margin-bottom: 2px;
+                margin-bottom: 1.5px;
             }
             .print-sheet .sticker-sinhala:empty {
                 display: none;
             }
             .print-sheet .sticker-specs {
                 width: 100%;
-                font-size: 6.4pt;
-                line-height: 1.24;
+                font-size: 6pt;
+                font-weight: 400;
+                line-height: 1.2;
             }
             .print-sheet .sticker-specs td {
-                padding: 0.4px 0;
+                padding-top: 0.3px;
+                padding-bottom: 0.3px;
+            }
+            .print-sheet .sticker-spec-si,
+            .print-sheet .sticker-spec-en,
+            .print-sheet .sticker-spec-colon,
+            .print-sheet .sticker-spec-val {
+                font-weight: 400;
+            }
+            .print-sheet .sticker-spec-si {
+                padding-right: 3px;
+            }
+            .print-sheet .sticker-spec-en {
+                padding-right: 3.5px;
+            }
+            .print-sheet .sticker-spec-colon {
+                padding-right: 7px;
             }
             .print-sheet .sticker-mrp-pill {
-                margin: 2px 0;
-                padding: 1px 6px;
-                border: 1.2px solid #000000;
-                font-size: 7.5pt;
-                line-height: 1.25;
+                margin: 2px 1mm;
+                padding: 1.6px 6px 1px;
+                border: 0.9px solid #000000;
+                font-size: 7pt;
+                font-weight: 400;
+                line-height: 1.15;
             }
             .print-sheet .sticker-store {
-                margin-bottom: 2px;
-                line-height: 1.18;
+                margin-bottom: 1.5px;
+                line-height: 1.16;
             }
             .print-sheet .sticker-store-name {
-                font-size: 6.8pt;
-                line-height: 1.2;
+                font-size: 6.5pt;
+                font-weight: 400;
+                line-height: 1.18;
             }
             .print-sheet .sticker-store-addr {
-                font-size: 5.6pt;
-                line-height: 1.2;
+                font-size: 5.3pt;
+                font-weight: 400;
+                line-height: 1.18;
             }
             .print-sheet .sticker-store-meta {
-                font-size: 5.2pt;
-                line-height: 1.2;
+                font-size: 4.8pt;
+                font-weight: 400;
+                line-height: 1.18;
                 white-space: nowrap;
             }
             .print-sheet .sticker-barcode-wrap {
                 margin-top: 1px;
             }
             .print-sheet .sticker-barcode-svg {
-                width: 100%;
-                height: 20px;
+                width: 88%;
+                height: 18px;
+                margin: 0 auto;
                 shape-rendering: crispEdges;
             }
             .print-sheet.is-medium .label-sticker {
-                padding: 1.2mm 2.4mm 1mm;
+                padding: 1.2mm 2.4mm 0.8mm;
             }
             .print-sheet.is-medium .sticker-name {
-                font-size: 7.4pt;
-                line-height: 1.14;
+                font-size: 6.8pt;
+                line-height: 1.13;
             }
             .print-sheet.is-medium .sticker-sinhala {
-                font-size: 6.8pt;
-                line-height: 1.28;
+                font-size: 6.2pt;
+                line-height: 1.22;
                 margin-bottom: 1px;
             }
             .print-sheet.is-medium .sticker-specs {
-                font-size: 5.8pt;
-                line-height: 1.16;
+                font-size: 5.5pt;
+                line-height: 1.15;
             }
             .print-sheet.is-medium .sticker-mrp-pill {
-                margin: 1.5px 0;
-                padding: 0.5px 5px;
-                font-size: 7pt;
+                margin: 1.5px 1mm;
+                padding: 1.2px 5px 0.7px;
+                font-size: 6.5pt;
             }
             .print-sheet.is-medium .sticker-store-name {
-                font-size: 6.2pt;
+                font-size: 6pt;
             }
             .print-sheet.is-medium .sticker-store-addr {
-                font-size: 5.2pt;
-            }
-            .print-sheet.is-medium .sticker-store-meta {
                 font-size: 4.9pt;
             }
+            .print-sheet.is-medium .sticker-store-meta {
+                font-size: 4.5pt;
+            }
             .print-sheet.is-medium .sticker-barcode-svg {
-                height: 15px;
+                width: 88%;
+                height: 14px;
             }
             .print-sheet.is-compact .label-sticker {
-                padding: 1mm 2mm 0.8mm;
+                padding: 0.9mm 2mm 0.7mm;
             }
             .print-sheet.is-compact .sticker-name {
-                font-size: 6.5pt;
+                font-size: 6pt;
                 line-height: 1.1;
             }
             .print-sheet.is-compact .sticker-sinhala {
-                font-size: 6pt;
-                line-height: 1.2;
+                font-size: 5.5pt;
+                line-height: 1.18;
                 margin-bottom: 0.5px;
             }
             .print-sheet.is-compact .sticker-specs {
-                font-size: 5pt;
+                font-size: 4.8pt;
                 line-height: 1.1;
             }
             .print-sheet.is-compact .sticker-mrp-pill {
-                margin: 1px 0;
-                padding: 0 4px;
-                font-size: 6pt;
+                margin: 1px 1mm;
+                padding: 0.8px 4px 0.4px;
+                font-size: 5.8pt;
             }
             .print-sheet.is-compact .sticker-store-name {
-                font-size: 5.5pt;
+                font-size: 5.2pt;
             }
             .print-sheet.is-compact .sticker-store-addr {
-                font-size: 4.5pt;
-            }
-            .print-sheet.is-compact .sticker-store-meta {
                 font-size: 4.3pt;
             }
+            .print-sheet.is-compact .sticker-store-meta {
+                font-size: 4pt;
+            }
             .print-sheet.is-compact .sticker-barcode-svg {
+                width: 88%;
                 height: 11px;
             }
         }
@@ -839,7 +893,7 @@
                         </span>
                         <span>Print Labels</span>
                     </div>
-                    <a href="{{ route('superadmin.index') }}" class="win-close-btn" title="Close" aria-label="Close">
+                    <a href="{{ route('superadmin.index') }}" class="win-close-btn" data-clear-label-draft title="Close" aria-label="Close">
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
                             <path d="M2 2l8 8M10 2l-8 8"/>
                         </svg>
@@ -949,29 +1003,39 @@
                                     <table class="sticker-specs">
                                         <tbody>
                                             <tr>
-                                                <td class="sticker-spec-label">නිෂ්.දිනය / MFD :</td>
+                                                <td class="sticker-spec-si">නිෂ්.දිනය</td>
+                                                <td class="sticker-spec-en">/ MFD</td>
+                                                <td class="sticker-spec-colon">:</td>
                                                 <td class="sticker-spec-val" id="preview-mf">—</td>
                                             </tr>
                                             <tr>
-                                                <td class="sticker-spec-label">කා.ඉ.දිනය / EXP :</td>
+                                                <td class="sticker-spec-si">කා.ඉ.දිනය</td>
+                                                <td class="sticker-spec-en">/ EXP</td>
+                                                <td class="sticker-spec-colon">:</td>
                                                 <td class="sticker-spec-val" id="preview-exp">—</td>
                                             </tr>
                                             <tr>
-                                                <td class="sticker-spec-label">කා.අංකය / B.No :</td>
+                                                <td class="sticker-spec-si">කා.අංකය</td>
+                                                <td class="sticker-spec-en">/ B.No</td>
+                                                <td class="sticker-spec-colon">:</td>
                                                 <td class="sticker-spec-val" id="preview-batch">—</td>
                                             </tr>
                                             <tr>
-                                                <td class="sticker-spec-label">ප්‍රමාණය / VOL :</td>
+                                                <td class="sticker-spec-si">ප්‍රමාණය</td>
+                                                <td class="sticker-spec-en">/ VOL</td>
+                                                <td class="sticker-spec-colon">:</td>
                                                 <td class="sticker-spec-val" id="preview-volume">—</td>
                                             </tr>
                                             <tr>
-                                                <td class="sticker-spec-label">අඩංගු දෑ / Ingred :</td>
+                                                <td class="sticker-spec-si">අඩංගු දෑ</td>
+                                                <td class="sticker-spec-en">/ Ingred</td>
+                                                <td class="sticker-spec-colon">:</td>
                                                 <td class="sticker-spec-val" id="preview-ingred">SEE ON PACK</td>
                                             </tr>
                                         </tbody>
                                     </table>
                                     <div class="sticker-mrp-pill">
-                                        උ.සි.මිල / MRP : <span id="preview-price">0.00</span>
+                                        <span>උ.සි.මිල / MRP : <span id="preview-price">0.00</span></span>
                                     </div>
                                     <div class="sticker-store">
                                         <div class="sticker-store-name">{{ strtoupper($shopName) }}</div>
@@ -994,13 +1058,16 @@
                                         <option value="50x30">50mm &times; 30mm (1 Label / Row)</option>
                                     </select>
                                 </label>
+                                <div style="width: 100%; font-size: 10.5px; color: var(--text-muted);">
+                                    Print settings: Paper size <strong>102&times;50mm</strong> (or 100&times;50mm) &middot; Margins: <strong>None</strong> &middot; Scale: <strong>100%</strong>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="window-footer">
-                    <a href="{{ route('superadmin.index') }}" class="btn">CLOSE</a>
+                    <a href="{{ route('superadmin.index') }}" class="btn" data-clear-label-draft>CLOSE</a>
                     <div class="footer-right">
                         <button type="button" id="btn-print-labels" class="btn btn-primary">PRINT</button>
                     </div>
