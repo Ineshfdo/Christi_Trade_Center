@@ -3,6 +3,17 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$defaultDbConnection = env('DB_CONNECTION') ?: (
+    (env('MYSQLHOST') || env('MYSQL_URL') || env('MYSQL_PUBLIC_URL')) ? 'mysql' : 'sqlite'
+);
+
+$mysqlUrl = env('DB_URL') ?: env('MYSQL_URL') ?: env('MYSQL_PUBLIC_URL') ?: env('DATABASE_URL');
+$mysqlHost = env('DB_HOST') ?: env('MYSQLHOST', '127.0.0.1');
+$mysqlPort = env('DB_PORT') ?: env('MYSQLPORT', '3306');
+$mysqlDatabase = env('DB_DATABASE') ?: env('MYSQLDATABASE', 'laravel');
+$mysqlUsername = env('DB_USERNAME') ?: env('MYSQLUSER', 'root');
+$mysqlPassword = env('DB_PASSWORD') ?: env('MYSQLPASSWORD', '');
+
 return [
 
     /*
@@ -17,7 +28,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => $defaultDbConnection,
 
     /*
     |--------------------------------------------------------------------------
@@ -46,12 +57,12 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
+            'url' => $mysqlUrl,
+            'host' => $mysqlHost,
+            'port' => $mysqlPort,
+            'database' => $mysqlDatabase,
+            'username' => $mysqlUsername,
+            'password' => $mysqlPassword,
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
@@ -66,12 +77,12 @@ return [
 
         'mysql_db2' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
+            'url' => env('DB2_URL') ?: $mysqlUrl,
+            'host' => env('DB2_HOST') ?: $mysqlHost,
+            'port' => env('DB2_PORT') ?: $mysqlPort,
+            'database' => env('DB2_DATABASE') ?: $mysqlDatabase,
+            'username' => env('DB2_USERNAME') ?: $mysqlUsername,
+            'password' => env('DB2_PASSWORD') ?: $mysqlPassword,
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),

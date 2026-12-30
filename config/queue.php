@@ -103,7 +103,7 @@ return [
     */
 
     'batching' => [
-        'database' => env('DB_CONNECTION', 'sqlite'),
+        'database' => env('DB_CONNECTION') ?: ((env('MYSQLHOST') || env('MYSQL_URL') || env('MYSQL_PUBLIC_URL')) ? 'mysql' : 'sqlite'),
         'table' => 'job_batches',
     ],
 
@@ -122,7 +122,7 @@ return [
 
     'failed' => [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
-        'database' => env('DB_CONNECTION', 'sqlite'),
+        'database' => env('DB_CONNECTION') ?: ((env('MYSQLHOST') || env('MYSQL_URL') || env('MYSQL_PUBLIC_URL')) ? 'mysql' : 'sqlite'),
         'table' => 'failed_jobs',
     ],
 

@@ -11,19 +11,25 @@ return new class extends Migration
     {
         $email = 'ineshkavinda2.0@gmail.com';
 
-        foreach ([DatabaseSwitcherService::PRIMARY_CONNECTION, DatabaseSwitcherService::SECONDARY_CONNECTION] as $connection) {
-            if (! Schema::connection($connection)->hasTable('users')) {
-                continue;
-            }
-
-            $db = DB::connection($connection);
-            $user = $db->table('users')->where('email', $email)->first();
-
-            if ($user) {
-                if (Schema::connection($connection)->hasTable('sessions')) {
-                    $db->table('sessions')->where('user_id', $user->id)->delete();
+        foreach (DatabaseSwitcherService::migrationConnections() as $connection) {
+            try {
+                if (! Schema::connection($connection)->hasTable('users')) {
+                    continue;
                 }
-                $db->table('users')->where('id', $user->id)->delete();
+
+                $db = DB::connection($connection);
+                $user = $db->table('users')->where('email', $email)->first();
+
+                if ($user) {
+                    if (Schema::connection($connection)->hasTable('sessions')) {
+                        $db->table('sessions')->where('user_id', $user->id)->delete();
+                    }
+                    $db->table('users')->where('id', $user->id)->delete();
+                }
+            } catch (\Throwable $e) {
+                if ($connection === DatabaseSwitcherService::PRIMARY_CONNECTION) {
+                    throw $e;
+                }
             }
         }
     }

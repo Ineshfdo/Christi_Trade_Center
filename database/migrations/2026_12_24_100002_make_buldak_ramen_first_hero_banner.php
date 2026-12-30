@@ -42,26 +42,32 @@ return new class extends Migration
 
         $now = now();
 
-        foreach ([DatabaseSwitcherService::PRIMARY_CONNECTION, DatabaseSwitcherService::SECONDARY_CONNECTION] as $connection) {
-            if (! Schema::connection($connection)->hasTable('hero_banners')) {
-                continue;
-            }
+        foreach (DatabaseSwitcherService::migrationConnections() as $connection) {
+            try {
+                if (! Schema::connection($connection)->hasTable('hero_banners')) {
+                    continue;
+                }
 
-            $db = DB::connection($connection);
+                $db = DB::connection($connection);
 
-            foreach ($slides as $slot => $data) {
-                $exists = $db->table('hero_banners')->where('slot', $slot)->exists();
+                foreach ($slides as $slot => $data) {
+                    $exists = $db->table('hero_banners')->where('slot', $slot)->exists();
 
-                if ($exists) {
-                    $db->table('hero_banners')->where('slot', $slot)->update(array_merge($data, [
-                        'updated_at' => $now,
-                    ]));
-                } else {
-                    $db->table('hero_banners')->insert(array_merge($data, [
-                        'slot' => $slot,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]));
+                    if ($exists) {
+                        $db->table('hero_banners')->where('slot', $slot)->update(array_merge($data, [
+                            'updated_at' => $now,
+                        ]));
+                    } else {
+                        $db->table('hero_banners')->insert(array_merge($data, [
+                            'slot' => $slot,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]));
+                    }
+                }
+            } catch (\Throwable $e) {
+                if ($connection === DatabaseSwitcherService::PRIMARY_CONNECTION) {
+                    throw $e;
                 }
             }
         }

@@ -24,7 +24,14 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('perfumes', function (Blueprint $table) {
-            $table->dropColumn(['original_price', 'discount_label']);
+            $columns = array_values(array_filter(
+                ['original_price', 'discount_label'],
+                fn (string $column) => Schema::hasColumn('perfumes', $column)
+            ));
+
+            if (! empty($columns)) {
+                $table->dropColumn($columns);
+            }
         });
     }
 };

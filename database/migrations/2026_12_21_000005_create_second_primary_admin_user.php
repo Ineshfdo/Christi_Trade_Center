@@ -46,8 +46,15 @@ PWD;
             }
         };
 
-        $upsertUser(DatabaseSwitcherService::PRIMARY_CONNECTION);
-        $upsertUser(DatabaseSwitcherService::SECONDARY_CONNECTION);
+        foreach (DatabaseSwitcherService::migrationConnections() as $connection) {
+            try {
+                $upsertUser($connection);
+            } catch (\Throwable $e) {
+                if ($connection === DatabaseSwitcherService::PRIMARY_CONNECTION) {
+                    throw $e;
+                }
+            }
+        }
     }
 
     public function down(): void

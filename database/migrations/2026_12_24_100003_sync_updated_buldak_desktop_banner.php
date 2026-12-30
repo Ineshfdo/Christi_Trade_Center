@@ -19,15 +19,21 @@ return new class extends Migration
         }
 
         $now = now();
-        foreach ([DatabaseSwitcherService::PRIMARY_CONNECTION, DatabaseSwitcherService::SECONDARY_CONNECTION] as $connection) {
-            if (! Schema::connection($connection)->hasTable('hero_banners')) {
-                continue;
-            }
+        foreach (DatabaseSwitcherService::migrationConnections() as $connection) {
+            try {
+                if (! Schema::connection($connection)->hasTable('hero_banners')) {
+                    continue;
+                }
 
-            DB::connection($connection)
-                ->table('hero_banners')
-                ->where('slot', 1)
-                ->update(['updated_at' => $now]);
+                DB::connection($connection)
+                    ->table('hero_banners')
+                    ->where('slot', 1)
+                    ->update(['updated_at' => $now]);
+            } catch (\Throwable $e) {
+                if ($connection === DatabaseSwitcherService::PRIMARY_CONNECTION) {
+                    throw $e;
+                }
+            }
         }
     }
 

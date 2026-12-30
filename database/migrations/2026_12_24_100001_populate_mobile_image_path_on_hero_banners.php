@@ -57,36 +57,42 @@ return new class extends Migration
 
         $now = now();
 
-        foreach ([DatabaseSwitcherService::PRIMARY_CONNECTION, DatabaseSwitcherService::SECONDARY_CONNECTION] as $connection) {
-            if (! Schema::connection($connection)->hasTable('hero_banners')) {
-                continue;
-            }
-
-            if (! Schema::connection($connection)->hasColumn('hero_banners', 'mobile_image_path')) {
-                Schema::connection($connection)->table('hero_banners', function (Blueprint $table) {
-                    $table->string('mobile_image_path')->nullable()->after('image_path');
-                });
-            }
-
-            $db = DB::connection($connection);
-            $rows = $db->table('hero_banners')->orderBy('slot')->get();
-
-            foreach ($rows as $row) {
-                $updates = [];
-                $slot = (int) $row->slot;
-
-                if (empty($row->mobile_image_path)) {
-                    if (! empty($row->image_path) && isset($imageToMobile[$row->image_path])) {
-                        $updates['mobile_image_path'] = $imageToMobile[$row->image_path];
-                    } elseif (isset($slotDefaults[$slot])) {
-                        $updates['mobile_image_path'] = $slotDefaults[$slot]['mobile_image_path'];
-                    }
+        foreach (DatabaseSwitcherService::migrationConnections() as $connection) {
+            try {
+                if (! Schema::connection($connection)->hasTable('hero_banners')) {
+                    continue;
                 }
 
-                // Force cache-busting timestamp refresh on slot 4 / default hero banners
-                if (! empty($updates) || isset($imageToMobile[$row->image_path ?? ''])) {
-                    $updates['updated_at'] = $now;
-                    $db->table('hero_banners')->where('id', $row->id)->update($updates);
+                if (! Schema::connection($connection)->hasColumn('hero_banners', 'mobile_image_path')) {
+                    Schema::connection($connection)->table('hero_banners', function (Blueprint $table) {
+                        $table->string('mobile_image_path')->nullable()->after('image_path');
+                    });
+                }
+
+                $db = DB::connection($connection);
+                $rows = $db->table('hero_banners')->orderBy('slot')->get();
+
+                foreach ($rows as $row) {
+                    $updates = [];
+                    $slot = (int) $row->slot;
+
+                    if (empty($row->mobile_image_path)) {
+                        if (! empty($row->image_path) && isset($imageToMobile[$row->image_path])) {
+                            $updates['mobile_image_path'] = $imageToMobile[$row->image_path];
+                        } elseif (isset($slotDefaults[$slot])) {
+                            $updates['mobile_image_path'] = $slotDefaults[$slot]['mobile_image_path'];
+                        }
+                    }
+
+                    // Force cache-busting timestamp refresh on slot 4 / default hero banners
+                    if (! empty($updates) || isset($imageToMobile[$row->image_path ?? ''])) {
+                        $updates['updated_at'] = $now;
+                        $db->table('hero_banners')->where('id', $row->id)->update($updates);
+                    }
+                }
+            } catch (\Throwable $e) {
+                if ($connection === DatabaseSwitcherService::PRIMARY_CONNECTION) {
+                    throw $e;
                 }
             }
         }

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Perfume;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 
 class DecemberBatchPerfumeSeeder extends Seeder
 {
@@ -352,9 +353,16 @@ class DecemberBatchPerfumeSeeder extends Seeder
             ],
         ];
 
+        $hasOriginalPrice = Schema::hasColumn('perfumes', 'original_price');
+        $hasDiscountLabel = Schema::hasColumn('perfumes', 'discount_label');
+
         foreach ($perfumes as $perfume) {
-            $perfume['original_price'] = round(($perfume['selling_price'] * 1.20) / 50) * 50;
-            $perfume['discount_label'] = '20% OFF';
+            if ($hasOriginalPrice) {
+                $perfume['original_price'] = round(($perfume['selling_price'] * 1.20) / 50) * 50;
+            }
+            if ($hasDiscountLabel) {
+                $perfume['discount_label'] = '20% OFF';
+            }
 
             Perfume::updateOrCreate(
                 ['product_code' => $perfume['product_code']],

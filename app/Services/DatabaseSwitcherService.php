@@ -28,6 +28,22 @@ class DatabaseSwitcherService
     ];
 
     /**
+     * Connections that data/schema migrations should update.
+     *
+     * @return list<string>
+     */
+    public static function migrationConnections(): array
+    {
+        $default = (string) config('database.default', self::PRIMARY_CONNECTION);
+
+        if (app()->environment('testing') || $default !== self::PRIMARY_CONNECTION) {
+            return [$default];
+        }
+
+        return [self::PRIMARY_CONNECTION, self::SECONDARY_CONNECTION];
+    }
+
+    /**
      * Return 'db1' or 'db2' from the primary database's site_settings table.
      */
     public function getActiveDatabase(): string
