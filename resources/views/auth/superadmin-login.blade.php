@@ -23,7 +23,7 @@
             </div>
         @endsession
 
-        <form method="POST" action="{{ route('superadmin.login.store') }}" class="space-y-4">
+        <form method="POST" action="{{ $formAction ?? route('superadmin.login.store') }}" class="space-y-4">
             @csrf
 
             <div>

@@ -24,10 +24,15 @@
     const elTagQty = document.getElementById('label-tag-qty');
     const elTagQtyHint = document.getElementById('tag-qty-hint');
     const elLabelSize = document.getElementById('label-size-select');
+    const elLabelRotation = document.getElementById('label-rotation-select');
+    const elPrintSettingsHint = document.getElementById('print-settings-hint');
 
     const LABEL_SIZE_STORAGE_KEY = 'ctc_xprinter_label_size_v2';
+    const LABEL_ROTATION_STORAGE_KEY = 'ctc_xprinter_label_rotation_v1';
     const LABEL_DRAFT_STORAGE_KEY = 'ctc_labels_draft_v1';
     const DEFAULT_LABEL_SIZE = '50x50';
+    const DEFAULT_LABEL_ROTATION = '0';
+    const VALID_ROTATIONS = new Set(['0', '90', '-90', '180']);
     const LABEL_SIZES = {
         '50x50': { widthMm: 50, heightMm: 50, columns: 2, gapMm: 2, pageWidthMm: 102, pageHeightMm: 50 },
         '50x40': { widthMm: 50, heightMm: 40, columns: 1, gapMm: 0, pageWidthMm: 50, pageHeightMm: 40 },
@@ -39,6 +44,7 @@
     document.head.appendChild(pageStyleEl);
 
     let currentSizeKey = DEFAULT_LABEL_SIZE;
+    let currentRotation = DEFAULT_LABEL_ROTATION;
 
     function getCurrentSizeSpec() {
         return LABEL_SIZES[currentSizeKey] || LABEL_SIZES[DEFAULT_LABEL_SIZE];
@@ -68,6 +74,7 @@
         document.documentElement.style.setProperty('--print-page-w', `${spec.pageWidthMm}mm`);
         document.documentElement.style.setProperty('--print-row-h', `${rowHeightMm}mm`);
         document.documentElement.style.setProperty('--print-cols', String(spec.columns));
+        document.documentElement.style.setProperty('--print-col-w', `${spec.widthMm}mm`);
         document.documentElement.style.setProperty('--print-col-gap', `${spec.gapMm}mm`);
 
         if (elPrintSheet) {
@@ -75,14 +82,41 @@
             elPrintSheet.classList.toggle('is-medium', spec.heightMm > 32 && spec.heightMm <= 42);
         }
 
-        pageStyleEl.textContent = `@page { size: ${spec.pageWidthMm}mm ${spec.pageHeightMm}mm; margin: 0mm; }`;
+        // Leave @page size as auto so Chromium does not treat landscape-aspect rolls (e.g. 102x50mm) as rotated Landscape pages.
+        pageStyleEl.textContent = '@page { size: auto; margin: 0mm; }';
+
+        if (elPrintSettingsHint) {
+            const paperText = currentSizeKey === '50x50'
+                ? '102×50mm (or 100×50mm)'
+                : `${spec.pageWidthMm}×${spec.pageHeightMm}mm`;
+            elPrintSettingsHint.innerHTML =
+                `Print settings: Layout: <strong>Portrait</strong> &middot; Paper size: <strong>${paperText}</strong> &middot; Margins: <strong>None</strong> &middot; Scale: <strong>100%</strong>`;
+        }
+
         updateQtyHint();
+    }
+
+    function applyLabelRotation(rotationValue) {
+        const normalized = VALID_ROTATIONS.has(String(rotationValue)) ? String(rotationValue) : DEFAULT_LABEL_ROTATION;
+        currentRotation = normalized;
+        document.documentElement.style.setProperty('--print-rotate-deg', `${normalized}deg`);
+
+        if (elPrintSheet) {
+            elPrintSheet.dataset.rotation = normalized;
+        }
+        if (elPreviewSticker) {
+            elPreviewSticker.style.transform = normalized === '0' ? '' : `rotate(${normalized}deg)`;
+        }
+        if (elPreviewBox) {
+            elPreviewBox.classList.toggle('is-rotated-90', normalized === '90' || normalized === '-90');
+        }
     }
 
     const elPrintBtn = document.getElementById('btn-print-labels');
     const elStatusBanner = document.getElementById('status-banner');
     const elPrintSheet = document.getElementById('print-sheet');
 
+    const elPreviewBox = document.getElementById('preview-box');
     const elPreviewSticker = document.getElementById('preview-sticker');
     const elPreviewReg = document.getElementById('preview-reg');
     const elPreviewName = document.getElementById('preview-name');
@@ -468,16 +502,23 @@
 
         const spec = getCurrentSizeSpec();
         applyLabelSize(currentSizeKey);
+        applyLabelRotation(currentRotation);
 
         for (let rowIdx = 0; rowIdx < qty; rowIdx++) {
             const rowEl = document.createElement('div');
             rowEl.className = 'print-row';
 
             for (let colIdx = 0; colIdx < spec.columns; colIdx++) {
+                const cellEl = document.createElement('div');
+                cellEl.className = 'print-cell';
+
                 const clone = elPreviewSticker.cloneNode(true);
                 clone.removeAttribute('id');
+                clone.style.transform = '';
                 clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
-                rowEl.appendChild(clone);
+
+                cellEl.appendChild(clone);
+                rowEl.appendChild(cellEl);
             }
 
             elPrintSheet.appendChild(rowEl);
@@ -659,6 +700,32 @@
         });
     } else {
         applyLabelSize(DEFAULT_LABEL_SIZE);
+    }
+
+    if (elLabelRotation) {
+        let savedRotation = DEFAULT_LABEL_ROTATION;
+        try {
+            const storedRotation = localStorage.getItem(LABEL_ROTATION_STORAGE_KEY);
+            if (storedRotation && VALID_ROTATIONS.has(storedRotation)) {
+                savedRotation = storedRotation;
+            }
+        } catch (err) {
+            // Ignore localStorage access restrictions
+        }
+        elLabelRotation.value = savedRotation;
+        applyLabelRotation(savedRotation);
+
+        elLabelRotation.addEventListener('change', () => {
+            const nextRotation = elLabelRotation.value;
+            applyLabelRotation(nextRotation);
+            try {
+                localStorage.setItem(LABEL_ROTATION_STORAGE_KEY, currentRotation);
+            } catch (err) {
+                // Ignore localStorage access restrictions
+            }
+        });
+    } else {
+        applyLabelRotation(DEFAULT_LABEL_ROTATION);
     }
 
     restoreDraft();

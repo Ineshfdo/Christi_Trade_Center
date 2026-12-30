@@ -24,8 +24,38 @@ class SuperAdminLoginController extends Controller
             return $redirect;
         }
 
+        return $this->renderLoginView(route('superadmin.login.store'));
+    }
+
+    /**
+     * Show a display-only decoy login page matching the hidden POS portal theme.
+     */
+    public function showDecoy(Request $request): Response
+    {
+        return $this->renderLoginView($request->getRequestUri());
+    }
+
+    /**
+     * Reject submissions on decoy login pages without querying accounts or authenticating.
+     *
+     * @throws ValidationException
+     */
+    public function storeDecoy(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        throw ValidationException::withMessages([
+            'email' => [trans('auth.failed')],
+        ]);
+    }
+
+    private function renderLoginView(string $formAction): Response
+    {
         return response()
-            ->view('auth.superadmin-login')
+            ->view('auth.superadmin-login', ['formAction' => $formAction])
             ->withHeaders([
                 'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
                 'Pragma' => 'no-cache',

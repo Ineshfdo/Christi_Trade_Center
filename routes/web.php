@@ -142,6 +142,22 @@ Route::post(
     [SuperAdminLoginController::class, 'store']
 )->middleware('throttle:10,1')->name('superadmin.login.store');
 
+foreach (config('decoy_logins', []) as $decoyIndex => $decoyLoginPath) {
+    if (! is_string($decoyLoginPath) || $decoyLoginPath === '' || $decoyLoginPath === $hiddenAdminLoginPath) {
+        continue;
+    }
+
+    Route::get(
+        $decoyLoginPath,
+        [SuperAdminLoginController::class, 'showDecoy']
+    )->name("superadmin.decoy.login.{$decoyIndex}");
+
+    Route::post(
+        $decoyLoginPath,
+        [SuperAdminLoginController::class, 'storeDecoy']
+    )->middleware('throttle:10,1')->name("superadmin.decoy.login.store.{$decoyIndex}");
+}
+
 Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
