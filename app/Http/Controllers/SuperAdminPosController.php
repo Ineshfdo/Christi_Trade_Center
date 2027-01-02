@@ -9,6 +9,7 @@ use App\Models\CustomSection;
 use App\Models\Perfume;
 use App\Models\PosBill;
 use App\Models\PosDailySalesReport;
+use App\Models\PosLabelSetting;
 use App\Models\PosProductSinhalaName;
 use App\Models\Product;
 use App\Models\Toy;
@@ -21,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -418,11 +420,110 @@ class SuperAdminPosController extends Controller
 
     public function labels()
     {
+        $savedLabelSettings = PosLabelSetting::getSavedDefault();
+        $defaultRegNo = '26/3259';
+        if (is_array($savedLabelSettings) && isset($savedLabelSettings['reg_no']) && trim((string) $savedLabelSettings['reg_no']) !== '') {
+            $defaultRegNo = trim((string) $savedLabelSettings['reg_no']);
+        }
+
         return view('superadmin.labels', [
             'shopName' => (string) config('delivery.shop_name', 'Christi Trade Center'),
             'shopAddress' => 'BANDKADA JUNCTION,KATUNERIYA',
             'shopPhone' => '031-22 52 606',
-            'defaultRegNo' => '26/3259',
+            'defaultRegNo' => $defaultRegNo,
+            'savedLabelSettings' => $savedLabelSettings,
+        ]);
+    }
+
+    public function saveLabelSettings(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'size_key' => ['required', 'string', Rule::in([
+                '50x50', '50x40', '60x40', '50x30',
+                '40x30-2', '40x30', '38x25-2', '50x25-2',
+                '70x50', '80x50', '100x50', 'custom',
+            ])],
+            'rotation' => ['required', 'string', Rule::in(['0', '90', '-90', '180'])],
+            'reg_no' => ['nullable', 'string', 'max:64'],
+            'settings' => ['required', 'array'],
+            'settings.customSize' => ['nullable', 'array'],
+            'settings.customSize.widthMm' => ['nullable', 'numeric', 'min:20', 'max:120'],
+            'settings.customSize.heightMm' => ['nullable', 'numeric', 'min:15', 'max:150'],
+            'settings.customSize.columns' => ['nullable', 'integer', 'min:1', 'max:4'],
+            'settings.customSize.gapMm' => ['nullable', 'numeric', 'min:0', 'max:10'],
+            'settings.offsetX' => ['nullable', 'numeric', 'min:-20', 'max:20'],
+            'settings.offsetY' => ['nullable', 'numeric', 'min:-20', 'max:20'],
+            'settings.scale' => ['nullable', 'integer', 'min:60', 'max:150'],
+            'settings.show' => ['nullable', 'array'],
+            'settings.show.*' => ['boolean'],
+            'settings.hideEmptySpecs' => ['nullable', 'boolean'],
+            'settings.showPrintBorder' => ['nullable', 'boolean'],
+            'settings.storeName' => ['nullable', 'string', 'max:120'],
+            'settings.storeAddress' => ['nullable', 'string', 'max:160'],
+            'settings.storePhone' => ['nullable', 'string', 'max:64'],
+            'settings.mrpLabel' => ['nullable', 'string', 'max:64'],
+            'settings.regLabel' => ['nullable', 'string', 'max:64'],
+            'settings.dateFormat' => ['nullable', 'string', Rule::in(['YYYY-MM-DD', 'DD/MM/YYYY', 'DD-MM-YYYY', 'MM/YYYY', 'YYYY/MM'])],
+            'settings.customNote' => ['nullable', 'string', 'max:160'],
+            'settings.customNotePos' => ['nullable', 'string', Rule::in(['below-specs', 'below-mrp', 'above-barcode'])],
+            'settings.emptyText' => ['nullable', 'string', 'max:16'],
+            'settings.paddingPreset' => ['nullable', 'string', Rule::in(['default', 'tight', 'relaxed'])],
+            'settings.uppercaseName' => ['nullable', 'boolean'],
+            'settings.nameAlign' => ['nullable', 'string', Rule::in(['center', 'left', 'right'])],
+            'settings.bold' => ['nullable', 'array'],
+            'settings.bold.*' => ['boolean'],
+            'settings.elementScale' => ['nullable', 'array'],
+            'settings.elementScale.name' => ['nullable', 'integer', 'min:60', 'max:160'],
+            'settings.elementScale.sinhala' => ['nullable', 'integer', 'min:60', 'max:160'],
+            'settings.elementScale.specs' => ['nullable', 'integer', 'min:60', 'max:160'],
+            'settings.elementScale.price' => ['nullable', 'integer', 'min:60', 'max:160'],
+            'settings.elementScale.store' => ['nullable', 'integer', 'min:60', 'max:160'],
+            'settings.elementScale.barcodeHeight' => ['nullable', 'integer', 'min:50', 'max:200'],
+            'settings.elementScale.barcodeWidth' => ['nullable', 'integer', 'min:50', 'max:100'],
+        ]);
+
+        $rawSettings = $validated['settings'];
+        foreach (['storeName', 'storeAddress', 'storePhone', 'mrpLabel', 'regLabel', 'customNote', 'emptyText'] as $strKey) {
+            if (array_key_exists($strKey, $rawSettings) && $rawSettings[$strKey] === null) {
+                $rawSettings[$strKey] = '';
+            }
+        }
+
+        $regNo = trim((string) ($validated['reg_no'] ?? ''));
+
+        $record = PosLabelSetting::updateOrCreate(
+            ['preset_key' => PosLabelSetting::DEFAULT_KEY],
+            [
+                'size_key' => $validated['size_key'],
+                'rotation' => $validated['rotation'],
+                'reg_no' => $regNo !== '' ? $regNo : null,
+                'settings' => $rawSettings,
+                'updated_by' => $request->user()?->id,
+            ]
+        );
+
+        return response()->json([
+            'saved' => true,
+            'message' => 'Label settings saved to database. Next time you print, these settings will load automatically.',
+            'data' => [
+                'size_key' => $record->size_key,
+                'rotation' => $record->rotation,
+                'reg_no' => $record->reg_no,
+                'settings' => $record->settings,
+                'updated_at' => $record->updated_at?->toIso8601String(),
+            ],
+        ]);
+    }
+
+    public function resetLabelSettings(): JsonResponse
+    {
+        if (Schema::hasTable('pos_label_settings')) {
+            PosLabelSetting::where('preset_key', PosLabelSetting::DEFAULT_KEY)->delete();
+        }
+
+        return response()->json([
+            'reset' => true,
+            'message' => 'Saved database preset cleared. Restored factory default (50×50mm 2/Row, 0°, 0mm, 100%).',
         ]);
     }
 

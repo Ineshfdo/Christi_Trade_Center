@@ -178,6 +178,8 @@ Route::middleware([
 ])->prefix('pos')->name('pos.')->group(function () {
     Route::get('/catalog', [SuperAdminPosController::class, 'catalog'])->name('catalog');
     Route::post('/labels/sinhala-name', [SuperAdminPosController::class, 'saveSinhalaName'])->name('labels.sinhala-name');
+    Route::post('/labels/settings', [SuperAdminPosController::class, 'saveLabelSettings'])->name('labels.settings.save');
+    Route::delete('/labels/settings', [SuperAdminPosController::class, 'resetLabelSettings'])->name('labels.settings.reset');
     Route::get('/products/generate-code', [SuperAdminPosController::class, 'generateProductCode'])->name('products.generate-code');
     Route::post('/products', [SuperAdminPosController::class, 'storeProduct'])->name('products.store');
     Route::patch('/products/{type}/{id}/price', [SuperAdminPosController::class, 'updateProductPrice'])
