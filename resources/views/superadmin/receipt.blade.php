@@ -63,7 +63,7 @@
 <body>
     <div class="toolbar">
         <button type="button" class="btn btn-print" id="btn-print-page">Print Receipt</button>
-        <a href="{{ route('superadmin.index') }}" class="btn">Back to POS</a>
+        <a href="{{ route('pos.index') }}" class="btn">Back to POS</a>
     </div>
 
     @php
@@ -225,6 +225,6 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/superadmin-receipt.js') }}?v={{ file_exists(public_path('js/superadmin-receipt.js')) ? filemtime(public_path('js/superadmin-receipt.js')) : '1' }}"></script>
+    <script src="{{ asset('js/pos-receipt.js') }}?v={{ file_exists(public_path('js/pos-receipt.js')) ? filemtime(public_path('js/pos-receipt.js')) : '1' }}"></script>
 </body>
 </html>

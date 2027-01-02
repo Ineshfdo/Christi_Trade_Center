@@ -128,7 +128,7 @@ class SuperAdminLoginController extends Controller
         $request->session()->put('superadmin_signed_in_at', now()->timestamp);
 
         if ($user->isSuperAdminAccount()) {
-            return redirect()->route('superadmin.index')->with('auth_toast', [
+            return redirect()->route('pos.index')->with('auth_toast', [
                 'action' => 'login',
                 'title' => 'Superadmin Signed In',
                 'message' => 'Welcome back, ' . $user->name . '!',
@@ -165,7 +165,7 @@ class SuperAdminLoginController extends Controller
         }
 
         if ($user->isSuperAdminAccount() && ! empty($user->email_verified_at)) {
-            return redirect()->route('superadmin.index');
+            return redirect()->route('pos.index');
         }
 
         if ($user->isAdmin()) {

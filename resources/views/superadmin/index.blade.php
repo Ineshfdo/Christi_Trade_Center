@@ -1879,14 +1879,14 @@
 </head>
 
 <body>
-    <div id="pos-app" class="pos-shell" data-catalog-url="{{ route('superadmin.pos.catalog') }}"
-        data-generate-code-url="{{ route('superadmin.pos.products.generate-code') }}"
-        data-store-product-url="{{ route('superadmin.pos.products.store') }}"
-        data-update-price-base-url="{{ url('/superadmin/pos/products') }}"
-        data-bills-url="{{ route('superadmin.pos.bills.index') }}"
-        data-store-bill-url="{{ route('superadmin.pos.bills.store') }}"
-        data-email-daily-url="{{ route('superadmin.pos.bills.email-daily') }}"
-        data-void-base-url="{{ url('/superadmin/pos/bills') }}" data-shop-name="{{ $shopName }}"
+    <div id="pos-app" class="pos-shell" data-catalog-url="{{ route('pos.catalog') }}"
+        data-generate-code-url="{{ route('pos.products.generate-code') }}"
+        data-store-product-url="{{ route('pos.products.store') }}"
+        data-update-price-base-url="{{ url('/pos/products') }}"
+        data-bills-url="{{ route('pos.bills.index') }}"
+        data-store-bill-url="{{ route('pos.bills.store') }}"
+        data-email-daily-url="{{ route('pos.bills.email-daily') }}"
+        data-void-base-url="{{ url('/pos/bills') }}" data-shop-name="{{ $shopName }}"
         data-shop-address="{{ $shopAddress }}" data-shop-phone="{{ $shopPhone }}"
         data-cashier-name="{{ auth()->user()->name }}">
 
@@ -1914,7 +1914,7 @@
                         <button type="button" class="btn btn-primary" id="btn-open-new-product">
                             <span>Add New Product</span>
                         </button>
-                        <a href="{{ route('superadmin.labels') }}" class="btn btn-blue">
+                        <a href="{{ route('pos.labels') }}" class="btn btn-blue">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" aria-hidden="true">
                                 <path d="M6 9V2h12v7"></path>
@@ -1957,7 +1957,7 @@
                                 <span>Sign Out</span>
                             </button>
                         </form>
-                        <a href="{{ route('superadmin.information') }}" class="btn btn-info-icon" title="POS Information" aria-label="POS Information">
+                        <a href="{{ route('pos.information') }}" class="btn btn-info-icon" title="POS Information" aria-label="POS Information">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9.5"></circle>
                                 <circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none"></circle>
@@ -2428,7 +2428,7 @@
     <div class="toast-wrap" id="pos-toasts" aria-live="polite"></div>
 
     <script
-        src="{{ asset('js/superadmin-pos.js') }}?v={{ file_exists(public_path('js/superadmin-pos.js')) ? filemtime(public_path('js/superadmin-pos.js')) : '1' }}">
+        src="{{ asset('js/pos.js') }}?v={{ file_exists(public_path('js/pos.js')) ? filemtime(public_path('js/pos.js')) : '1' }}">
     </script>
     <script
         src="{{ asset('js/sinhala-ime.js') }}?v={{ file_exists(public_path('js/sinhala-ime.js')) ? filemtime(public_path('js/sinhala-ime.js')) : '1' }}"

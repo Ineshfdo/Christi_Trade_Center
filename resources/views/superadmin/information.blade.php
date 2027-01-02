@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>POS Information — {{ $shopName }}</title>
     <style>
+        @font-face {
+            font-family: 'Lobster';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url('{{ asset('fonts/lobster.woff2') }}') format('woff2');
+        }
+
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            font-style: normal;
+            font-weight: 400 800;
+            font-display: swap;
+            src: url('{{ asset('fonts/plus-jakarta-600.woff2') }}') format('woff2');
+        }
+
         *, *::before, *::after {
             box-sizing: border-box;
         }
@@ -55,16 +71,51 @@
         .brand-wrap {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
 
-        .brand-mark {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #008C45 0 33%, #F4F5F0 33% 66%, #CD212A 66% 100%);
-            border: 1px solid var(--border);
+        .brand-flag {
+            width: 56px;
+            height: 36px;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
             flex-shrink: 0;
+        }
+
+        .brand-flag-bar {
+            flex: 1;
+        }
+
+        .brand-flag-bar.green { background: #009246; }
+        .brand-flag-bar.white { background: #ffffff; }
+        .brand-flag-bar.red { background: #C8102E; }
+
+        .brand-wordmark {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .brand-christi {
+            font-family: 'Lobster', cursive;
+            font-size: 28px;
+            line-height: 1.05;
+            font-weight: 400;
+            letter-spacing: 0.025em;
+            color: #111827;
+        }
+
+        .brand-subname {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            line-height: 1.25;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #2C7A2C;
         }
 
         .brand-title {
@@ -73,7 +124,7 @@
             margin: 0;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
         .brand-pill {
@@ -285,9 +336,16 @@
     <div class="page-shell">
         <header class="topbar">
             <div class="brand-wrap">
-                <span class="brand-mark" aria-hidden="true"></span>
+                <div class="brand-flag" aria-label="{{ $shopName }}">
+                    <div class="brand-flag-bar green"></div>
+                    <div class="brand-flag-bar white"></div>
+                    <div class="brand-flag-bar red"></div>
+                </div>
                 <h1 class="brand-title">
-                    <span>{{ $shopName }}</span>
+                    <div class="brand-wordmark">
+                        <span class="brand-christi">Christi</span>
+                        <span class="brand-subname">Trade Center</span>
+                    </div>
                     <span class="brand-pill">Information</span>
                 </h1>
             </div>
@@ -295,8 +353,8 @@
                 @if (auth()->user()?->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="btn">Admin Panel</a>
                 @endif
-                <a href="{{ route('superadmin.labels') }}" class="btn">Print Labels</a>
-                <a href="{{ route('superadmin.index') }}" class="btn btn-primary">Back to POS</a>
+                <a href="{{ route('pos.labels') }}" class="btn">Print Labels</a>
+                <a href="{{ route('pos.index') }}" class="btn btn-primary">Back to POS</a>
             </div>
         </header>
 
@@ -304,7 +362,7 @@
             <section class="card">
                 <div class="card-header">
                     <h2 class="card-title">Catalog Status &amp; Indexed Stock</h2>
-                    <a href="{{ route('superadmin.index') }}" class="win-close-btn" title="Close" aria-label="Close">
+                    <a href="{{ route('pos.index') }}" class="win-close-btn" title="Close" aria-label="Close">
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
                             <path d="M2 2l8 8M10 2l-8 8"/>
                         </svg>

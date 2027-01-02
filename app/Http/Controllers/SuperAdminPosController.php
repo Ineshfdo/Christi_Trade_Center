@@ -812,7 +812,7 @@ class SuperAdminPosController extends Controller
             'receipt_time' => $bill->created_at?->copy()->timezone('Asia/Colombo')->format('H:i:s'),
             'day_emailed' => $sentAt !== null,
             'day_emailed_at' => $sentAt ? Carbon::parse((string) $sentAt)->format('d M Y, h:i A') : null,
-            'receipt_url' => route('superadmin.pos.bills.receipt', $bill),
+            'receipt_url' => route('pos.bills.receipt', $bill),
         ];
     }
 }

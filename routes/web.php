@@ -164,10 +164,10 @@ Route::middleware([
     'superadmin',
     'throttle:60,1',
 ])->group(function () {
-    Route::get('/superadmin', [SuperAdminPosController::class, 'index'])->name('superadmin.index');
-    Route::get('/superadmin/labels', [SuperAdminPosController::class, 'labels'])->name('superadmin.labels');
-    Route::get('/superadmin/information', [SuperAdminPosController::class, 'information'])->name('superadmin.information');
-    Route::get('/superadmin/pos/bills/{posBill}/receipt', [SuperAdminPosController::class, 'receipt'])->name('superadmin.pos.bills.receipt');
+    Route::get('/pos', [SuperAdminPosController::class, 'index'])->name('pos.index');
+    Route::get('/pos/labels', [SuperAdminPosController::class, 'labels'])->name('pos.labels');
+    Route::get('/pos/information', [SuperAdminPosController::class, 'information'])->name('pos.information');
+    Route::get('/pos/bills/{posBill}/receipt', [SuperAdminPosController::class, 'receipt'])->name('pos.bills.receipt');
 });
 
 Route::middleware([
@@ -175,7 +175,7 @@ Route::middleware([
     config('jetstream.auth_session'),
     'superadmin',
     'throttle:180,1',
-])->prefix('superadmin/pos')->name('superadmin.pos.')->group(function () {
+])->prefix('pos')->name('pos.')->group(function () {
     Route::get('/catalog', [SuperAdminPosController::class, 'catalog'])->name('catalog');
     Route::post('/labels/sinhala-name', [SuperAdminPosController::class, 'saveSinhalaName'])->name('labels.sinhala-name');
     Route::get('/products/generate-code', [SuperAdminPosController::class, 'generateProductCode'])->name('products.generate-code');
