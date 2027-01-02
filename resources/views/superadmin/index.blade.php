@@ -1703,52 +1703,189 @@
         /* Thermal Receipt Preview */
 @include('superadmin._receipt-styles')
 
-        /* History Table */
+        /* History Modal (Simple, clean single-line table & summary strip) */
         .history-summary {
+            flex-shrink: 0;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-            gap: 8px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
         }
 
         .history-stat {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
             padding: 10px 12px;
+            border-right: 1px solid var(--border-subtle);
+            min-width: 0;
         }
 
-        .history-filters {
+        .history-stat:last-child {
+            border-right: none;
+        }
+
+        .history-stat .kpi-label {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .history-stat .kpi-value {
+            font-size: 14.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .history-daily-strip {
+            flex-shrink: 0;
             display: flex;
-            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
             gap: 8px;
         }
 
+        .history-daily-days {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .history-all-days-chip {
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .history-day-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 32px;
+            padding: 0 13px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.005em;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .history-day-chip:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .history-day-chip.is-active {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+        }
+
+        .history-day-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .history-day-dot.is-sent {
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        }
+
+        .history-day-dot.is-pending {
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+        }
+
+        .history-day-chip.is-active .history-day-dot.is-sent {
+            background: #4ade80;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.24);
+        }
+
+        .history-day-chip.is-active .history-day-dot.is-pending {
+            background: #fbbf24;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.26);
+        }
+
+        .history-filters {
+            flex-shrink: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
         .table-wrap {
-            overflow-x: auto;
+            flex: 1;
+            min-height: 180px;
+            overflow: auto;
             border: 1px solid var(--border-subtle);
             border-radius: 10px;
+            background: #ffffff;
         }
 
         table.pos-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 12px;
+            font-size: 12.5px;
         }
 
         table.pos-table th,
         table.pos-table td {
-            padding: 9px 10px;
+            padding: 9px 12px;
             text-align: left;
-            border-bottom: 1px solid var(--border-subtle);
+            border-bottom: 1px solid #f1f5f9;
             vertical-align: middle;
+            white-space: nowrap;
         }
 
         table.pos-table th {
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-            font-size: 11px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 10.5px;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        table.pos-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.pos-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        table.pos-table td.is-num,
+        table.pos-table th.is-num {
+            text-align: right;
+        }
+
+        table.pos-table td.is-center,
+        table.pos-table th.is-center {
+            text-align: center;
+        }
+
+        @media (max-width: 720px) {
+            .history-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .history-stat {
+                border-bottom: 1px solid var(--border-subtle);
+            }
         }
 
         .status-pill {
@@ -2300,7 +2437,7 @@
     <div class="modal-backdrop hidden" id="history-modal" data-static-backdrop="true">
         <div class="modal-card wide">
             <div class="modal-header">
-                <span class="modal-title">POS Bills &amp; Daily Sales History (Locked)</span>
+                <span class="modal-title">Bills &amp; Sales History</span>
                 <button type="button" class="win-close-btn" data-close-modal="history-modal" title="Close" aria-label="Close">
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
                         <path d="M2 2l8 8M10 2l-8 8"/>
@@ -2309,16 +2446,16 @@
             </div>
             <div class="modal-body">
                 <div class="history-summary" id="history-summary-cards"></div>
-                <div id="history-daily-strip" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+                <div id="history-daily-strip" class="history-daily-strip"></div>
                 <div class="history-filters">
                     <input type="text" id="history-search" class="field-input" style="flex:1;min-width:180px;"
-                        placeholder="Search bill #, customer name, phone...">
+                        placeholder="Search bill # or customer...">
                     <select id="history-status" class="filter-select" style="display:none;">
                         <option value="">All Statuses</option>
                     </select>
                     <input type="date" id="history-date" class="filter-select">
                     <button type="button" class="btn" id="btn-history-filter">Filter</button>
-                    <button type="button" class="btn btn-primary" id="btn-email-daily-report">Email Day Sales</button>
+                    <button type="button" class="btn btn-primary" id="btn-email-daily-report" disabled title="Active Monday–Saturday after 9:00 PM, Sunday after 2:00 PM">Email Day Sales</button>
                 </div>
                 <div class="table-wrap">
                     <table class="pos-table">
@@ -2327,21 +2464,41 @@
                                 <th>Bill #</th>
                                 <th>Date / Time</th>
                                 <th>Customer</th>
-                                <th>Items</th>
-                                <th>Method</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th>Day Email</th>
-                                <th>Actions</th>
+                                <th class="is-center">Items</th>
+                                <th>Payment</th>
+                                <th class="is-num">Total</th>
+                                <th class="is-num">Receipt</th>
                             </tr>
                         </thead>
                         <tbody id="history-table-body">
                             <tr>
-                                <td colspan="9" style="text-align:center;color:#64748b;">Loading bills...</td>
+                                <td colspan="7" style="text-align:center;color:#64748b;">Loading bills...</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Create / Price Change Confirmation Modal -->
+    <div class="modal-backdrop hidden" id="pos-action-confirm-modal" data-static-backdrop="true" style="z-index:80;">
+        <div class="modal-card" style="max-width:440px;">
+            <div class="modal-header">
+                <span class="modal-title" id="pos-confirm-modal-title">Confirm Action</span>
+                <button type="button" class="win-close-btn" id="btn-pos-confirm-close" title="Close" aria-label="Close">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
+                        <path d="M2 2l8 8M10 2l-8 8"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" style="gap:10px;">
+                <div id="pos-confirm-modal-message" style="font-size:13.5px;color:#0f172a;line-height:1.5;"></div>
+                <div id="pos-confirm-modal-details" style="font-size:12.5px;color:#475569;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;display:grid;gap:4px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="btn-pos-confirm-cancel">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-pos-confirm-accept">Confirm</button>
             </div>
         </div>
     </div>

@@ -168,7 +168,7 @@ class SuperAdminPosController extends Controller
             ->where('status', PosBill::STATUS_PAID)
             ->groupBy(DB::raw('DATE(created_at)'))
             ->orderByDesc('bill_date')
-            ->limit(30)
+            ->limit(62)
             ->get();
 
         $actualCountByDate = $dailyCounts->mapWithKeys(fn ($r) => [(string) $r->bill_date => (int) $r->bills_count]);
@@ -196,6 +196,7 @@ class SuperAdminPosController extends Controller
             'bills' => $bills,
             'summary' => $this->buildTodaySummary(),
             'daily_history' => $dailyRows,
+            'today_date' => Carbon::now('Asia/Colombo')->toDateString(),
         ]);
     }
 
@@ -204,7 +205,25 @@ class SuperAdminPosController extends Controller
         $dateInput = trim((string) $request->input('date', ''));
         $targetDate = ($dateInput !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateInput))
             ? $dateInput
-            : Carbon::today()->toDateString();
+            : Carbon::now('Asia/Colombo')->toDateString();
+
+        $actualPaidCount = PosBill::query()
+            ->whereDate('created_at', $targetDate)
+            ->where('status', PosBill::STATUS_PAID)
+            ->count();
+
+        $existingReport = PosDailySalesReport::whereDate('report_date', $targetDate)->first();
+        if ($existingReport && (int) $existingReport->bills_count >= $actualPaidCount) {
+            return response()->json([
+                'message' => 'Daily sales email has already been sent for ' . Carbon::parse($targetDate)->format('d M Y') . '.',
+            ], 422);
+        }
+
+        if (! $service->isEmailDaySalesWindowOpen()) {
+            return response()->json([
+                'message' => $service->emailWindowBlockedMessage(),
+            ], 422);
+        }
 
         $report = $service->sendReportForDate($targetDate, true);
 
@@ -874,7 +893,8 @@ class SuperAdminPosController extends Controller
 
     private function serializeBill(PosBill $bill, $sentReports = null): array
     {
-        $billDate = $bill->created_at?->toDateString();
+        $localCreatedAt = $bill->created_at?->copy()->timezone('Asia/Colombo');
+        $billDate = $localCreatedAt?->toDateString();
         $sentAt = null;
         if ($billDate !== null) {
             if ($sentReports !== null) {
@@ -905,14 +925,14 @@ class SuperAdminPosController extends Controller
             'items_count' => collect($bill->items ?? [])->sum('quantity'),
             'notes' => $bill->notes,
             'status' => $bill->status,
-            'voided_at' => $bill->voided_at?->format('d M Y, h:i A'),
+            'voided_at' => $bill->voided_at?->copy()->timezone('Asia/Colombo')->format('d M Y, h:i A'),
             'void_reason' => $bill->void_reason,
             'cashier_name' => $bill->cashier?->name ?? 'Super Admin',
-            'created_at' => $bill->created_at?->format('d M Y, h:i A'),
-            'receipt_date' => $bill->created_at?->copy()->timezone('Asia/Colombo')->format('Y-m-d'),
-            'receipt_time' => $bill->created_at?->copy()->timezone('Asia/Colombo')->format('H:i:s'),
+            'created_at' => $localCreatedAt?->format('d M Y, h:i A'),
+            'receipt_date' => $localCreatedAt?->format('Y-m-d'),
+            'receipt_time' => $localCreatedAt?->format('H:i:s'),
             'day_emailed' => $sentAt !== null,
-            'day_emailed_at' => $sentAt ? Carbon::parse((string) $sentAt)->format('d M Y, h:i A') : null,
+            'day_emailed_at' => $sentAt ? Carbon::parse((string) $sentAt)->timezone('Asia/Colombo')->format('d M Y, h:i A') : null,
             'receipt_url' => route('pos.bills.receipt', $bill),
         ];
     }

@@ -74,6 +74,20 @@
             gap: 12px;
         }
 
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .brand-link:hover {
+            opacity: 0.85;
+        }
+
         .brand-flag {
             width: 56px;
             height: 36px;
@@ -336,16 +350,18 @@
     <div class="page-shell">
         <header class="topbar">
             <div class="brand-wrap">
-                <div class="brand-flag" aria-label="{{ $shopName }}">
-                    <div class="brand-flag-bar green"></div>
-                    <div class="brand-flag-bar white"></div>
-                    <div class="brand-flag-bar red"></div>
-                </div>
-                <h1 class="brand-title">
-                    <div class="brand-wordmark">
+                <a href="{{ route('pos.index') }}" class="brand-link" title="Go to POS" aria-label="{{ $shopName }} — Go to POS">
+                    <span class="brand-flag" aria-hidden="true">
+                        <span class="brand-flag-bar green"></span>
+                        <span class="brand-flag-bar white"></span>
+                        <span class="brand-flag-bar red"></span>
+                    </span>
+                    <span class="brand-wordmark">
                         <span class="brand-christi">Christi</span>
                         <span class="brand-subname">Trade Center</span>
-                    </div>
+                    </span>
+                </a>
+                <h1 class="brand-title">
                     <span class="brand-pill">Information</span>
                 </h1>
             </div>

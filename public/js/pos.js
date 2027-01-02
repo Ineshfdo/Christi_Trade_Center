@@ -39,6 +39,8 @@
         voidingBillId: null,
         isSubmitting: false,
         latestBills: [],
+        dailyHistory: [],
+        todayColomboDate: '',
         afterTenPmCheckedDate: null,
     };
 
@@ -98,6 +100,7 @@
         historySearch: document.getElementById('history-search'),
         historyStatus: document.getElementById('history-status'),
         historyDate: document.getElementById('history-date'),
+        historyFilterBtn: document.getElementById('btn-history-filter'),
         emailDailyBtn: document.getElementById('btn-email-daily-report'),
         historyTableBody: document.getElementById('history-table-body'),
         voidModal: document.getElementById('void-modal'),
@@ -110,7 +113,47 @@
         removeModalMessage: document.getElementById('remove-modal-message'),
         removeItemName: document.getElementById('remove-item-name'),
         confirmRemoveItemBtn: document.getElementById('btn-confirm-remove-item'),
+        actionConfirmModal: document.getElementById('pos-action-confirm-modal'),
+        actionConfirmTitle: document.getElementById('pos-confirm-modal-title'),
+        actionConfirmMessage: document.getElementById('pos-confirm-modal-message'),
+        actionConfirmDetails: document.getElementById('pos-confirm-modal-details'),
+        actionConfirmCloseBtn: document.getElementById('btn-pos-confirm-close'),
+        actionConfirmCancelBtn: document.getElementById('btn-pos-confirm-cancel'),
+        actionConfirmAcceptBtn: document.getElementById('btn-pos-confirm-accept'),
     };
+
+    let pendingConfirmResolve = null;
+
+    function resolvePosConfirmation(confirmed) {
+        const resolve = pendingConfirmResolve;
+        pendingConfirmResolve = null;
+        closeModal(els.actionConfirmModal);
+        if (resolve) resolve(Boolean(confirmed));
+    }
+
+    function askPosConfirmation({ title, messageHtml, detailsHtml, confirmLabel }) {
+        if (!els.actionConfirmModal) {
+            return Promise.resolve(true);
+        }
+        if (pendingConfirmResolve) {
+            pendingConfirmResolve(false);
+            pendingConfirmResolve = null;
+        }
+        if (els.actionConfirmTitle) els.actionConfirmTitle.textContent = title || 'Confirm Action';
+        if (els.actionConfirmMessage) els.actionConfirmMessage.innerHTML = messageHtml || '';
+        if (els.actionConfirmDetails) {
+            els.actionConfirmDetails.innerHTML = detailsHtml || '';
+            els.actionConfirmDetails.style.display = detailsHtml ? 'grid' : 'none';
+        }
+        if (els.actionConfirmAcceptBtn) {
+            els.actionConfirmAcceptBtn.textContent = confirmLabel || 'Confirm';
+        }
+        openModal(els.actionConfirmModal);
+        els.actionConfirmAcceptBtn?.focus();
+        return new Promise((resolve) => {
+            pendingConfirmResolve = resolve;
+        });
+    }
 
     function money(value) {
         const num = Number(value) || 0;
@@ -970,7 +1013,7 @@
     }
 
     async function loadBillsHistory() {
-        els.historyTableBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;">Loading bills...</td></tr>';
+        els.historyTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">Loading bills...</td></tr>';
 
         const params = new URLSearchParams();
         if (els.historySearch.value.trim()) params.set('q', els.historySearch.value.trim());
@@ -984,32 +1027,201 @@
             if (!res.ok) throw new Error('Failed to load bills history.');
             const data = await res.json();
             state.latestBills = Array.isArray(data.bills) ? data.bills : [];
+            state.dailyHistory = Array.isArray(data.daily_history) ? data.daily_history : [];
+            if (typeof data.today_date === 'string' && data.today_date !== '') {
+                state.todayColomboDate = data.today_date;
+            }
             updateSummaryKpis(data.summary);
             renderHistorySummary(data.summary);
-            renderDailyHistoryStrip(Array.isArray(data.daily_history) ? data.daily_history : []);
+            renderDailyHistoryStrip(state.dailyHistory);
             renderHistoryRows(state.latestBills);
+            syncEmailDailyButtonState();
         } catch (err) {
-            els.historyTableBody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#dc2626;">${escapeHtml(err.message)}</td></tr>`;
+            els.historyTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#dc2626;">${escapeHtml(err.message)}</td></tr>`;
         }
+    }
+
+    function formatShortDateLabel(isoDate) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
+        if (!match) return isoDate || '';
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const mIdx = Number.parseInt(match[2], 10) - 1;
+        return `${match[3]} ${months[mIdx] || match[2]}`;
     }
 
     function renderDailyHistoryStrip(days) {
         if (!els.historyDailyStrip) return;
-        const selectedDate = els.historyDate.value || '';
-        const allBtnClass = selectedDate === '' ? 'btn btn-primary' : 'btn';
-        let html = `<span style="font-size:11.5px;font-weight:700;color:#64748b;margin-right:4px;">Daily History:</span>`;
-        html += `<button type="button" class="${allBtnClass}" style="padding:4px 10px;font-size:11.5px;" data-history-day="">All Days</button>`;
-        days.forEach((day) => {
+        const selectedDate = (els.historyDate.value || '').trim();
+        const todayDate = state.todayColomboDate || getColomboTodayDateString();
+        const currentMonthPrefix = todayDate.slice(0, 7);
+        const visibleDays = days.filter((day) => String(day.date || '').startsWith(currentMonthPrefix));
+        const allClass = selectedDate === ''
+            ? 'history-day-chip history-all-days-chip is-active'
+            : 'history-day-chip history-all-days-chip';
+        let daysHtml = '';
+        if (selectedDate !== '' && !visibleDays.some((d) => d.date === selectedDate)) {
+            const matchedDay = days.find((d) => d.date === selectedDate);
+            const shortSelected = escapeHtml(formatShortDateLabel(selectedDate));
+            const dotClass = matchedDay?.emailed ? 'history-day-dot is-sent' : 'history-day-dot is-pending';
+            const totalSales = matchedDay ? matchedDay.total_sales : 0;
+            const tooltip = matchedDay
+                ? `${matchedDay.date_label} · ${matchedDay.bills_count} bills · ${money(matchedDay.total_sales)} · ${matchedDay.emailed ? 'Emailed' : 'Not Emailed'}`
+                : selectedDate;
+            daysHtml += `<button type="button" class="history-day-chip is-active" data-history-day="${escapeHtml(selectedDate)}" title="${escapeHtml(tooltip)}"><span class="${dotClass}" aria-hidden="true"></span><span>${shortSelected} &middot; ${money(totalSales)}</span></button>`;
+        }
+        visibleDays.forEach((day) => {
             const active = selectedDate === day.date;
-            const cls = active ? 'btn btn-primary' : 'btn';
-            const mailedTag = day.emailed ? ' &middot; Emailed' : ' &middot; Not Emailed';
-            html += `<button type="button" class="${cls}" style="padding:4px 10px;font-size:11.5px;" data-history-day="${escapeHtml(day.date)}">${escapeHtml(day.date_label)} (${day.bills_count} &middot; ${money(day.total_sales)}${mailedTag})</button>`;
+            const cls = active ? 'history-day-chip is-active' : 'history-day-chip';
+            const dotClass = day.emailed ? 'history-day-dot is-sent' : 'history-day-dot is-pending';
+            const mailLabel = day.emailed ? 'Emailed' : 'Not Emailed';
+            const shortDate = escapeHtml((day.date_label || '').replace(/\s+\d{4}$/, ''));
+            const tooltip = `${day.date_label} · ${day.bills_count} bills · ${money(day.total_sales)} · ${mailLabel}`;
+            daysHtml += `<button type="button" class="${cls}" data-history-day="${escapeHtml(day.date)}" title="${escapeHtml(tooltip)}"><span class="${dotClass}" aria-hidden="true"></span><span>${shortDate} &middot; ${money(day.total_sales)}</span></button>`;
         });
-        els.historyDailyStrip.innerHTML = html;
+        const historyIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>';
+        const allDaysBtn = `<button type="button" class="${allClass}" data-history-day="" title="View all days sales history">${historyIcon}<span>All Days</span></button>`;
+        els.historyDailyStrip.innerHTML = `<div class="history-daily-days">${daysHtml}</div>${allDaysBtn}`;
+    }
+
+    let isSendingDailyEmail = false;
+
+    function getColomboEmailWindowStatus() {
+        try {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Colombo',
+                weekday: 'short',
+                hour: 'numeric',
+                hourCycle: 'h23',
+            }).formatToParts(new Date());
+            const weekday = parts.find((p) => p.type === 'weekday')?.value || '';
+            const hour = Number.parseInt(parts.find((p) => p.type === 'hour')?.value || '0', 10);
+            const isSunday = weekday === 'Sun';
+            const requiredHour = isSunday ? 14 : 21;
+            const active = Number.isFinite(hour) && hour >= requiredHour;
+            return {
+                active,
+                tooltip: active
+                    ? 'Email daily sales report'
+                    : (isSunday
+                        ? 'Active on Sunday after 2:00 PM (Sri Lanka time)'
+                        : 'Active Monday–Saturday after 9:00 PM (Sri Lanka time)'),
+            };
+        } catch (err) {
+            const now = new Date();
+            const isSunday = now.getDay() === 0;
+            const active = now.getHours() >= (isSunday ? 14 : 21);
+            return {
+                active,
+                tooltip: active
+                    ? 'Email daily sales report'
+                    : (isSunday
+                        ? 'Active on Sunday after 2:00 PM'
+                        : 'Active Monday–Saturday after 9:00 PM'),
+            };
+        }
+    }
+
+    function getColomboTodayDateString() {
+        try {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Colombo',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            }).formatToParts(new Date());
+            const y = parts.find((p) => p.type === 'year')?.value;
+            const m = parts.find((p) => p.type === 'month')?.value;
+            const d = parts.find((p) => p.type === 'day')?.value;
+            if (y && m && d) return `${y}-${m}-${d}`;
+        } catch (err) {
+            // Fallback to local calendar date
+        }
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getEmailDailyEligibility() {
+        const selectedDate = (els.historyDate?.value || '').trim();
+        if (selectedDate === '') {
+            return {
+                hidden: true,
+                active: false,
+                label: 'Email Day Sales',
+                tooltip: '',
+            };
+        }
+
+        const days = Array.isArray(state.dailyHistory) ? state.dailyHistory : [];
+        const matchedDay = days.find((d) => d.date === selectedDate);
+        const todayDate = state.todayColomboDate || getColomboTodayDateString();
+
+        if (matchedDay && matchedDay.emailed) {
+            return {
+                hidden: false,
+                active: false,
+                label: 'Already Emailed',
+                tooltip: `Daily sales email has already been sent for ${matchedDay.date_label || selectedDate}.`,
+            };
+        }
+
+        const windowStatus = getColomboEmailWindowStatus();
+        if (!windowStatus.active) {
+            return {
+                hidden: false,
+                active: false,
+                label: 'Email Day Sales',
+                tooltip: windowStatus.tooltip,
+            };
+        }
+
+        if (selectedDate === todayDate && !matchedDay) {
+            return {
+                hidden: false,
+                active: false,
+                label: 'Email Day Sales',
+                tooltip: 'No paid bills recorded for today yet.',
+            };
+        }
+
+        return {
+            hidden: false,
+            active: true,
+            label: 'Email Day Sales',
+            tooltip: matchedDay
+                ? `Email daily sales report for ${matchedDay.date_label || selectedDate}`
+                : 'Email daily sales report',
+        };
+    }
+
+    function syncHistoryFilterControls() {
+        const hasSpecificDate = (els.historyDate?.value || '').trim() !== '';
+        if (els.historyDate) {
+            els.historyDate.style.display = hasSpecificDate ? 'none' : '';
+        }
+        if (els.historyFilterBtn) {
+            els.historyFilterBtn.style.display = hasSpecificDate ? 'none' : '';
+        }
+    }
+
+    function syncEmailDailyButtonState() {
+        syncHistoryFilterControls();
+        if (!els.emailDailyBtn || isSendingDailyEmail) return;
+        const status = getEmailDailyEligibility();
+        els.emailDailyBtn.style.display = status.hidden ? 'none' : '';
+        els.emailDailyBtn.disabled = !status.active;
+        els.emailDailyBtn.textContent = status.label;
+        els.emailDailyBtn.title = status.tooltip;
     }
 
     async function handleEmailDailyReport() {
         if (!CONFIG.emailDailyUrl || !els.emailDailyBtn) return;
+        const eligibility = getEmailDailyEligibility();
+        if (!eligibility.active) {
+            syncEmailDailyButtonState();
+            showToast(eligibility.tooltip, 'warn');
+            return;
+        }
+        isSendingDailyEmail = true;
         els.emailDailyBtn.disabled = true;
         els.emailDailyBtn.textContent = 'Sending...';
         try {
@@ -1033,8 +1245,8 @@
         } catch (err) {
             showToast(err.message || 'Email failed.', 'error');
         } finally {
-            els.emailDailyBtn.disabled = false;
-            els.emailDailyBtn.textContent = 'Email Day Sales';
+            isSendingDailyEmail = false;
+            syncEmailDailyButtonState();
         }
     }
 
@@ -1052,29 +1264,24 @@
 
     function renderHistoryRows(bills) {
         if (bills.length === 0) {
-            els.historyTableBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;">No bills found.</td></tr>';
+            els.historyTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">No bills found.</td></tr>';
             return;
         }
 
         const fragment = document.createDocumentFragment();
         bills.forEach((bill) => {
             const tr = document.createElement('tr');
-            const statusClass = bill.status === 'voided' ? 'status-voided' : 'status-paid';
-            const emailBadge = bill.day_emailed
-                ? `<span class="status-pill email-sent" title="Emailed on ${escapeHtml(bill.day_emailed_at || '')}">Emailed</span>`
-                : `<span class="status-pill email-pending">Not Emailed</span>`;
+            const customerTitle = bill.customer_phone ? `Phone: ${bill.customer_phone}` : '';
 
             tr.innerHTML = `
                 <td><strong>${escapeHtml(bill.bill_number)}</strong></td>
-                <td>${escapeHtml(bill.created_at)}</td>
-                <td>${escapeHtml(bill.customer_name)}${bill.customer_phone ? `<br><span style="color:#64748b;font-size:11px;">${escapeHtml(bill.customer_phone)}</span>` : ''}</td>
-                <td>${bill.items_count}</td>
+                <td style="color:#475569;">${escapeHtml(bill.created_at)}</td>
+                <td title="${escapeHtml(customerTitle)}">${escapeHtml(bill.customer_name)}</td>
+                <td class="is-center">${bill.items_count}</td>
                 <td>${escapeHtml(bill.payment_method_label)}</td>
-                <td><strong>${money(bill.total_amount)}</strong></td>
-                <td><span class="status-pill ${statusClass}">${escapeHtml(bill.status)}</span></td>
-                <td>${emailBadge}</td>
-                <td>
-                    <button type="button" class="btn" style="padding:4px 8px;font-size:11px;" data-preview-bill-id="${bill.id}">Receipt</button>
+                <td class="is-num"><strong>${money(bill.total_amount)}</strong></td>
+                <td class="is-num">
+                    <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" data-preview-bill-id="${bill.id}">Receipt</button>
                 </td>
             `;
             fragment.appendChild(tr);
@@ -1286,6 +1493,9 @@
     }
 
     function openPriceEditForBillProduct() {
+        if (els.actionConfirmModal && !els.actionConfirmModal.classList.contains('hidden')) {
+            return;
+        }
         if (els.priceEditModal && !els.priceEditModal.classList.contains('hidden')) {
             els.priceEditForm?.requestSubmit();
             return;
@@ -1587,7 +1797,25 @@
 
     els.newProductForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!CONFIG.storeProductUrl || !els.saveNewProductBtn) return;
+        if (!CONFIG.storeProductUrl || !els.saveNewProductBtn || pendingConfirmResolve) return;
+
+        const productName = (els.newProductName?.value || '').trim();
+        const productCode = (els.newProductCode?.value || '').trim().toUpperCase();
+        const deptLabel = els.newProductDept?.selectedOptions?.[0]?.textContent?.trim() || 'Catalog';
+        const sellingPrice = Number(document.getElementById('new-product-price')?.value || 0);
+        const costPrice = Number(document.getElementById('new-product-cost')?.value || 0);
+        const qty = Number.parseInt(document.getElementById('new-product-qty')?.value || '0', 10) || 0;
+
+        const confirmed = await askPosConfirmation({
+            title: 'Confirm Create Product',
+            messageHtml: `Do you want to create <strong>${escapeHtml(productName)}</strong> and send the notification email?`,
+            detailsHtml: `
+                <div><strong>Department:</strong> ${escapeHtml(deptLabel)} &middot; <strong>Code:</strong> ${escapeHtml(productCode)}</div>
+                <div><strong>Selling Price:</strong> ${money(sellingPrice)} &middot; <strong>Cost Price:</strong> ${money(costPrice)} &middot; <strong>Stock Qty:</strong> ${qty}</div>
+            `,
+            confirmLabel: 'Yes, Create Product',
+        });
+        if (!confirmed) return;
 
         els.saveNewProductBtn.disabled = true;
         els.saveNewProductBtn.textContent = 'Saving...';
@@ -1627,6 +1855,7 @@
 
     els.priceEditForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (pendingConfirmResolve) return;
         const line = state.cart.find((c) => c.key === state.editingPriceKey);
         const nextPrice = Number(els.priceEditInput.value);
         if (!line || !Number.isFinite(nextPrice) || nextPrice < 0) return;
@@ -1639,6 +1868,17 @@
             closeModal(els.priceEditModal);
             return;
         }
+
+        const confirmed = await askPosConfirmation({
+            title: 'Confirm Price Change',
+            messageHtml: `Do you want to change the price of <strong>${escapeHtml(line.name)}</strong> and send the notification email?`,
+            detailsHtml: `
+                <div><strong>Current Price:</strong> ${money(line.catalog_price)}</div>
+                <div><strong>New Price:</strong> <span style="color:#15803d;font-weight:700;">${money(roundedPrice)}</span></div>
+            `,
+            confirmLabel: 'Yes, Change Price',
+        });
+        if (!confirmed) return;
 
         if (els.applyPriceSubmitBtn) {
             els.applyPriceSubmitBtn.disabled = true;
@@ -1692,23 +1932,49 @@
         if (otherOpen) {
             return;
         }
+        if (els.historySearch) {
+            els.historySearch.value = '';
+        }
+        if (els.historyDate) {
+            els.historyDate.value = state.todayColomboDate || getColomboTodayDateString();
+        }
+        syncEmailDailyButtonState();
         openModal(els.historyModal);
         loadBillsHistory();
     }
 
     document.getElementById('btn-open-history')?.addEventListener('click', openBillsHistory);
 
-    document.getElementById('btn-history-filter')?.addEventListener('click', loadBillsHistory);
+    els.historyFilterBtn?.addEventListener('click', loadBillsHistory);
+    els.historyDate?.addEventListener('change', () => {
+        syncEmailDailyButtonState();
+        loadBillsHistory();
+    });
     els.emailDailyBtn?.addEventListener('click', handleEmailDailyReport);
     els.historyDailyStrip?.addEventListener('click', (e) => {
         const dayBtn = e.target.closest('[data-history-day]');
         if (!dayBtn) return;
         els.historyDate.value = dayBtn.dataset.historyDay || '';
+        syncEmailDailyButtonState();
         loadBillsHistory();
+    });
+    let historySearchTimer = null;
+    els.historySearch.addEventListener('input', () => {
+        if (historySearchTimer) {
+            clearTimeout(historySearchTimer);
+        }
+        historySearchTimer = setTimeout(() => {
+            historySearchTimer = null;
+            loadBillsHistory();
+        }, 250);
     });
     els.historySearch.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
+            if (historySearchTimer) {
+                clearTimeout(historySearchTimer);
+                historySearchTimer = null;
+            }
             loadBillsHistory();
         }
     });
@@ -1745,6 +2011,10 @@
             closeModal(document.getElementById(btn.dataset.closeModal));
         });
     });
+
+    els.actionConfirmAcceptBtn?.addEventListener('click', () => resolvePosConfirmation(true));
+    els.actionConfirmCancelBtn?.addEventListener('click', () => resolvePosConfirmation(false));
+    els.actionConfirmCloseBtn?.addEventListener('click', () => resolvePosConfirmation(false));
 
     function moveBillSelection(delta) {
         if (state.cart.length === 0) return;
@@ -1804,6 +2074,11 @@
                 }
             }
         } else if (e.key === 'Escape') {
+            if (els.actionConfirmModal && !els.actionConfirmModal.classList.contains('hidden')) {
+                e.preventDefault();
+                resolvePosConfirmation(false);
+                return;
+            }
             if (!hasOpenModal && state.searchQuery.trim() !== '') {
                 resetSearchAfterSelect();
             }
@@ -1812,7 +2087,11 @@
 
     // Boot
     updateClock();
-    setInterval(updateClock, 1000);
+    syncEmailDailyButtonState();
+    setInterval(() => {
+        updateClock();
+        syncEmailDailyButtonState();
+    }, 1000);
     restoreDraftBill();
     renderBill();
     loadCatalog(false);

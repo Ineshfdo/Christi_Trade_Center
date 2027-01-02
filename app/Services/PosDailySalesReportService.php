@@ -58,7 +58,7 @@ class PosDailySalesReportService
 
             $serializedBills[] = [
                 'bill_number' => $bill->bill_number,
-                'time' => $bill->created_at?->format('h:i A') ?? '',
+                'time' => $bill->created_at?->copy()->timezone('Asia/Colombo')->format('h:i A') ?? '',
                 'customer_name' => $bill->customer_name ?: 'Walk-in Customer',
                 'payment_method_label' => $bill->paymentMethodLabel(),
                 'cashier_name' => $bill->cashier?->name ?: 'Cashier',
@@ -93,6 +93,28 @@ class PosDailySalesReportService
                 'sent_at' => now(),
             ]
         );
+    }
+
+    public function isEmailDaySalesWindowOpen(?Carbon $nowColombo = null): bool
+    {
+        $localNow = ($nowColombo ? $nowColombo->copy() : Carbon::now('Asia/Colombo'))->timezone('Asia/Colombo');
+
+        if ($localNow->isSunday()) {
+            return $localNow->hour >= 14;
+        }
+
+        return $localNow->hour >= 21;
+    }
+
+    public function emailWindowBlockedMessage(?Carbon $nowColombo = null): string
+    {
+        $localNow = ($nowColombo ? $nowColombo->copy() : Carbon::now('Asia/Colombo'))->timezone('Asia/Colombo');
+
+        if ($localNow->isSunday()) {
+            return 'Email Day Sales is only active on Sunday after 2:00 PM (Sri Lanka time).';
+        }
+
+        return 'Email Day Sales is only active Monday to Saturday after 9:00 PM (Sri Lanka time).';
     }
 
     /**
