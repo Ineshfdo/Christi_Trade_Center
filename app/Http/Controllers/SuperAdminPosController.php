@@ -499,6 +499,11 @@ class SuperAdminPosController extends Controller
             'settings.elementScale.store' => ['nullable', 'integer', 'min:60', 'max:160'],
             'settings.elementScale.barcodeHeight' => ['nullable', 'integer', 'min:50', 'max:200'],
             'settings.elementScale.barcodeWidth' => ['nullable', 'integer', 'min:50', 'max:100'],
+            'settings.customFields' => ['nullable', 'array', 'max:12'],
+            'settings.customFields.*.id' => ['nullable', 'string', 'max:40'],
+            'settings.customFields.*.label' => ['nullable', 'string', 'max:80'],
+            'settings.customFields.*.value' => ['nullable', 'string', 'max:120'],
+            'settings.customFields.*.enabled' => ['nullable', 'boolean'],
         ]);
 
         $rawSettings = $validated['settings'];
@@ -506,6 +511,22 @@ class SuperAdminPosController extends Controller
             if (array_key_exists($strKey, $rawSettings) && $rawSettings[$strKey] === null) {
                 $rawSettings[$strKey] = '';
             }
+        }
+
+        if (! isset($rawSettings['customFields']) || ! is_array($rawSettings['customFields'])) {
+            $rawSettings['customFields'] = [];
+        } else {
+            $rawSettings['customFields'] = array_values(array_map(function ($field) {
+                $row = is_array($field) ? $field : [];
+                $id = trim((string) ($row['id'] ?? ''));
+
+                return [
+                    'id' => $id !== '' ? substr($id, 0, 40) : ('cf_' . uniqid()),
+                    'label' => trim((string) ($row['label'] ?? '')),
+                    'value' => trim((string) ($row['value'] ?? '')),
+                    'enabled' => array_key_exists('enabled', $row) ? (bool) $row['enabled'] : true,
+                ];
+            }, $rawSettings['customFields']));
         }
 
         $regNo = trim((string) ($validated['reg_no'] ?? ''));

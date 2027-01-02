@@ -28,6 +28,7 @@
     const elBatchNo = document.getElementById('label-batch-no');
     const elVolume = document.getElementById('label-volume');
     const elIngred = document.getElementById('label-ingred');
+    const elCustomFormFields = document.getElementById('custom-form-fields');
     const elPrice = document.getElementById('label-price');
     const elTagQty = document.getElementById('label-tag-qty');
     const elTagQtyHint = document.getElementById('tag-qty-hint');
@@ -62,6 +63,8 @@
     const elBtnToggleCustomize = document.getElementById('btn-toggle-customize');
     const elBtnCloseCustomize = document.getElementById('btn-close-customize');
     const elCustomizePanel = document.getElementById('customize-panel');
+    const elCustomFieldsList = document.getElementById('custom-fields-list');
+    const elBtnAddCustomField = document.getElementById('btn-add-custom-field');
     const elBtnResetCustomize = document.getElementById('btn-reset-customize');
     const elBtnResetAllDefaults = document.getElementById('btn-reset-all-defaults');
 
@@ -196,6 +199,7 @@
             },
             hideEmptySpecs: false,
             showPrintBorder: false,
+            customFields: [],
             storeName: defaultShopName,
             storeAddress: defaultShopAddress,
             storePhone: defaultShopPhone,
@@ -373,7 +377,166 @@
             defaults.elementScale.barcodeWidth = Math.round(clampNumber(parsed.elementScale.barcodeWidth, 50, 100, 92));
         }
 
+        if (Array.isArray(parsed.customFields)) {
+            defaults.customFields = parsed.customFields
+                .slice(0, 12)
+                .map((field, idx) => sanitizeCustomField(field, idx));
+        }
+
         return defaults;
+    }
+
+    function sanitizeCustomField(field, idx = 0) {
+        const row = field && typeof field === 'object' ? field : {};
+        const rawId = typeof row.id === 'string' ? row.id.trim().slice(0, 40) : '';
+        return {
+            id: rawId || `cf_${Date.now()}_${idx}`,
+            label: typeof row.label === 'string' ? row.label.slice(0, 80) : '',
+            value: typeof row.value === 'string' ? row.value.slice(0, 120) : '',
+            enabled: typeof row.enabled === 'boolean' ? row.enabled : true,
+        };
+    }
+
+    function syncCustomFormFields() {
+        if (!elCustomFormFields) {
+            return;
+        }
+        while (elCustomFormFields.firstChild) {
+            elCustomFormFields.removeChild(elCustomFormFields.firstChild);
+        }
+
+        const activeFields = settings.customFields.filter(
+            (cf) => cf.enabled && (cf.label || '').trim() !== ''
+        );
+
+        elCustomFormFields.classList.toggle('has-items', activeFields.length > 0);
+        if (activeFields.length === 0) {
+            return;
+        }
+
+        activeFields.forEach((cf) => {
+            const inputId = `custom-form-input-${cf.id}`;
+            const rowEl = document.createElement('div');
+            rowEl.className = 'form-row';
+
+            const labelEl = document.createElement('label');
+            labelEl.className = 'form-label';
+            labelEl.setAttribute('for', inputId);
+            const displayLabel = cf.label.trim();
+            labelEl.textContent = displayLabel.endsWith(':') ? displayLabel : `${displayLabel} :`;
+
+            const inputEl = document.createElement('input');
+            inputEl.id = inputId;
+            inputEl.type = 'text';
+            inputEl.className = 'input';
+            inputEl.maxLength = 120;
+            inputEl.value = cf.value || '';
+            inputEl.placeholder = displayLabel;
+
+            inputEl.addEventListener('input', () => {
+                cf.value = inputEl.value;
+                const editorValInput = elCustomFieldsList?.querySelector(`[data-cf-id="${CSS.escape(cf.id)}"] [data-cf-value]`);
+                if (editorValInput && editorValInput.value !== cf.value) {
+                    editorValInput.value = cf.value;
+                }
+                saveSettings();
+                updatePreview();
+            });
+
+            rowEl.appendChild(labelEl);
+            rowEl.appendChild(inputEl);
+            elCustomFormFields.appendChild(rowEl);
+        });
+    }
+
+    function renderCustomFieldsEditor() {
+        if (!elCustomFieldsList) {
+            return;
+        }
+        while (elCustomFieldsList.firstChild) {
+            elCustomFieldsList.removeChild(elCustomFieldsList.firstChild);
+        }
+
+        if (elBtnAddCustomField) {
+            elBtnAddCustomField.disabled = settings.customFields.length >= 12;
+        }
+
+        if (settings.customFields.length === 0) {
+            const emptyEl = document.createElement('div');
+            emptyEl.className = 'custom-fields-empty';
+            emptyEl.textContent = 'No custom fields added. Click "+ Add Field" to add an extra row (e.g. Country or රට / Country).';
+            elCustomFieldsList.appendChild(emptyEl);
+            return;
+        }
+
+        settings.customFields.forEach((cf) => {
+            const row = document.createElement('div');
+            row.className = 'custom-field-row';
+            row.dataset.cfId = cf.id;
+
+            const toggleEl = document.createElement('input');
+            toggleEl.type = 'checkbox';
+            toggleEl.checked = Boolean(cf.enabled);
+            toggleEl.title = 'Show/Hide this field on sticker';
+            toggleEl.setAttribute('aria-label', 'Show custom field');
+            toggleEl.addEventListener('change', () => {
+                cf.enabled = Boolean(toggleEl.checked);
+                syncCustomFormFields();
+                saveSettings();
+                updatePreview();
+            });
+
+            const labelInput = document.createElement('input');
+            labelInput.type = 'text';
+            labelInput.className = 'cust-input';
+            labelInput.dataset.cfLabel = '1';
+            labelInput.maxLength = 80;
+            labelInput.placeholder = 'Field label (e.g. Country)';
+            labelInput.value = cf.label || '';
+            labelInput.addEventListener('input', () => {
+                cf.label = labelInput.value;
+                syncCustomFormFields();
+                saveSettings();
+                updatePreview();
+            });
+
+            const valInput = document.createElement('input');
+            valInput.type = 'text';
+            valInput.className = 'cust-input';
+            valInput.dataset.cfValue = '1';
+            valInput.maxLength = 120;
+            valInput.placeholder = 'Value (e.g. ITALY)';
+            valInput.value = cf.value || '';
+            valInput.addEventListener('input', () => {
+                cf.value = valInput.value;
+                const formInput = elCustomFormFields?.querySelector(`#custom-form-input-${CSS.escape(cf.id)}`);
+                if (formInput && formInput.value !== cf.value) {
+                    formInput.value = cf.value;
+                }
+                saveSettings();
+                updatePreview();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn-mini-remove';
+            removeBtn.title = 'Remove custom field';
+            removeBtn.setAttribute('aria-label', 'Remove custom field');
+            removeBtn.innerHTML = '&times;';
+            removeBtn.addEventListener('click', () => {
+                settings.customFields = settings.customFields.filter((item) => item.id !== cf.id);
+                renderCustomFieldsEditor();
+                syncCustomFormFields();
+                saveSettings();
+                updatePreview();
+            });
+
+            row.appendChild(toggleEl);
+            row.appendChild(labelInput);
+            row.appendChild(valInput);
+            row.appendChild(removeBtn);
+            elCustomFieldsList.appendChild(row);
+        });
     }
 
     function loadSettings() {
@@ -460,6 +623,9 @@
 
         if (optEls.scaleBarcodeH) optEls.scaleBarcodeH.value = String(settings.elementScale.barcodeHeight);
         if (optEls.scaleBarcodeW) optEls.scaleBarcodeW.value = String(settings.elementScale.barcodeWidth);
+
+        renderCustomFieldsEditor();
+        syncCustomFormFields();
     }
 
     function updateQtyHint() {
@@ -753,6 +919,57 @@
                 visibleSpecCount++;
             }
         });
+
+        const specsTbody = elPreviewSpecsTable?.querySelector('tbody');
+        if (specsTbody) {
+            specsTbody.querySelectorAll('tr[data-custom-spec-row]').forEach((node) => node.remove());
+            settings.customFields.forEach((cf) => {
+                if (!cf.enabled) {
+                    return;
+                }
+                const rawLabel = String(cf.label || '').trim();
+                const rawVal = String(cf.value || '').trim();
+                const isEmpty = rawVal === '';
+                if ((rawLabel === '' && isEmpty) || (settings.hideEmptySpecs && isEmpty)) {
+                    return;
+                }
+
+                let siPart = rawLabel;
+                let enPart = '';
+                const slashIdx = rawLabel.indexOf('/');
+                if (slashIdx !== -1) {
+                    siPart = rawLabel.slice(0, slashIdx).trim();
+                    const afterSlash = rawLabel.slice(slashIdx + 1).trim();
+                    enPart = afterSlash !== '' ? `/ ${afterSlash}` : '';
+                }
+
+                const tr = document.createElement('tr');
+                tr.dataset.customSpecRow = '1';
+
+                const tdSi = document.createElement('td');
+                tdSi.className = 'sticker-spec-si';
+                tdSi.textContent = siPart;
+
+                const tdEn = document.createElement('td');
+                tdEn.className = 'sticker-spec-en';
+                tdEn.textContent = enPart;
+
+                const tdColon = document.createElement('td');
+                tdColon.className = 'sticker-spec-colon';
+                tdColon.textContent = ':';
+
+                const tdVal = document.createElement('td');
+                tdVal.className = 'sticker-spec-val';
+                tdVal.textContent = isEmpty ? emptyFallback : rawVal;
+
+                tr.appendChild(tdSi);
+                tr.appendChild(tdEn);
+                tr.appendChild(tdColon);
+                tr.appendChild(tdVal);
+                specsTbody.appendChild(tr);
+                visibleSpecCount++;
+            });
+        }
 
         if (elPreviewSpecsTable) {
             elPreviewSpecsTable.style.display = visibleSpecCount > 0 ? '' : 'none';
@@ -1550,6 +1767,28 @@
     });
     if (elBtnSaveSettingsPanel) {
         elBtnSaveSettingsPanel.addEventListener('click', saveSettingsToDb);
+    }
+    if (elBtnAddCustomField) {
+        elBtnAddCustomField.addEventListener('click', () => {
+            if (settings.customFields.length >= 12) {
+                return;
+            }
+            const nextField = {
+                id: `cf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                label: '',
+                value: '',
+                enabled: true,
+            };
+            settings.customFields.push(nextField);
+            renderCustomFieldsEditor();
+            syncCustomFormFields();
+            saveSettings();
+            updatePreview();
+            const newLabelInput = elCustomFieldsList?.querySelector(
+                `[data-cf-id="${CSS.escape(nextField.id)}"] [data-cf-label]`
+            );
+            newLabelInput?.focus();
+        });
     }
 
     function setCustomizePanelOpen(open) {

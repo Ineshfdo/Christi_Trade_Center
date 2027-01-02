@@ -1167,6 +1167,81 @@
             letter-spacing: 0.04em;
         }
 
+        .customize-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .btn-mini-add {
+            background: var(--accent-soft);
+            border-color: #86efac;
+            color: var(--accent-hover);
+            font-weight: 700;
+        }
+
+        .btn-mini-add:hover {
+            background: #dcfce7;
+            border-color: #4ade80;
+        }
+
+        .custom-fields-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .custom-fields-empty {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .custom-field-row {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr) auto;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .custom-field-row input[type="checkbox"] {
+            accent-color: var(--accent);
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .btn-mini-remove {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 1px solid #fecaca;
+            border-radius: 5px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-mini-remove:hover {
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+
+        .custom-form-fields {
+            display: none;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .custom-form-fields.has-items {
+            display: flex;
+        }
+
         .check-chip-grid {
             display: flex;
             flex-wrap: wrap;
@@ -1848,6 +1923,8 @@
                                 <input id="label-ingred" type="text" class="input" value="SEE ON PACK" placeholder="SEE ON PACK">
                             </div>
 
+                            <div id="custom-form-fields" class="custom-form-fields"></div>
+
                             <div class="form-row">
                                 <label class="form-label" for="label-price">Price :</label>
                                 <input id="label-price" type="number" step="0.01" min="0" class="input" placeholder="0.00">
@@ -2076,6 +2153,14 @@
                                     <label class="check-chip"><input type="checkbox" id="opt-hide-empty-specs"> Hide Empty Rows</label>
                                     <label class="check-chip"><input type="checkbox" id="opt-show-print-border"> Print Sticker Border</label>
                                 </div>
+                            </div>
+
+                            <div class="customize-card is-full">
+                                <div class="customize-card-head">
+                                    <span class="customize-card-title">Custom Label Fields</span>
+                                    <button type="button" id="btn-add-custom-field" class="btn-mini btn-mini-add">+ Add Field</button>
+                                </div>
+                                <div id="custom-fields-list" class="custom-fields-list"></div>
                             </div>
 
                             <div class="customize-card">
